@@ -72,7 +72,6 @@ export type ActiveTab =
   | 'favicon-generator'
   | 'gradient-generator'
   | 'password-sharer'
-  | 'data-breach'
   | 'checksum-verifier'
   | 'age-calculator'
   | 'loan-calculator'
@@ -111,7 +110,6 @@ export type ActiveTab =
   | 'box-shadow'
   | 'social-hooks'
   | 'code-explainer'
-  | 'favicon-generator'
   | 'alt-text-generator'
   | 'keyword-difficulty'
   | 'url-slugifier'
@@ -133,7 +131,7 @@ export type ActiveTab =
   | 'what-is-my-ip'
   | 'dns-test'
   | 'ip-location'
-  | 'synthid-remover';
+  | 'not-found';
 
 export interface JSONBeautifierState {
   rawInput: string;

@@ -35,30 +35,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       }
     }
   },
-  'synthid-remover': {
-    title: "SynthID Remover & AI Watermark Sanitizer Online Free | Apex Utility",
-    description: "Free client-side SynthID remover and AI watermark sanitizer. Inspect frequency spectrums, scrub C2PA/EXIF metadata, disrupt invisible steganographic watermarks, and export pristine images with zero quality loss offline.",
-    keywords: "synthid remover, remove synthid watermark, how to remove synthid, synthid watermark cleaner, google synthid removal tool, c2pa manifest stripper, ai watermark remover, remove invisible ai watermark, imagen 3 watermark remover, ai image watermark cleaner, synthid detector and remover, disrupt ai watermarks, remove dalle watermark, clean midjourney metadata, client side watermark sanitizer, invisible watermark eraser",
-    ogTitle: "Free SynthID Remover & AI Watermark Sanitizer – Clean Invisible Watermarks",
-    ogDescription: "Free client-side SynthID remover and AI watermark sanitizer. Inspect frequency spectrums, scrub C2PA/EXIF metadata, disrupt invisible steganographic watermarks, and export pristine images with zero quality loss offline.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "SynthID Remover & AI Watermark Sanitizer",
-      "description": "Inspect frequency spectrums, scrub C2PA and EXIF provenance manifests, and disrupt invisible steganographic SynthID watermarks on AI-generated images using client-side spatial diffusion and frequency re-quantization.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
-    }
-  },
   dashboard: {
-    title: "Apex Processing Labs | Free PDF Converter, PDF Size Reducer & Online Editor",
+    title: "Apex Utility Labs | Free PDF Converter, PDF Size Reducer & Online Editor",
     description: "Free online PDF editor, converter, merger, and compressor. Streamline your daily workflows with 100% private, client-side productivity tools with zero tracking.",
-    keywords: "free pdf converter, edit pdf for free, pdf to word converter free, smallpdf editor, convert pdf to powerpoint, free jpg to pdf converter, best free pdf converter, free merge pdf, photo to pdf converter free, smallpdf esign, pdf converter for free, image to pdf converter for free, merge pdf files online free",
+    keywords: "free pdf converter, edit pdf for free, pdf to word converter, convert pdf to powerpoint, jpg to pdf converter, merge pdf files online, client-side pdf editor",
     ogTitle: "Apex Processing Labs - Free PDF Converter & Compressor Tools",
     ogDescription: "Free online PDF editor, converter, merger, and compressor. Streamline your daily workflows with 100% private, client-side productivity tools with zero tracking.",
     schema: {
@@ -76,10 +56,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'compress-pdf': {
-    title: "Compress PDF Online Free | PDF Size Reducer to 100kb | iLovePDF Alternative",
+    title: "Compress PDF Online Free | Client-Side PDF Size Reducer | Apex Utility",
     description: "Use our free, professional Online PDF Compressor - Reduce PDF Size tool. Everything runs inside your local browser memory to guarantee absolute security.",
-    keywords: "compress pdf, ilovepdf compress, pdf size reducer, compress pdf to 100kb, i love pdf compress, i love compressor pdf, i love my pdf compressor, i love pdf compress online, i love pdf size reducer, ilovepdf compress file, ilovepdf pdf compressor, ngecilin file pdf, pengecil file pdf, reduce pdf size ilovepdf, compress pdf to 200kb, reduce pdf size to 100kb i love pdf, compress pdf gratis",
-    ogTitle: "Compress PDF Online Free | PDF Size Reducer | iLovePDF Alternative",
+    keywords: "compress pdf, pdf size reducer, reduce pdf file size, compress pdf to 100kb, optimize pdf online, shrink pdf size, local pdf compressor",
+    ogTitle: "Compress PDF Online Free | Client-Side PDF Size Reducer | Apex Utility",
     ogDescription: "Use our free, professional Online PDF Compressor - Reduce PDF Size tool. Everything runs inside your local browser memory to guarantee absolute security.",
     schema: {
       "@context": "https://schema.org",
@@ -117,10 +97,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'json-beautifier': {
     title: "Format Unreadable JSON Data Tool | Apex Swiss Parser",
-    description: "Seamless online workspace to format unreadable JSON data, debug structural arrays, check code validation and format raw nested structures instantly for.",
-    keywords: "format unreadable json data tool, nested json beautifier, json structure validator, format json online fee, syntax validator stream",
+    description: "Seamless online workspace to format unreadable JSON data, debug structural arrays, check code validation and format raw nested structures instantly in your browser.",
+    keywords: "format unreadable json data tool, nested json beautifier, json structure validator, format json online free, syntax validator",
     ogTitle: "Format Unreadable JSON Data Tool",
-    ogDescription: "Seamless online workspace to format unreadable JSON data, debug structural arrays, check code validation and format raw nested structures instantly for.",
+    ogDescription: "Seamless online workspace to format unreadable JSON data, debug structural arrays, check code validation and format raw nested structures instantly in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -137,10 +117,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'sitemap-seo': {
     title: "Generate & Inspect XML Sitemaps Free | SEO Audit Hub",
-    description: "Export search-engine compliant sitemaps, inspect robots.txt rules, analyze technical page indexes, and generate xml sitemap structures for Google and and s.",
-    keywords: "sitemap generator, xml sitemap generator, create sitemap, free sitemap generator, xml sitemap, site map, website sitemap generator, website sitemap, sitemap example, google sitemap, google sitemap generator, create xml sitemap, sitemap xml example, best sitemap generator, create sitemap for website, free xml sitemap generator, sitemap checker, free sitemap tool, sitemap generator tool, create sitemap from url, seo sitemap, free sitemap, xml sitemaps com, xml sitemaps com sitemap generator",
+    description: "Export search-engine compliant sitemaps, inspect robots.txt rules, analyze technical page indexes, and generate XML sitemap structures for Google and Bing.",
+    keywords: "sitemap generator, xml sitemap generator, create sitemap, free sitemap generator, xml sitemap, sitemap checker, seo sitemap validator",
     ogTitle: "Generate and Inspect Dynamic XML Sitemap Online Free",
-    ogDescription: "Export search-engine compliant sitemaps, inspect robots.txt rules, analyze technical page indexes, and generate xml sitemap structures for Google and and s.",
+    ogDescription: "Export search-engine compliant sitemaps, inspect robots.txt rules, analyze technical page indexes, and generate XML sitemap structures for Google and Bing.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -176,10 +156,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'image-to-pdf': {
-    title: "Convert JPG to PDF Online Free - Image to PDF | iLovePDF Alternative",
+    title: "Convert JPG to PDF Online Free - Image to PDF | Apex Utility",
     description: "Use our free, professional Image to PDF Converter Online - JPG/PNG to PDF tool. Everything runs inside your local browser memory to guarantee absolute security.",
-    keywords: "convert a jpg to a pdf, convert an image to a pdf, convert foto in pdf, convert jpg to pdf, convert png to pdf, convert photo to pdf i love pdf, convert picture to pdf i love pdf, i love pdf converter image to pdf, i love pdf image to pdf converter, ilovepdf convert image to pdf, ilovepdf merge jpg to pdf, lovely jpg to pdf, png to pdf converter ilovepdf, png to pdf online ilovepdf, convert image to pdf i love",
-    ogTitle: "Convert JPG to PDF Online Free | Image to PDF | iLovePDF Alternative",
+    keywords: "convert jpg to pdf, convert image to pdf, convert png to pdf, photo to pdf converter, browser image to pdf, offline jpg to pdf",
+    ogTitle: "Convert JPG to PDF Online Free | Image to PDF | Apex Utility",
     ogDescription: "Use our free, professional Image to PDF Converter Online - JPG/PNG to PDF tool. Everything runs inside your local browser memory to guarantee absolute security.",
     schema: {
       "@context": "https://schema.org",
@@ -196,10 +176,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'join-pdf': {
-    title: "Merge PDF Online Free - Combine PDF Files | iLovePDF Alternative",
+    title: "Merge PDF Online Free - Combine PDF Files | Apex Utility",
     description: "Use our free, professional PDF Merger Online - Combine PDF Files tool. All files are processed locally inside your browser with 100% privacy and zero trackers.",
-    keywords: "merge pdf online free, combine pdf files, i love pdf merge, pdf merger and compressor, merge pdf online ilovepdf, 2 pdf merge, 2pdf to 1 pdf, combine pdf online, merge pdf and compress, join pdf ilovepdf, merge files i love pdf, pdf combiner and editor, combine and compress pdf, pdf merger and splitter, pdf joiner, 2 pdf merge in one, merge pdf online gratis",
-    ogTitle: "Merge PDF Online Free | Combine PDF Files | iLovePDF Alternative",
+    keywords: "merge pdf online free, combine pdf files, pdf merger, join pdf pages, combine pdf locally, client-side pdf combiner",
+    ogTitle: "Merge PDF Online Free | Combine PDF Files | Apex Utility",
     ogDescription: "Use our free, professional PDF Merger Online - Combine PDF Files tool. All files are processed locally inside your browser with 100% privacy and zero trackers.",
     schema: {
       "@context": "https://schema.org",
@@ -217,10 +197,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'ai-writer': {
     title: "Apex Professional AI Writer & Copywriter Tool | Gemini Pro Engine",
-    description: "Draft high-fidelity articles, professional business emails, or markdown posts. Fast, secure, and ad-free offline-first tools with zero data collection.",
-    keywords: "ai copywriter, professional email writer, article summarizer, blog post generator, gemini text editing, content writer online free",
+    description: "Draft high-fidelity articles, professional business emails, or markdown posts. Fast, secure, offline-capable tools with zero document uploads.",
+    keywords: "ai copywriter, professional email writer, article summarizer, blog post generator, markdown writing assistant, content writer online free",
     ogTitle: "Apex Professional AI Writer & Copywriter Tool | Gemini",
-    ogDescription: "Draft high-fidelity articles, professional business emails, or markdown posts. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    ogDescription: "Draft high-fidelity articles, professional business emails, or markdown posts. Fast, secure, offline-capable tools with zero document uploads.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -337,10 +317,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'batch-processor': {
     title: "Multi-File Parallel Batch Image Optimiser | Apex Utility",
-    description: "Use our free, professional Batch Image Processor Online - Bulk Crop & Resize tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    description: "Use our free, professional Batch Image Processor Online - Bulk Crop & Resize tool. Fast, secure, offline-first processing with zero server uploads.",
     keywords: "batch image resize, compress multiple images, convert png to webp batch, high speed offline image compressor, parallel bulk resizing, image optimiser",
     ogTitle: "Multi-File Parallel Batch Image Optimiser | Apex Utility",
-    ogDescription: "Use our free, professional Batch Image Processor Online - Bulk Crop & Resize tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    ogDescription: "Use our free, professional Batch Image Processor Online - Bulk Crop & Resize tool. Fast, secure, offline-first processing with zero server uploads.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -416,10 +396,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'digital-signature': {
-    title: "Sign PDF Online Free - Free Document Signing Software | DocuSign Alternative",
+    title: "Sign PDF Online Free - Electronic Document Signing | Apex Utility",
     description: "Sign PDF online free with a legal digital signature. Streamline your daily workflows with 100% private, client-side productivity tools with zero tracking.",
-    keywords: "electronic signature, docusign pricing, docusign free, electronic signature free, free document signing, docusign alternatives, esignature free, sign documents online free, signature maker, digital signature free, online signature generator, document signer, online signature maker, create digital signature, signature creator, handwritten signature generator, online document signing, docusign cost, hellosign pricing, pandadoc pricing, document signing software, docusign account, create signature online, free docusign alternatives, online contract signing, electronic signature generator, electronic signature app, document signing app, create electronic signature, esign documents free, docusign sign up",
-    ogTitle: "Sign PDF Online Free | Digital Signature Generator | DocuSign Alternative",
+    keywords: "electronic signature, free document signing, esignature free, sign documents online free, signature maker, digital signature free, online signature generator, document signer, handwritten signature generator, sign pdf locally",
+    ogTitle: "Sign PDF Online Free | Digital Signature Generator | Apex Utility",
     ogDescription: "Sign PDF online free with a legal digital signature. Streamline your daily workflows with 100% private, client-side productivity tools with zero tracking.",
     schema: {
       "@context": "https://schema.org",
@@ -637,10 +617,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'exif-stripper': {
     title: "Privacy EXIF Metadata Inspector & Stripper | Apex Suite",
-    description: "Use our free, professional EXIF Metadata Stripper - Remove Image Metadata tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    description: "Use our free, professional EXIF Metadata Stripper - Remove Image Metadata tool. Fast, secure, offline-first processing with zero server uploads.",
     keywords: "exif stripper, photo metadata inspector, clean image gps coordinates, exif header remover, camera maker signature wiper, photo data privacy",
     ogTitle: "Privacy EXIF Metadata Inspector & Stripper Studio",
-    ogDescription: "Use our free, professional EXIF Metadata Stripper - Remove Image Metadata tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    ogDescription: "Use our free, professional EXIF Metadata Stripper - Remove Image Metadata tool. Fast, secure, offline-first processing with zero server uploads.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -676,10 +656,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'code-snapshot': {
-    title: "Premium Code Snapshot Creator & Carbon/Ray.so Alternative | Apex Suite",
+    title: "Code Snapshot Creator & Source Image Studio | Apex Suite",
     description: "Generate beautiful, shareable code snapshots inside customizable layouts 100% offline. 100% private, browser-native development tool with zero data tracking.",
-    keywords: "code snapshot generator, beautiful code screenshots, carbon copy online alternative, ray.so desktop client offline, source code screenshot beautifier, gradient backdrop syntax highlighting",
-    ogTitle: "Premium Code Snapshot Studio",
+    keywords: "code snapshot generator, code screenshots, source code screenshot beautifier, syntax highlighting exporter, gradient backdrop code image",
+    ogTitle: "Code Snapshot Studio | Apex Utility Labs",
     ogDescription: "Generate beautiful, shareable code snapshots inside customizable layouts 100% offline. 100% private, browser-native development tool with zero data tracking.",
     schema: {
       "@context": "https://schema.org",
@@ -757,10 +737,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'image-cropper': {
     title: "Free Image Cropper, Resizer & Ratio Balancer Online | Apex Processing Labs",
-    description: "Crop pictures, lock aspect ratios (16:9, 4:3, 1:1, etc.), scale output pixel dimensions, and fit balanced expansion padding with blurred backgrounds and secure.",
+    description: "Crop pictures, lock aspect ratios (16:9, 4:3, 1:1, etc.), scale output pixel dimensions, and fit balanced expansion padding with blurred backgrounds securely.",
     keywords: "image cropper, resize images, aspect ratio calculator, photo scale, crop screenshot, offline avatar editor, blurred padding cover, instagram story size",
     ogTitle: "Apex Image Cropper, Resizer & Ratio Balancer",
-    ogDescription: "Crop pictures, lock aspect ratios (16:9, 4:3, 1:1, etc.), scale output pixel dimensions, and fit balanced expansion padding with blurred backgrounds and secure.",
+    ogDescription: "Crop pictures, lock aspect ratios (16:9, 4:3, 1:1, etc.), scale output pixel dimensions, and fit balanced expansion padding with blurred backgrounds securely.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -796,11 +776,11 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'privacy-policy': {
-    title: "Privacy Policy & GDPR/CCPA Compliance | Apex Laboratories",
-    description: "Use our free, professional Privacy Policy - 100% Offline and Private Security tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
-    keywords: "privacy policy, adsense compliance, wasm security, doubleclick cookie opt out, GDPR user entitlements, CCPA california data rules",
-    ogTitle: "Apex Privacy Policy & Cookie Compliance Audit Shield",
-    ogDescription: "Use our free, professional Privacy Policy - 100% Offline and Private Security tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    title: "Privacy Policy & GDPR/CCPA Compliance | Apex Utility Labs",
+    description: "Read the Apex Utility Labs Privacy Policy detailing local browser execution, Google Consent Mode v2 controls, and personal data handling.",
+    keywords: "privacy policy, consent mode v2, client-side security, GDPR user rights, CCPA privacy disclosure",
+    ogTitle: "Apex Utility Labs Privacy Policy & Consent Controls",
+    ogDescription: "Read the Apex Utility Labs Privacy Policy detailing local browser execution, Google Consent Mode v2 controls, and personal data handling.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebPage",
@@ -850,11 +830,11 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'guides': {
-    title: "Apex Guides, Tutorials & Developer Articles | Apex Suit",
-    description: "Read step-by-step developer documentation on WASM PDF compression, WebP rasterization, secure encryption entropy, and SEO sitemap indexing blueprints. and .",
+    title: "Apex Guides, Tutorials & Developer Articles | Apex Suite",
+    description: "Read step-by-step developer documentation on WASM PDF compression, WebP rasterization, cryptographic hashing, and technical SEO sitemap indexing.",
     keywords: "developer guides, wasm pdf compression, webp conversion offline, browser encryption security, sitemap seo configuration, apex utility tutorial",
     ogTitle: "Apex Guides & Practical Tutorials Center",
-    ogDescription: "Read step-by-step developer documentation on WASM PDF compression, WebP rasterization, secure encryption entropy, and SEO sitemap indexing blueprints. and .",
+    ogDescription: "Read step-by-step developer documentation on WASM PDF compression, WebP rasterization, cryptographic hashing, and technical SEO sitemap indexing.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebPage",
@@ -889,10 +869,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'schema-generator': {
     title: "JSON-LD Rich Schema Generator & AI Architect | Apex SEO Suite",
-    description: "Use our free, professional Schema Markup Generator - Structured Data Creator tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    description: "Use our free, professional Schema Markup Generator - Structured Data Creator tool. Fast, secure, browser-native execution with zero document uploads.",
     keywords: "JSON-LD schema generator, Schema.org builder, rich snippet tags, Google snippet optimizer, structured data validator, AI microdata parser",
     ogTitle: "JSON-LD Rich Schema Generator & AI Architect",
-    ogDescription: "Use our free, professional Schema Markup Generator - Structured Data Creator tool. Fast, secure, and ad-free offline-first tools with zero data collection.",
+    ogDescription: "Use our free, professional Schema Markup Generator - Structured Data Creator tool. Fast, secure, browser-native execution with zero document uploads.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -909,10 +889,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'content-gap': {
     title: "SEO Competitor Content-Gap Analyzer | Apex SEO Suite",
-    description: "Identify search intents, uncover high-priority missing semantic keywords, analyze head-to-head topical gaps and formulate complete revision playbooks and s.",
-    keywords: "SEO content gap analysis, competitor keyword intelligence, on-page optimization auditor, LSI semantic compiler, Gemini search analyzer, topical map gap finder",
+    description: "Identify search intents, uncover high-priority missing semantic keywords, analyze head-to-head topical gaps and formulate complete revision playbooks.",
+    keywords: "SEO content gap analysis, competitor keyword intelligence, on-page optimization auditor, LSI semantic compiler, topical map gap finder",
     ogTitle: "SEO Competitor Content-Gap Analyzer | APEX Suite",
-    ogDescription: "Identify search intents, uncover high-priority missing semantic keywords, analyze head-to-head topical gaps and formulate complete revision playbooks and s.",
+    ogDescription: "Identify search intents, uncover high-priority missing semantic keywords, analyze head-to-head topical gaps and formulate complete revision playbooks.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1049,10 +1029,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'webcam-check': {
     title: "Free Webcam Check & Online Camera Test | Browser Camera Tester",
-    description: "Check your webcam, resolution, aspect ratio, and camera lighting online with zero watermark. Process audio and video files locally with zero tracking.",
-    keywords: "web camera, webcam test, camera online, camera test, online webcam, webcam for laptop, computer camera, laptop camera, pc camera, webcam with microphone, webcam for pc, free web cam, video cam, best webcam, webcam site, live webcam, streaming camera, best webcam for streaming, best webcam for zoom meetings, live cam to cam, computer camera and microphone, usb webcam, live video cam, webcam and microphone, hd cams, webcam for streaming, camera logitech, web cams, best webcam for video conferencing, wide angle webcam, usb kamera, webcam website, webcam with microphone and speaker, hd webcam, video camera online, best video conference camera, webcam recorder, best webcam for mac, webcam app, computer camera for zoom, external camera for laptop, video conferencing camera, best camera for zoom meetings, kamera online, streaming camera for pc, best webcam for teams, 1080p webcam, webcam with light, video cams, web cameras, external webcam, desktop camera, camera for zoom meetings, pc kamera, webcam with mic, best webcam with microphone, best camera for teams meetings, computer webcam, live cam website, camera for computer monitor, best webcam for meetings, best webcam for zoom, webcam with zoom, web test, best camera for zoom, best computer cameras, my camera, web camera laptop, webcam wifi, webcam for tv, webcam wireless, webcam full hd, external webcam for laptop, webcam with speaker, live free cam, professional webcam, best quality webcam, computer camera with microphone, webcam video recorder, computer video camera, camera usb, streaming cam, webcam software, webcam usb c, desktop camera and microphone, desktop webcam, pc camera and mic, test camera and microphone, camera for desktop computer, best webcam websites, best camera for zoom meetings mac, webcam download, webcam for video conferencing, external camera, best webcam for teams meetings, best webcam for work, show webcam, best online cams, camera for zoom, webcam to webcam, best webcam with light, pc cam, logitech web camera, live kamera, live web testing, video tester, pc camera and microphone, live streaming webcam, live cam online, live cam streaming, best camera for meetings, live free webcam, webcam for pc with mic, google webcam, webcam for meetings, webcam with mic and speaker, pc camera with microphone, best camera for video calls, usb video camera, top webcams for streaming, best 3 in 1 webcam with microphone and speaker, zoomable webcam, top webcam, best teams webcam, webcam for zoom meetings, camera for tv, top cams, camera check, live stream cam, best camera for zoom calls, camera for pc monitor, best hd webcam for streaming, webcam hd 1080p, webcam and microphone for pc, webcam for teams, webcam sites for laptop, usb webcam for laptop, best video camera for zoom, meeting webcam, best conference webcam, webcam for teams meetings, best webcam with microphone and speaker, the best webcam for streaming, usb camera for laptop, best wide angle webcam, external computer camera, camera for tv video calls, best hd webcam, best computer camera for zoom, webcam 2k, detect camera, webcam check, camera for video calls, best webcam for live streaming, webcam for computer monitor, best zoom conference camera, best zoom meeting camera, computer camera and microphone for zoom, quality webcam, webcam that makes you look good, best computer webcam, best external camera for laptop, best pc camera for streaming, cam streaming, usb web camera, online webcam recorder, webcam for live streaming, web camera full hd 1080p, camera with speaker and microphone, webcam software free, webcam with good microphone, best zoom camera and microphone, best webcam and microphone, best meeting camera, video camera for zoom, computer cameras for zoom meetings, 1080p webcam with microphone, best computer camera for streaming, best professional webcam, best webcam for macbook, best logitech webcam for streaming, camera for laptop computer, hd camera online, best webcam for conference calls, best camera for teams, webcam high quality, best external webcam for laptop, best logitech camera, monitor camera for zoom, best camera for conference calls, web cam to cam, hd web camera, webcam that can zoom in and out, best webcam for google meet, camera for zoom calls, webcam for desktop computer, best camera for virtual meetings, free online webcams, webcam and mic, live camera viewer, webcam to webcam live, online camera test, wide angle camera for zoom meetings, best webcam for video calls, best external camera for zoom meetings, camera for meetings, video camera for laptop, webcam and speaker, wide angle camera for video conferencing, best camera for online meetings, hd camera for computer, best usb camera for streaming, best video conferencing camera and microphone, camera for online meetings, best camera for google meet, video cam website, logitech webcam test, usb webcam with microphone, best external webcam, webcam with light and microphone, webcam optical zoom, computer camera with light, best webcam for zoom calls, best webcam for windows 11, webcam with usb c, free live video cam, usb camera with microphone, webcam for conference calls, camera and microphone for desktop computer, free webcam websites, computer video camera with microphone, best video call camera, best zoom camera for mac, best pc camera for zoom meetings, camera for computer for zoom, best camera for zoom interviews, test video camera, camera for desktop, best webcam for tv, best video camera for meetings, best webcam and microphone for zoom meetings, webcam test online, logitech camera for computer, desktop camera with microphone, webcam pages, best quality webcam for streaming, live cam on cam, computer webcam with microphone, web camera with light, best computer camera for zoom meetings, best webcam with light and microphone, video conference camera for pc, pc webcam test, webcam with microphone for pc, best webcam for video recording, camera for tv for video conference, test my camera, best camera for tv video calling, webcam live show, camera for computer with microphone, camera for my computer, best meeting webcam, usb webcam test, online webcam sites, hd webcam for streaming, best webcam with speakers, tv video conference camera, cheap webcam for streaming, room webcam, best conference video camera, desktop computer camera and microphone, best webcam with microphone for zoom meetings, tv mounted webcam, best wide angle webcam for video conferencing, online video cams, full hd 1080p webcam, camera for tv zoom, laptop camera test, best pc webcams, best laptop camera for video conferencing, best camera for mac, best webcam for recording, usb computer camera, best camera and microphone for zoom meetings, best computer camera with light, webcam camera for laptop, best camera for video meetings, webcam with built in microphone, conferencing webcam, hd usb camera, test my webcam, best camera for teams calls, webcam for zoom calls, video camera for zoom meetings, camera and mic for computer, usb camera with zoom, website camera, camera recorder online, computer camera online, best video camera for zoom meetings, external camera for zoom, video camera for computer monitor, best camera for meeting room, best video conference webcam, best desktop camera for zoom meetings, best conference room camera for zoom, best webcam with mic, webcam for pc download, webcam for windows 10, good quality webcam for streaming, zoom camera for computer, webcam for desktop monitor, webcam speaker and microphone, new webcam, camera and mic for zoom meetings, veb kamera, wide view webcam, camera and speaker for computer, best webcam teams, best webcam for meeting rooms, best camera for zoom meeting, camera speaker and microphone for computer, external laptop camera with microphone, video camera for meetings, web streaming camera, best external camera, my webcam, internet cameras live, best camera for zoom video conferencing, webcam for pc streaming, view camera online, webcam and microphone for desktop, wide angle computer camera, free webcam to webcam, webcam in front of screen, wide webcam, cam online free, webcam with built in speakers, desktop camera for zoom, external camera and microphone for laptop, professional webcam for live streaming, camera web pc, cheap webcam with microphone, webkamera 4k, cctv webcam, desktop webcam with microphone, real webcam, best video meeting camera, usb camera and microphone, the best webcams, best conference call camera, web meeting camera, external video camera for laptop, usb camera pc, top webcams for meetings, video camera for zoom calls, the best webcam for zoom meetings, free webcam apps, laptop camera for zoom meetings, high fps webcam, best webcam camera for video conferencing, webcam with audio, webcam app for pc, camera for desktop monitor, see camera, webcam setup, hd webcam with microphone, webcam and light, camera for virtual meetings, best webcam with speaker and microphone, best online webcam, check your camera, webcam test laptop, test video camera online, high res webcam, webcam test full screen, webcam test check camera online, webcam for laptop test, micro camera test, video camera check online, pc camera test, test camera laptop online, online laptop camera test, web camera online test, test my webcam online, test camera microphone online, webcam online check, check online camera, test camera online free, test video online, usb webcam test online, web webcam test, test your webcam, camera webcam test, check video cam, laptop camera check online, online laptop camera check, web camera check, browser webcam test, pc camera test online, webcam for pc test, webcam for test, video check online, check my cameras, live cam test, test your cam, webcam test windows 10, test cam online, camera live test, check my camera online, free webcam test online, facecam test, camera test in laptop, cam check, logitech webcam test online, free online webcam test, usb camera test, test camera in laptop, check cam online, test usb camera online, camera browser test, try your camera, test for webcam, webcam camera check, camera web check, laptop web camera test, web test cam, my camera check, see my webcam, live webcam test, webcam test camera, testing my computer camera, check my webcam online, live camera test, preview webcam, verify camera, webcam live test, camera try, test of camera, camera test webcam, test camera webcam, try my webcam, webcam test for laptop, webcam video test, online test with camera, web camera check online, browser camera test, webcam test live, free webcam test, web camera with microphone, test my laptop camera, test camera macbook online, cam web test, camera test online laptop, detect webcam, online test camera and microphone, camera website test, online camera test laptop, check your webcam, internet camera test, test my pc camera, camera check on laptop, test camera of laptop, view my webcam, my camera online, check my web camera, check my webcam, camera test computer, internet webcam test, test my webcam camera, check video online, check camera and microphone online, try my camera, webcam test online free, check your camera online, video camera online test, check webcam on laptop, web camera open, website camera test, webcam speaker test, check video camera online, video webcam test, webcam test for pc, test webcam test, webcam test test, test camera usb, laptop test camera, test my camera online, camera test for pc, camera test on laptop, front camera check, webcam test pc, camera test browser, webcam test website, test cam web, full screen webcam test, webcam test for mobile, test facecam, front camera laptop test, web camera pc test, online video camera test, test my desktop camera, check if my webcam is working, front camera testing, try camera online, online usb camera, webcam test site, system camera check, test webcam usb, web check camera, my web camera, check my camera and microphone online, free online camera test, webcam check test, face cam test, detect camera online, best microphone and camera for zoom meetings, check webcam and microphone online, check system camera, try webcam, cammic test, free camera test, online test with webcam, open my camera online, open camera online test, check my video camera, video quality test online, google webcam test, video test camera, webcam test usb, my laptop camera test, webcam test hd, webcam test with mic, face cam tester, free cam test, online exam camera test, test your laptop camera, test your camera online, camera check test, test computer camera, webcam and audio test, view my camera online, check my laptop camera online, laptop camera check, camera test video, computer webcam test, test your camera, check my camera is working, laptop front camera check, best usb webcam for streaming, detect my camera, logitech camera test online, check webcam and mic, test camera computer, webcam with mic test, usb camera check, check my front camera, check camera and mic online, best webcam for zoom meetings mac, mic and camera, check camera quality, check front camera, logitech webcam online test, webcam check in, desktop camera test, test external camera, laptop video test, webcam sample, online exam camera, check my webcam and mic, test my usb camera, check webcam and microphone, test camera and speakers, detect my webcam, webcam test and mic, try camera on laptop, view my webcam online, live cam check, webcam quality test, camera check laptop, computer camera check, system camera test, external camera test, check my camera and mic, view my camera, best webcam live, check my laptop camera, webcam test com, front camera test laptop, hd camera test, test camera website, check my pc camera, online video check, test my webcam and mic, camera laptop check, online mic and camera test, camera check for laptop, online camera and mic check, camera hardware test, safe webcam test, check camera working, desktop camera check, camera check in laptop, webcam for zoom meeting, webcam sound, free cameras online, webcam with microphone test, camera test site, webcam test tool, facecam check, my webcam room, camera working test, check usb camera, webcam test for online exam, camera and sound test, test video camera on laptop, test camera quality, test my video camera, check my webcam is working, find my webcam, open my webcam, test computer webcam, view your webcam, webcam sound test, check if my camera is working, see my camera, web video test, online webcam viewer, test camera mic laptop, check my computer camera, test camera on computer, check the camera on my computer, cam and mic test, test my webcam free, camera and microphone check, tv camera for video call, pc camera check, test webcam and mic, test your webcam and microphone, camera preview online, logitech camera test, webcam mic and camera test, check camera pc, test camera and microphone online, test pc camera and microphone, online camera and mic test, camera test and mic test, check your laptop camera, front camera check online, see my cam, check laptop camera and microphone, logitech webcam check, camera and microphone for video conferencing, online mic test webcam, test my webcam and microphone, webcam test audio, check pc camera, webcam trial, microphone and webcam test, best webcam and light for zoom meetings, online camera on, check camera and mic, chrome webcam test, cam try, webcam hd full, camera audio test, test desktop camera, test my camera laptop, camera test tool, camera app test, test the camera on my laptop, test external webcam, check camera and microphone, external webcam test, testing camera on pc, watch my webcam, camera test web, show my webcam, test camera and mic, check computer camera, webcam test windows 7, logitech camera check, webcam practice, open camera test, webcam and mic check, camera and audio test, selfie camera test, best webcam for content creation, check webcam quality, test your camera and microphone, web camera on, check if webcam is working, selfie camera test online, webcam mic test online, test camera on my laptop, best work webcam, webcam start, webcam working, mic and camera test, test video on laptop, test camera and mic online, start webcam, webcam mic test, open my laptop camera, web camera with zoom, laptop camera online, camera quality test, webcam test mic, test out camera, check if camera is working, my webcam online, camera and mic check, camera microphone test, audio and camera test, online cctv camera check, camera check up, test laptop camera and microphone, testing webcam and microphone, test online camera and microphone, camera testing app, camera and microphone test online, check my camera quality, html5 webcam test, test my camera on my laptop, test webcam and audio, microphone camera test, check laptop camera working, live video test, online camera open pc, check my camera and microphone, computer camera microphone and speaker, camera exam, webcam and microphone test for pc, test my video, camera testing website, pc camera online, self camera test, check my video, test mycam, cam to cam webcam, best computer camera for mac, webcam exam, pc webcam for streaming, camera test windows 7, test video camera and microphone, front camera online, webcam for hp laptop, webcam demo, ca0era test, mic and camera test online, web camera view, www web camera, test camera and audio, web camera recorder, test webcam and microphone online, webcam microphone test, live camera feed, test my webcam audio, tv webcam for video conferencing, your webcam, usb camera viewer online, check camera and microphone on laptop, test camera and sound, webcam test google, test mic camera, test camera laptop windows 10, test my camera and microphone, test computer camera and microphone, webcam and microphone test online, test webcam audio, video camera for video conferencing, camera usb c, mic webcam test, best webcam for teams meeting, webcam test chrome, preview camera, test my camera and mic, laptop webcam online, chrome camera test, camera mic check, phone camera test online, webcamtests com check, webcam in browser, webcam microphone check, best video conference camera for conference calls, cam viewer online, mic cam, see your camera, show my cam, webcam test chromebook, camera mic test, streaming camera and mic, test camera microphone, html5 camera test, test mic webcam, mobile camera test online, camera laptop web, video check, check webcam microphone, online webcam for pc, mic and camera check, webcam live webcam, test mic and camera, web camera access, best computer camera for video conferencing, laptop front camera, webcam test app, detect camera on laptop, desktop camera and microphone for zoom, test video and microphone, webcam resolution test, use webcam online, web camera quality, web camera pc online, quality webcam for streaming, webcam access, online cam website, show me my webcam, video and mic test, online web test, check logitech camera, my laptop camera, webcam user, test my microphone and camera, computer camera with microphone and speakers, open webcam online, speaker and camera for computer, check mic and camera, use my webcam, check mobile camera quality online, best camera for conference, test integrated camera, camera test google, usb camera web, webcam test software, mac webcam test, camera test chrome, wide angle streaming camera, best webcam for green screen, hd webcam online, google chrome camera test, webcam for laptop online, video call camera for tv, mic and camera for streaming, mic and video test, wide angle webcam for zoom, camera browser, mock test with camera, use webcam, camera test windows, camera see, webcam for pc online, webcam with audio input, https webcam, test camera app, check my mic and camera, mic for webcam, open my cam, open front camera online, best webcam show, test camera windows 10, best video conference camera for mac, live video webcam, trust webcam test, cam te, test computer microphone and camera, video camera and microphone for computer, google camera test, test camera on chrome, best webcam for chromebook, laptop camera website, desktop camera with microphone and speaker, hd camera web, webcam for online exam, best video camera for mac, best video camera for teams, webcam privacy covers, camera text, online webcam connect, chrome test camera, test microphone on webcam, best online meeting camera, usb camera for tv, test my webcam microphone, web camera and mic, best hd camera for zoom, live camera laptop, professional web camera, video mic test, top webcam for streaming, find my cam, my video camera, camera diagnostic, camera view, mic and cam, camera microphone speaker for computer, web camera for zoom, webcam info, microphone camera for computer, cam and mic, zoom camera with microphone, cam live cam, headset camera for live streaming, run webcam, cctv cameras online, webcam for virtual meetings, high quality camera for zoom meetings, best usb camera for laptop, conference web camera, test microphone and video, best cam web, interactive webcam, pc camera with microphone and speaker, website cam, best webcam microphone for video conferencing, hd laptop camera, video camera for conference calls, best new webcam, check my web, webcam for android tv, camera online website, best webcams for macbook pro, online camera site, logitech web kamera, google camera check, best camera setup for zoom meetings, open laptop camera, test camera in chrome, best laptop camera for zoom meetings, online camera detector, best usb camera for video conferencing, video camera for pc monitor, webcam test download, best webcam for picture quality, live hd webcam, computer camera with zoom, best webcam for online meetings, show my camera, camera with microphone and speaker, webcam clip, windows webcam, kamera web laptop, desktop webcam with microphone and speaker, laptop camera and microphone, test camera android, webcam full screen, test camera google chrome, webcam with built in light, video webcams, camera webcam pc, webcam compatible with windows 11, check cctv camera online, 360 camera webcam, hd camera pc, best webcam for virtual meetings, web kamera pc, front camera website, cam live tv, webcam mic and speaker, webcam pc camera, top 10 webcams for streaming, best webcam with filters, webcam software for pc, video camera for computer with microphone, usb laptop camera, camera with mic and speaker, web camera and microphone, camera to attach to computer monitor, best pc webcam for streaming, live video cam to cam, usb camera microphone, best webcam for tv video conferencing, external web camera, webcam with no mic, webcam for tv video conferencing, camera and mic for laptop, webcam and microphone for laptop, webcam web, online camera access, webcam calls, best camera and microphone for video conferencing, web camera for meetings, usb webcam for pc, pc computer camera, webcam for video calls, webcam with speaker and microphone for pc, web camera mac, video checker, camera microphone for desktop computer, cam checker tool, best webcam for teams calls, web camera for video conferencing, vep kamera",
-    ogTitle: "Free Webcam Check & Online Camera Test | Apex Swiss",
-    ogDescription: "Check your webcam, resolution, aspect ratio, and camera lighting online with zero watermark. Process audio and video files locally with zero tracking.",
+    description: "Check your webcam, resolution, aspect ratio, and camera lighting online with zero watermark. Process audio and video feeds locally in your browser.",
+    keywords: "webcam test, online camera test, browser webcam checker, microphone and camera test, video resolution test, laptop camera check, usb webcam test",
+    ogTitle: "Free Webcam Check & Online Camera Test | Apex Utility",
+    ogDescription: "Check your webcam, resolution, aspect ratio, and camera lighting online with zero watermark. Process audio and video feeds locally in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1110,7 +1090,7 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   'screen-recorder': {
     title: "Free Screen Recorder Online | No Watermark Screen Capturer",
     description: "Free online screen recorder with no watermark and zero lag. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    keywords: "screen recorder with webcam, free screen recorder with webcam, screen recorder camera, screen recorder and webcam free, veed screen recorder, webcam and screen recorder free, webcam and screen recorder, video your screen, screen record chrome, screen capture online free, live stream recorder, record my screen",
+    keywords: "screen recorder with webcam, free screen recorder, screen recorder and webcam, browser screen capture, record screen online no watermark",
     ogTitle: "Free Screen Recorder Online | No Watermark Screen Capturer",
     ogDescription: "Free online screen recorder with no watermark and zero lag. Record and convert video files completely offline inside your browser with absolute user privacy.",
     schema: {
@@ -1129,10 +1109,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'webcam-recorder': {
     title: "Free Webcam Recorder Online | HD Camera & Mic Video Recorder",
-    description: "Free webcam recorder online. Record video from your laptop camera and microphone, adjust filter overlays, and export raw MP4 or WebM files with zero and secure.",
-    keywords: "webcam recorder, online webcam recorder, webcam recorder free, free online webcam recorder, webcam video recorder free, veed webcam recorder, webcam record video, camera recorder online, web camera recorder, cam recorder online, video recorder online, computer camera and microphone",
+    description: "Free webcam recorder online. Record video from your laptop camera and microphone, adjust filter overlays, and export raw MP4 or WebM files securely in your browser.",
+    keywords: "webcam recorder, online webcam recorder, free webcam video recorder, camera recorder online, browser video recorder, record camera and mic",
     ogTitle: "Free Webcam Recorder Online | HD Camera & Mic Video Recorder",
-    ogDescription: "Free webcam recorder online. Record video from your laptop camera and microphone, adjust filter overlays, and export raw MP4 or WebM files with zero and secure.",
+    ogDescription: "Free webcam recorder online. Record video from your laptop camera and microphone, adjust filter overlays, and export raw MP4 or WebM files securely in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1189,10 +1169,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'video-resizer': {
     title: "Resize Video Online Free | Crop Video to 16:9, 9:16 & 1:1 Aspect Ratios",
-    description: "Resize video online free. Crop videos for TikTok, YouTube Shorts, Instagram Reels, or Zoom meetings easily. Change aspect ratios with zero watermark. and s.",
-    keywords: "video resizer, resize video online free, crop video online free, video trimmer online free, crop video online free, crop video, video format changer, resize video for tiktok, video dimensions editor",
+    description: "Resize video online free. Crop videos for TikTok, YouTube Shorts, Instagram Reels, or Zoom meetings easily. Change aspect ratios with zero watermark.",
+    keywords: "video resizer, resize video online free, crop video online free, video trimmer online, resize video for tiktok, video dimensions editor",
     ogTitle: "Resize Video Online Free | Crop Video to 16:9, 9:16 & 1:1 Aspect Ratios",
-    ogDescription: "Resize video online free. Crop videos for TikTok, YouTube Shorts, Instagram Reels, or Zoom meetings easily. Change aspect ratios with zero watermark. and s.",
+    ogDescription: "Resize video online free. Crop videos for TikTok, YouTube Shorts, Instagram Reels, or Zoom meetings easily. Change aspect ratios with zero watermark.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1209,10 +1189,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'video-cutter': {
     title: "Cut Video Online Free | High-Precision Video Trimmer & Splitter",
-    description: "Free online video cutter and trimmer. Cut MP4, WebM, and MKV video segments with custom timeline controls. 100% private, client-side execution. 100% and secure.",
-    keywords: "video cutter, cut video online free, video trimmer, video trimmer online free, free video trimmer, simple video editor, simple video editor online, edit clips, clip editor free, free video cut software",
+    description: "Free online video cutter and trimmer. Cut MP4, WebM, and MKV video segments with custom timeline controls using 100% private, client-side execution.",
+    keywords: "video cutter, cut video online free, video trimmer, video trimmer online free, clip editor, split video online",
     ogTitle: "Cut Video Online Free | High-Precision Video Trimmer & Splitter",
-    ogDescription: "Free online video cutter and trimmer. Cut MP4, WebM, and MKV video segments with custom timeline controls. 100% private, client-side execution. 100% and secure.",
+    ogDescription: "Free online video cutter and trimmer. Cut MP4, WebM, and MKV video segments with custom timeline controls using 100% private, client-side execution.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1249,10 +1229,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'video-speed': {
     title: "Change Video Speed Online | Fast & Slow Motion Video Controller",
-    description: "Change video speed online free. Speed up video clips to 2x/4x or slow down to 0.25x/0.5x with high-quality audio pitch adjustment. Processed entirely and s.",
+    description: "Change video speed online free. Speed up video clips to 2x/4x or slow down to 0.25x/0.5x with audio pitch adjustment, processed in your browser.",
     keywords: "video speed, change video speed online, slow motion video online, fast motion video, speed controller video, adjust playback speed, video trimmer and speed changer",
     ogTitle: "Change Video Speed Online | Fast & Slow Motion Video Controller",
-    ogDescription: "Change video speed online free. Speed up video clips to 2x/4x or slow down to 0.25x/0.5x with high-quality audio pitch adjustment. Processed entirely and s.",
+    ogDescription: "Change video speed online free. Speed up video clips to 2x/4x or slow down to 0.25x/0.5x with audio pitch adjustment, processed in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1309,10 +1289,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'video-converter': {
     title: "Free Online Video Converter | Convert WebM to MP4, MOV, MKV",
-    description: "Free online video converter. Transcode WebM to MP4, MOV to MP4, or extract audio format files offline securely in your browser with high-fidelity and secure.",
-    keywords: "video converter, audio video converter, veed video converter, online free video converter, video to gif maker, extract audio from video online, convert webm to mp4 online free, transcode video file",
+    description: "Free online video converter. Transcode WebM to MP4, MOV to MP4, or extract audio format files locally in your browser with high-fidelity output.",
+    keywords: "video converter, audio video converter, online video converter, extract audio from video online, convert webm to mp4 online free, transcode video file",
     ogTitle: "Free Online Video Converter | Convert WebM to MP4, MOV, MKV",
-    ogDescription: "Free online video converter. Transcode WebM to MP4, MOV to MP4, or extract audio format files offline securely in your browser with high-fidelity and secure.",
+    ogDescription: "Free online video converter. Transcode WebM to MP4, MOV to MP4, or extract audio format files locally in your browser with high-fidelity output.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1329,10 +1309,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'video-to-gif': {
     title: "Video to GIF Maker Online Free | High-Resolution Dynamic GIF Creator",
-    description: "Convert video to looping GIF online free. Adjust resolution widths, frame rate buffers, and palette dither strategies with zero watermarks. Processed and s.",
+    description: "Convert video to looping GIF online free. Adjust resolution widths, frame rate buffers, and palette dither strategies with zero watermarks locally.",
     keywords: "video to gif, video to gif maker, convert mp4 to gif online free, video to looping gif, free gif generator, high fps gif, animated gif creator",
     ogTitle: "Video to GIF Maker Online Free | High-Resolution Dynamic GIF Creator",
-    ogDescription: "Convert video to looping GIF online free. Adjust resolution widths, frame rate buffers, and palette dither strategies with zero watermarks. Processed and s.",
+    ogDescription: "Convert video to looping GIF online free. Adjust resolution widths, frame rate buffers, and palette dither strategies with zero watermarks locally.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1349,10 +1329,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'video-to-mp3': {
     title: "Extract Audio from Video Online | High Bitrate Video to MP3 Converter",
-    description: "Convert video to MP3 online free. Cleanly extract and download high-quality audio tracks (WAV/MP3) from MP4 or WebM files. 100% private in-browser and secure.",
+    description: "Convert video to MP3 online free. Cleanly extract and download high-quality audio tracks (WAV/MP3) from MP4 or WebM files in your browser.",
     keywords: "video to mp3, extract audio from video online, convert video to mp3 online, video audio converter, extract mp3 from mp4 free, video audio into text",
     ogTitle: "Extract Audio from Video Online | High Bitrate Video to MP3 Converter",
-    ogDescription: "Convert video to MP3 online free. Cleanly extract and download high-quality audio tracks (WAV/MP3) from MP4 or WebM files. 100% private in-browser and secure.",
+    ogDescription: "Convert video to MP3 online free. Cleanly extract and download high-quality audio tracks (WAV/MP3) from MP4 or WebM files in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1389,10 +1369,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'subtitle-converter': {
     title: "SRT to VTT Subtitle Converter | Create & Edit Subtitles for Video",
-    description: "Convert subtitle formats online free. Transform SRT files into VTT, WebVTT, or vice versa with automated timeline sync. High-precision subtitle and secure.",
-    keywords: "subtitle converter, srt to vtt subtitle converter online, create subtitles for video, video subtitle generator, veed subtitles, veed captions, auto captions, subtitle generator video, video editor subtitles, srt editor",
+    description: "Convert subtitle formats online free. Transform SRT files into VTT or WebVTT with automated timeline sync directly in your browser.",
+    keywords: "subtitle converter, srt to vtt subtitle converter online, create subtitles for video, video subtitle generator, auto captions, srt editor",
     ogTitle: "SRT to VTT Subtitle Converter | Create & Edit Subtitles for Video",
-    ogDescription: "Convert subtitle formats online free. Transform SRT files into VTT, WebVTT, or vice versa with automated timeline sync. High-precision subtitle and secure.",
+    ogDescription: "Convert subtitle formats online free. Transform SRT files into VTT or WebVTT with automated timeline sync directly in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1409,15 +1389,15 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'social-hooks': {
     title: "Free AI Social Media Hook Generator | YouTube, Twitter & LinkedIn",
-    description: "Generate viral, high-engagement social media hooks for Twitter threads, LinkedIn posts, or YouTube scripts based on custom topics, psychological and secure.",
-    keywords: "social media hook generator, viral linkedin hooks, twitter thread opener generator, youtube script hooks, psychological trigger hooks, post mockups, ai copywriter, boost social impressions",
-    ogTitle: "Free AI Social Media Hook Generator - Optimize Your Content Virality",
-    ogDescription: "Generate viral, high-engagement social media hooks for Twitter threads, LinkedIn posts, or YouTube scripts based on custom topics, psychological and secure.",
+    description: "Generate engaging social media hooks for threads, LinkedIn posts, or YouTube scripts based on custom topics and audience angles.",
+    keywords: "social media hook generator, viral linkedin hooks, twitter thread opener generator, youtube script hooks, post hooks, ai copywriter",
+    ogTitle: "Free AI Social Media Hook Generator - Optimize Your Content Hooks",
+    ogDescription: "Generate engaging social media hooks for threads, LinkedIn posts, or YouTube scripts based on custom topics and audience angles.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "AI Social Media Hook Generator",
-      "description": "Generate high-engagement, viral hooks for Twitter/X threads, LinkedIn posts, or YouTube scripts based on custom topic, audience, and emotional tone.",
+      "description": "Generate high-engagement hooks for Twitter/X threads, LinkedIn posts, or YouTube scripts based on custom topic, audience, and tone.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "All Platforms",
       "offers": {
@@ -1429,10 +1409,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'code-explainer': {
     title: "AI Code Explainer, Translator & Big O Complexity Analyzer",
-    description: "Explain confusing legacy scripts line-by-line, run theoretical Big O time/space analyses, or translate code blocks across programming languages with and secure.",
-    keywords: "ai code explainer, legacy code translator, line by line code explainer, compile code to go rust, programming language translator, big o complexity analyzer, code reverse engineering, assembly to c converter, cobol to typescript converter",
+    description: "Explain legacy scripts line-by-line, run Big O time/space analyses, or translate code blocks across programming languages locally.",
+    keywords: "ai code explainer, legacy code translator, line by line code explainer, programming language translator, big o complexity analyzer",
     ogTitle: "AI Code Explainer & Multi-Language Logic Translator",
-    ogDescription: "Explain confusing legacy scripts line-by-line, run theoretical Big O time/space analyses, or translate code blocks across programming languages with and secure.",
+    ogDescription: "Explain legacy scripts line-by-line, run Big O time/space analyses, or translate code blocks across programming languages locally.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1449,10 +1429,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'favicon-generator': {
     title: "Free Real-time Favicon & Web App Manifest Generator",
-    description: "Generate standard cross-platform favicons (16x16, 32x32, 192x192, 512x512) and configure complete web application manifests with browser, mobile and secure.",
-    keywords: "favicon generator, manifest json generator, free favicon builder, apple touch icon, browser tab icon preview, google search favicon, pwa launcher icons, crop image to favicon",
+    description: "Generate standard cross-platform favicons (16x16, 32x32, 192x192, 512x512) and configure complete web application manifests locally.",
+    keywords: "favicon generator, manifest json generator, free favicon builder, apple touch icon, browser tab icon preview, pwa launcher icons",
     ogTitle: "Free Real-time Favicon & Web App Manifest Generator",
-    ogDescription: "Generate standard cross-platform favicons (16x16, 32x32, 192x192, 512x512) and configure complete web application manifests with browser, mobile and secure.",
+    ogDescription: "Generate standard cross-platform favicons (16x16, 32x32, 192x192, 512x512) and configure complete web application manifests locally.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1469,10 +1449,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'alt-text-generator': {
     title: "Free AI Image Alt-Text Generator - SEO & Accessibility Optimizer",
-    description: "Audit and deconstruct your visual media to generate highly descriptive, WCAG 2.2 compliant, and search-optimized alternative text (alt text) and secure.",
-    keywords: "ai alt text generator, image description generator, wcag accessibility compliance, image filename seo, image keyword optimizer, alt tag generator, automatic image captioning",
+    description: "Audit and describe visual media to generate descriptive, WCAG 2.2 compliant, search-friendly alternative text (alt text) locally.",
+    keywords: "ai alt text generator, image description generator, wcag accessibility compliance, image filename seo, alt tag generator",
     ogTitle: "Free AI Image Alt-Text Generator - SEO & Accessibility Optimizer",
-    ogDescription: "Audit and deconstruct your visual media to generate highly descriptive, WCAG 2.2 compliant, and search-optimized alternative text (alt text) and secure.",
+    ogDescription: "Audit and describe visual media to generate descriptive, WCAG 2.2 compliant, search-friendly alternative text (alt text) locally.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1489,10 +1469,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'keyword-difficulty': {
     title: "Free SEO Keyword Difficulty Checker & SERP Difficulty Analyzer",
-    description: "Analyze any search keyword to calculate its organic search difficulty score, search intent classification, and detailed SERP competitive metrics using and .",
-    keywords: "seo keyword difficulty checker, keyword competition tool, serp analyzer, search intent classification, organic search difficulty, search competition metrics, free keyword research",
+    description: "Analyze any search keyword to estimate its organic search difficulty score, search intent classification, and competitive structure.",
+    keywords: "seo keyword difficulty checker, keyword competition tool, serp analyzer, search intent classification, organic search difficulty",
     ogTitle: "Free SEO Keyword Difficulty Checker & SERP Difficulty Analyzer",
-    ogDescription: "Analyze any search keyword to calculate its organic search difficulty score, search intent classification, and detailed SERP competitive metrics using and .",
+    ogDescription: "Analyze any search keyword to estimate its organic search difficulty score, search intent classification, and competitive structure.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1509,15 +1489,15 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'url-slugifier': {
     title: "Free SEO URL Slugifier & Link Permalinks Architect",
-    description: "Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Optimize click-through-rate, strip stop words, append dates and s.",
+    description: "Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Strip stop words and format permalinks cleanly.",
     keywords: "url slugifier, url builder, permalink creator, seo slug generator, custom url slug, slug editor, free seo tools",
     ogTitle: "Free SEO URL Slugifier & Link Permalinks Architect",
-    ogDescription: "Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Optimize click-through-rate, strip stop words, append dates and s.",
+    ogDescription: "Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Strip stop words and format permalinks cleanly.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "SEO URL Slugifier & Link Permalinks Architect",
-      "description": "Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Optimize click-through-rate, strip stop words, append dates or custom hashes, and perform technical audits with AI.",
+      "description": "Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Optimize click-through-rate, strip stop words, and format permalinks cleanly.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "All Platforms",
       "offers": {
@@ -1529,10 +1509,10 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
   },
   'meta-tag-auditor': {
     title: "Free SEO Meta Tag Auditor & Rich Social Card Previewer",
-    description: "Scan live website URLs or paste raw HTML code blocks to audit missing OpenGraph meta tags, analyze mobile viewport layouts, check canonical link and secure.",
+    description: "Paste raw HTML code blocks or test URL structures to audit missing OpenGraph meta tags, mobile viewport settings, and canonical link rules.",
     keywords: "meta tag auditor, opengraph checker, viewport validator, canonical link checker, seo metadata audit, social share preview, twitter card checker",
     ogTitle: "Free SEO Meta Tag Auditor & Rich Social Card Previewer",
-    ogDescription: "Scan live website URLs or paste raw HTML code blocks to audit missing OpenGraph meta tags, analyze mobile viewport layouts, check canonical link and secure.",
+    ogDescription: "Paste raw HTML code blocks or test URL structures to audit missing OpenGraph meta tags, mobile viewport settings, and canonical link rules.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1619,30 +1599,14 @@ export default function useSEOTags(activeTab: ActiveTab, readingArticle?: Articl
       if (rawDesc.length > 160) {
         let trimmed = rawDesc.substring(0, 157);
         const lastSpace = trimmed.lastIndexOf(' ');
-        if (lastSpace >= 147) {
+        if (lastSpace >= 130) {
           trimmed = trimmed.substring(0, lastSpace);
         }
         description = trimmed + '...';
-      } else if (rawDesc.length < 150) {
-        const paddingPhrase = ' Read our comprehensive technical developer tutorial and SEO guides online at Apex Processing Labs.';
-        let combined = rawDesc + paddingPhrase;
-        if (combined.length > 160) {
-          let trimmed = combined.substring(0, 157);
-          const lastSpace = trimmed.lastIndexOf(' ');
-          if (lastSpace >= 147) {
-            trimmed = trimmed.substring(0, lastSpace);
-          }
-          description = trimmed + '...';
-        } else {
-          while (combined.length < 150) {
-            combined += ' Learn more.';
-          }
-          if (combined.length > 160) {
-            description = combined.substring(0, 155) + '.';
-          } else {
-            description = combined;
-          }
-        }
+      } else if (rawDesc.length < 120) {
+        const paddingPhrase = ' Explore technical implementation details and client-side workflows at Apex Utility Labs.';
+        const combined = `${rawDesc}${paddingPhrase}`;
+        description = combined.length > 160 ? combined.substring(0, 157).trimEnd() + '...' : combined;
       } else {
         description = rawDesc;
       }
@@ -1706,7 +1670,17 @@ export default function useSEOTags(activeTab: ActiveTab, readingArticle?: Articl
         "keywords": keywords,
         "articleSection": articleCategory
       };
-    } else if (activeTab !== 'dashboard' && activeTab !== 'about-us' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'guides') {
+    } else if (
+      activeTab !== 'dashboard' &&
+      activeTab !== 'about-us' &&
+      activeTab !== 'contact' &&
+      activeTab !== 'privacy-policy' &&
+      activeTab !== 'terms-of-service' &&
+      activeTab !== 'cookie-policy' &&
+      activeTab !== 'affiliate-disclosure' &&
+      activeTab !== 'guides' &&
+      activeTab !== 'not-found'
+    ) {
       const landingConfig = getLandingPageConfig(activeTab);
       const faqList = landingConfig.faqs || [];
       
@@ -1754,7 +1728,7 @@ export default function useSEOTags(activeTab: ActiveTab, readingArticle?: Articl
         },
         "publisher": {
           "@type": "Organization",
-          "name": "Apex Processing Labs",
+          "name": "Apex Utility Labs",
           "url": "https://apexutility.live"
         }
       };
@@ -1770,7 +1744,7 @@ export default function useSEOTags(activeTab: ActiveTab, readingArticle?: Articl
     }
 
     // 1. Title Update
-    document.title = title;
+    document.title = activeTab === 'not-found' ? 'Page Not Found | Apex Utility Labs' : title;
 
     const setMetaTag = (attributeName: string, attributeValue: string, content: string) => {
       let element = document.querySelector(`meta[${attributeName}="${attributeValue}"]`);
@@ -1782,7 +1756,8 @@ export default function useSEOTags(activeTab: ActiveTab, readingArticle?: Articl
       element.setAttribute('content', content);
     };
 
-    // 2. Head Meta Descriptions and Keywords
+    // 2. Head Meta Descriptions, Keywords, and Robots directive
+    setMetaTag('name', 'robots', activeTab === 'not-found' ? 'noindex, nofollow' : 'index, follow');
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'keywords', keywords);
 

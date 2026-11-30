@@ -388,7 +388,7 @@ export class DefaultIpGeoAdapter implements IpGeoProviderAdapter {
     // Try server endpoint /api/ip-lookup first if available
     try {
       const resp = await fetch(`/api/ip-lookup?ip=${encodeURIComponent(ip)}`, { signal });
-      if (resp.ok) {
+      if (resp.ok && resp.headers.get('content-type')?.includes('application/json')) {
         const data = await resp.json();
         return data;
       }
@@ -442,7 +442,7 @@ export class DefaultIpGeoAdapter implements IpGeoProviderAdapter {
     // Also check server-side header /api/ip
     try {
       const serverResp = await fetch('/api/ip', { signal, cache: 'no-store' });
-      if (serverResp.ok) {
+      if (serverResp.ok && serverResp.headers.get('content-type')?.includes('application/json')) {
         const sData = await serverResp.json();
         if (!ipv4 && sData.ip && !sData.ip.includes(':')) ipv4 = sData.ip;
         if (!ipv6 && sData.ip && sData.ip.includes(':')) ipv6 = sData.ip;

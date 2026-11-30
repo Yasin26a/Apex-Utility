@@ -62,7 +62,7 @@ const CATEGORY_META_MAPPING: Record<string, ToolCategoryMeta> = {
     techStack: ['XML Parser', 'Semantic LSI Modeling', 'DOM Parser API', 'Search Layout Simulator', 'Robots.txt Validator'],
     commonKeywords: ['Sitemap SEO audit', 'schema markup generator', 'keyword cluster tool', 'competitor gap analyzer', 'SERP snippet optimizer', 'robots.txt creator'],
     benefitDescription: 'Elevate your search visibility and streamline search layout optimization without paying for costly subscription software. Run rich schema validators, audit XML sitemap indexability metrics, analyze meta tag compliance, and audit redirect chains instantly to safeguard your on-page SEO layout structure against automated low-value-content filters.',
-    useCaseDescription: 'Leveraged by SEO consultants auditing site headers, digital marketers generating structured product metadata, and webmasters looking to secure fast Google AdSense approval workflows.'
+    useCaseDescription: 'Leveraged by SEO consultants auditing site headers, digital marketers generating structured product metadata, and webmasters building technically sound, search-compliant web properties.'
   },
   ai: {
     categoryName: 'Advanced AI Assistance & Semantic Content Synthesizer',
@@ -127,7 +127,6 @@ const TAB_TO_CATEGORY_MAP: Record<ActiveTab, string> = {
   'schema-rich-snippet-builder': 'seo',
   'whop-video-clipping-tool': 'media',
   'internet-speed-test': 'network',
-  'synthid-remover': 'image',
   'ai-writer': 'ai',
   'password-generator': 'dev',
   'qr-generator': 'image',
@@ -192,7 +191,6 @@ const TAB_TO_CATEGORY_MAP: Record<ActiveTab, string> = {
   'favicon-generator': 'image',
   'gradient-generator': 'image',
   'password-sharer': 'dev',
-  'data-breach': 'dev',
   'checksum-verifier': 'dev',
   'age-calculator': 'calc',
   'loan-calculator': 'calc',
@@ -245,10 +243,13 @@ const TAB_TO_CATEGORY_MAP: Record<ActiveTab, string> = {
   'ping-test': 'network',
   'what-is-my-ip': 'network',
   'dns-test': 'network',
-  'ip-location': 'network'
+  'ip-location': 'network',
+  'not-found': 'calc'
 };
 
 export const ContextualSEOSection: React.FC<ContextualSEOSectionProps> = ({ activeTab }) => {
+  if (activeTab === 'not-found') return null;
+
   const toolTitle = SEO_H1_MAPPING[activeTab] || 'Secure Productivity Tool';
   const categoryKey = TAB_TO_CATEGORY_MAP[activeTab] || 'calc';
   const meta = CATEGORY_META_MAPPING[categoryKey];
@@ -316,8 +317,8 @@ export const ContextualSEOSection: React.FC<ContextualSEOSectionProps> = ({ acti
                 <p className="text-emerald-400 font-mono font-extrabold text-sm">Main/Worker</p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] text-zinc-500 uppercase font-mono">AdSense Status</p>
-                <p className="text-brand font-mono font-extrabold text-sm">Compliant</p>
+                <p className="text-[10px] text-zinc-500 uppercase font-mono">Privacy Mode</p>
+                <p className="text-brand font-mono font-extrabold text-sm">In-Browser</p>
               </div>
             </div>
           </div>
@@ -357,7 +358,7 @@ export const ContextualSEOSection: React.FC<ContextualSEOSectionProps> = ({ acti
             <div className="pt-2 border-t border-zinc-900/80 space-y-2">
               <div className="flex items-start gap-2 text-xs text-zinc-400 leading-normal">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
-                <span>Prevents "Low Value Content" search rejection triggers.</span>
+                <span>Provides structured technical usage notes alongside the interactive utility.</span>
               </div>
               <div className="flex items-start gap-2 text-xs text-zinc-400 leading-normal">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />

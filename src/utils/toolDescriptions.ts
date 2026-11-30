@@ -299,7 +299,7 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
     paragraphs: [
       'Calculating specific date differences, target deadlines, or day offsets can be tricky with leap years and varying month lengths. This utility computes accurate days between key dates instantly.',
       'You can add or subtract days, discover day-of-week indexes, and evaluate business days. It uses high-precision astronomical calendar frameworks to keep calculations consistent.',
-      'The tool processes calculations in-memory, providing a fast, ad-free, offline-ready utility for project managers, creators, and developers.'
+      'The tool processes calculations in-memory, providing a fast, offline-ready utility for project managers, creators, and developers.'
     ]
   },
   'privacy-policy': {

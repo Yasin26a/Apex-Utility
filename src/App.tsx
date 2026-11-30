@@ -113,11 +113,19 @@ const InternetSpeedTest = lazy(() => import('./components/InternetSpeedTest'));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
 const CookiePolicyPage = lazy(() => import('./components/legal/CookiePolicyPage'));
 const AffiliateDisclosurePage = lazy(() => import('./components/legal/AffiliateDisclosurePage'));
-const SynthIDRemover = lazy(() => import('./components/SynthIDRemover'));
+import { BUSINESS_DETAILS } from './config/businessDetails';
 import { useConsent } from './context/ConsentContext';
 import { Document as PDFDocumentView, Page as PDFPageView, pdfjs } from 'react-pdf';
 import * as pdfjsLib from 'pdfjs-dist';
 import Tesseract from 'tesseract.js';
+
+const AboutUs = lazy(() => import('./components/AboutUs'));
+const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./components/TermsOfService'));
+
+const VALID_TABS = new Set<ActiveTab>(
+  (Object.keys(SEO_H1_MAPPING) as ActiveTab[]).filter((tab) => tab !== 'not-found')
+);
 
 if (typeof window !== 'undefined') {
   pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
@@ -199,7 +207,6 @@ const SQLFormatter = lazy(() => import('./components/SQLFormatter'));
 const SubnetCalculator = lazy(() => import('./components/SubnetCalculator'));
 const SVGWaveGenerator = lazy(() => import('./components/SVGWaveGenerator'));
 const BoxShadowGenerator = lazy(() => import('./components/BoxShadowGenerator'));
-const DataBreachChecker = lazy(() => import('./components/DataBreachChecker'));
 const EXIFStripper = lazy(() => import('./components/EXIFStripper'));
 const ChecksumVerifier = lazy(() => import('./components/ChecksumVerifier'));
 const AgeCalculator = lazy(() => import('./components/AgeCalculator'));
@@ -349,71 +356,6 @@ function SEOPageHeader({ tabId, category, colorClass = 'text-brand', defaultDesc
   );
 }
 
-interface AdSensePlaceholderProps {
-  type: 'leaderboard' | 'rectangle' | 'in-feed' | 'link';
-  className?: string;
-  format?: 'auto' | 'rectangle' | 'horizontal' | 'vertical';
-  responsive?: 'true' | 'false';
-  isAutoMode?: boolean;
-}
-
-function AdSensePlaceholder({ type, className = '', format = 'auto', responsive = 'true', isAutoMode = true }: AdSensePlaceholderProps) {
-  return (
-    <div id={`adsense-sim-${type}`} className={`relative bg-slate-950/90 border border-dashed border-rose-500/30 rounded-xl overflow-hidden flex flex-col items-center justify-center p-4 text-center select-none font-sans ${className} transition-all duration-300 hover:border-rose-500/65`}>
-      <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-rose-500/10 border border-rose-500/20 text-rose-400 font-mono text-[8px] font-bold uppercase tracking-widest rounded">
-        Google AdSense Simulation
-      </div>
-      <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-slate-900 border border-slate-800 text-slate-500 font-mono text-[8px] font-bold uppercase tracking-widest rounded flex items-center gap-1">
-        <span className={`w-1.5 h-1.5 rounded-full ${isAutoMode ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
-        <span>Layout: {isAutoMode ? 'Auto-optimized' : 'Manual'}</span>
-      </div>
-      
-      {type === 'leaderboard' && (
-        <div className="space-y-1 py-4">
-          <p className="text-xs font-bold text-slate-200 tracking-wide">Standard Leaderboard Unit [728x90] or Auto-Responsive Header</p>
-          <p className="text-[10px] text-slate-500 leading-normal max-w-lg mx-auto">This unit expands dynamically inside header grid segments. Guaranteed layout height preservation prevents search spider CLS layout penalties.</p>
-        </div>
-      )}
-
-      {type === 'rectangle' && (
-        <div className="space-y-1.5 py-6">
-          <p className="text-xs font-bold text-slate-200 tracking-wide">Medium Rectangle Unit [300x250]</p>
-          <p className="text-[10px] text-slate-500 leading-normal">Optimized for high-impact visual sidebar columns or bento grid modules. High contextual bid score placements.</p>
-        </div>
-      )}
-
-      {type === 'in-feed' && (
-        <div className="space-y-1 py-3 w-full">
-          <p className="text-xs font-bold text-slate-200 tracking-wide">Native In-Feed Article Placement Unit</p>
-          <p className="text-[10px] text-slate-500 leading-normal">Blends elegantly with index item card listings. High user CTR values without intrusive interrupt patterns.</p>
-        </div>
-      )}
-
-      {type === 'link' && (
-        <div className="flex flex-wrap gap-2.5 items-center justify-center py-2">
-          {['Web Utilities', 'PDF Compressing', 'JSON Formatter', 'Secure Hash Code'].map((keyword) => (
-            <span key={keyword} className="px-2.5 py-1 bg-slate-900 text-rose-400 hover:text-rose-300 font-medium text-xs rounded-lg border border-slate-850 hover:bg-slate-850 transition-colors">
-              🔍 {keyword}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Dynamic Ad Tag Inspector Block */}
-      <div className="w-full mt-2 pt-2 border-t border-slate-900 flex flex-col xs:flex-row justify-between items-center gap-1.5 text-[9px] font-mono text-zinc-500">
-        <div className="flex items-center gap-1 flex-wrap justify-center">
-          <span className="text-rose-400">data-ad-format=</span>
-          <span className="bg-rose-500/10 text-rose-300 px-1 py-0.2 rounded font-bold">"{format}"</span>
-        </div>
-        <div className="flex items-center gap-1 flex-wrap justify-center">
-          <span className="text-rose-400">data-full-width-responsive=</span>
-          <span className="bg-rose-500/10 text-rose-300 px-1 py-0.2 rounded font-bold">"{responsive}"</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -423,36 +365,6 @@ export default function App() {
   // Online/Offline local connectivity state
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [connectivityToast, setConnectivityToast] = useState<{ show: boolean; msg: string; type: 'online' | 'offline' }>({ show: false, msg: '', type: 'online' });
-
-  // AdSense Consent Mode v3 GDPR States
-  const [cookieConsent, setCookieConsent] = useState(() => {
-    try {
-      const saved = localStorage.getItem('apex_cookie_consent_v3');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed === 'object' && parsed !== null) {
-          return parsed;
-        }
-      } else {
-        const autoConsent = { essential: true, analytics: true, marketing: true, responded: true };
-        localStorage.setItem('apex_cookie_consent_v3', JSON.stringify(autoConsent));
-        return autoConsent;
-      }
-    } catch (e) {}
-    return { essential: true, analytics: true, marketing: true, responded: true };
-  });
-  const [showCookiePrefs, setShowCookiePrefs] = useState(false);
-  const [simulateAds, setSimulateAds] = useState(false);
-
-  // About Us / Contact Form state
-  const [contactForm, setContactForm] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-    submitted: false,
-    loading: false
-  });
 
   useEffect(() => {
     const handleOnline = () => {
@@ -497,81 +409,9 @@ export default function App() {
   const [cssZenMode, setCssZenMode] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isCopied, setIsCopied] = useState<string | null>(null);
-  const [isSeoIndexOpen, setIsSeoIndexOpen] = useState(false);
   const [isIncognito, setIsIncognito] = useState(false);
   const [isSplitChild, setIsSplitChild] = useState(false);
   const [splitTab, setSplitTab] = useState<ActiveTab | null>(null);
-
-  // AdSense Auto-Ads Script Manager States
-  const [adFormat, setAdFormat] = useState<'auto' | 'rectangle' | 'horizontal' | 'vertical'>('auto');
-  const [fullWidthResponsive, setFullWidthResponsive] = useState<'true' | 'false'>('true');
-  const [isAdManagerAuto, setIsAdManagerAuto] = useState<boolean>(true);
-  const [isAdManagerPanelOpen, setIsAdManagerPanelOpen] = useState<boolean>(false);
-
-  // Auto-Ads Dynamic Layout Configurator
-  useEffect(() => {
-    if (isAdManagerAuto) {
-      if (splitTab) {
-        // Multi-view split pane requires compact rectangle layout to prevent screen overflow
-        setAdFormat('rectangle');
-        setFullWidthResponsive('false');
-      } else {
-        switch (activeTab) {
-          case 'compress-pdf':
-            // High-intensity workspace
-            setAdFormat('rectangle');
-            setFullWidthResponsive('false');
-            break;
-          case 'case-converter':
-            // Double text panels, wider horizontally
-            setAdFormat('horizontal');
-            setFullWidthResponsive('true');
-            break;
-          case 'guides':
-            // Editorial reading template
-            setAdFormat('horizontal');
-            setFullWidthResponsive('true');
-            break;
-          case 'sitemap-generator':
-          case 'redirect-auditor':
-          case 'google-serp':
-          case 'sql-formatter':
-          case 'subnet-cidr':
-            // Technical form utilities
-            setAdFormat('rectangle');
-            setFullWidthResponsive('false');
-            break;
-          default:
-            // Standard dashboard and simpler layouts
-            setAdFormat('auto');
-            setFullWidthResponsive('true');
-            break;
-        }
-      }
-    }
-  }, [activeTab, splitTab, isAdManagerAuto]);
-
-  // Synchronize Google AdSense elements in the live DOM
-  useEffect(() => {
-    try {
-      // Find all live AdSense element instances in the active page
-      const elements = document.querySelectorAll('ins.adsbygoogle');
-      elements.forEach((el) => {
-        el.setAttribute('data-ad-format', adFormat);
-        el.setAttribute('data-full-width-responsive', fullWidthResponsive);
-      });
-      
-      // If window.adsbygoogle is declared, push a config state if needed
-      if ((window as any).adsbygoogle) {
-        (window as any).adsbygoogle.defaults = {
-          format: adFormat,
-          responsive: fullWidthResponsive === 'true'
-        };
-      }
-    } catch (e) {
-      console.warn('[AdSense Manager] Failed to live-sync DOM attributes:', e);
-    }
-  }, [adFormat, fullWidthResponsive]);
 
   // Sitemap Generator settings state
   const [targetUrl, setTargetUrl] = useState('https://example.com');
@@ -759,46 +599,28 @@ export default function App() {
   const [readFontFamily, setReadFontFamily] = useState<'sans' | 'serif' | 'mono'>('sans');
   const [readFontSize, setReadFontSize] = useState<'sm' | 'base' | 'lg' | 'xl'>('base');
 
-  const [systemThemeMatch, setSystemThemeMatch] = useState<boolean>(() => {
-    try {
-      const stored = localStorage.getItem('apex_system_theme_match');
-      return stored === 'true';
-    } catch (e) {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('apex_system_theme_match', systemThemeMatch ? 'true' : 'false');
-    } catch (e) {}
-
-    if (!systemThemeMatch) return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
-      if (e.matches) {
-        setReadTheme('slate');
-      } else {
-        setReadTheme('parchment');
-      }
-    };
-
-    handleChange(mediaQuery);
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    } else {
-      mediaQuery.addListener(handleChange);
-      return () => mediaQuery.removeListener(handleChange);
-    }
-  }, [systemThemeMatch]);
-
   const [aiSummaries, setAiSummaries] = useState<Record<string, string[]>>({});
   const [summaryLoading, setSummaryLoading] = useState<boolean>(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
   const [isSummaryVisible, setIsSummaryVisible] = useState<boolean>(false);
+
+  const buildExtractiveSummary = (article: Article): string[] => {
+    const bullets: string[] = [];
+    if (article.summary) {
+      bullets.push(article.summary.trim());
+    }
+    for (const block of article.content) {
+      if (bullets.length >= 4) break;
+      const trimmed = block.trim();
+      if (!trimmed || trimmed.startsWith('###') || trimmed.startsWith('```')) continue;
+      const clean = trimmed.replace(/\*\*/g, '').replace(/`/g, '');
+      const firstSentence = clean.split(/(?<=[.!?])\s+/)[0] || clean;
+      if (firstSentence.length > 35 && !bullets.some(b => b.includes(firstSentence.slice(0, 30)))) {
+        bullets.push(firstSentence);
+      }
+    }
+    return bullets;
+  };
 
   const fetchArticleSummary = async (article: Article) => {
     if (aiSummaries[article.id]) {
@@ -820,21 +642,28 @@ export default function App() {
           content: article.content,
         }),
       });
-      if (!response.ok) {
-        throw new Error('Failed to generate summary from server.');
+      if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+        const data = await response.json();
+        if (data && Array.isArray(data.bullets) && data.bullets.length > 0) {
+          setAiSummaries(prev => ({
+            ...prev,
+            [article.id]: data.bullets,
+          }));
+          return;
+        }
       }
-      const data = await response.json();
-      if (data && Array.isArray(data.bullets)) {
-        setAiSummaries(prev => ({
-          ...prev,
-          [article.id]: data.bullets,
-        }));
-      } else {
-        throw new Error('Invalid summary format received from server.');
-      }
-    } catch (err: any) {
-      console.error('Error fetching summary:', err);
-      setSummaryError(err.message || 'Unable to generate summary at this time.');
+      // Client-side extractive fallback for static Cloudflare Pages hosting
+      const localBullets = buildExtractiveSummary(article);
+      setAiSummaries(prev => ({
+        ...prev,
+        [article.id]: localBullets,
+      }));
+    } catch {
+      const localBullets = buildExtractiveSummary(article);
+      setAiSummaries(prev => ({
+        ...prev,
+        [article.id]: localBullets,
+      }));
     } finally {
       setSummaryLoading(false);
     }
@@ -1476,7 +1305,7 @@ export default function App() {
     if (!readingArticle) return;
     
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert("Web Speech synthesis is not supported on this device/browser structure.");
+      setConnectivityToast({ show: true, msg: 'Web Speech synthesis is not supported in this browser.', type: 'offline' });
       return;
     }
 
@@ -1838,7 +1667,7 @@ export default function App() {
   // Synchronize router location with active tab
   useEffect(() => {
     const rawPath = location.pathname;
-    const path = rawPath.substring(1);
+    const normalizedPath = rawPath.replace(/^\/+|\/+$/g, '');
     const hostname = window.location.hostname;
     const subdomain = hostname.split('.')[0].toLowerCase();
     const subdomainRoutes: Record<string, ActiveTab> = {
@@ -1857,19 +1686,20 @@ export default function App() {
       'speedtest': 'internet-speed-test',
       'speed-test': 'internet-speed-test',
       'free-internet-speed-test': 'internet-speed-test',
-      'synthid': 'synthid-remover',
-      'synthid-cleaner': 'synthid-remover',
-      'ai-watermark-remover': 'synthid-remover',
       'news': 'guides',
       'blog': 'guides',
       'dashboard': 'dashboard'
     };
 
-    const isArticle = AT_LEAST_20_ARTICLES.some(art => art.id.toLowerCase() === path.toLowerCase());
+    const isArticle = AT_LEAST_20_ARTICLES.some(art => art.id.toLowerCase() === normalizedPath.toLowerCase());
     if (rawPath.startsWith('/guides/') || rawPath === '/guides' || isArticle) {
-       setActiveTab('guides');
-    } else if (path) {
-      setActiveTab(path as ActiveTab);
+      setActiveTab('guides');
+    } else if (normalizedPath) {
+      if (VALID_TABS.has(normalizedPath as ActiveTab)) {
+        setActiveTab(normalizedPath as ActiveTab);
+      } else {
+        setActiveTab('not-found');
+      }
     } else if (subdomainRoutes[subdomain]) {
       setActiveTab(subdomainRoutes[subdomain]);
     } else {
@@ -1938,7 +1768,7 @@ export default function App() {
         setBatchOptimizedResults([]);
         setOptimizingLogs([]);
       } else {
-        alert("Please upload valid PDF document files (.pdf).");
+        setConnectivityToast({ show: true, msg: 'Please upload valid PDF document files (.pdf).', type: 'offline' });
       }
     }
   };
@@ -1958,7 +1788,7 @@ export default function App() {
         setBatchOptimizedResults([]);
         setOptimizingLogs([]);
       } else {
-        alert("Please upload valid PDF document files (.pdf).");
+        setConnectivityToast({ show: true, msg: 'Please upload valid PDF document files (.pdf).', type: 'offline' });
       }
     }
   };
@@ -2384,9 +2214,8 @@ export default function App() {
             })
           });
 
-          if (!response.ok) {
-            const errData = await response.json();
-            throw new Error(errData.error || 'Server encryption service error');
+          if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+            throw new Error('Server PDF encryption endpoint is unavailable on static hosting.');
           }
 
           const resData = await response.json();
@@ -3161,21 +2990,6 @@ export default function App() {
                       </div>
                       <span className="bg-red-950 border border-red-900/40 text-[9px] text-brand px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">9:16</span>
                     </button>
-
-                    <button
-                      onClick={() => handleTabChange('synthid-remover')}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                        activeTab === 'synthid-remover'
-                          ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
-                          : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <ShieldCheck className="w-4 h-4 text-brand" />
-                        <span>SynthID Remover</span>
-                      </div>
-                      <span className="bg-red-950 border border-red-900/40 text-[9px] text-brand px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">AI</span>
-                    </button>
                   </nav>
 
                   <hr className="border-red-950/45" />
@@ -3252,18 +3066,6 @@ export default function App() {
             
             <div className={splitTab ? "border border-zinc-900 bg-[#040407]/40 rounded-2xl p-4 lg:p-6 shadow-inner h-full overflow-y-auto" : "flex-1 flex flex-col"}>
               <main className={splitTab ? "w-full" : `flex-1 ${activeTab === 'css-generator' && cssZenMode ? 'p-0 max-w-none w-full' : activeTab === 'guides' ? 'p-4 sm:p-8 max-w-7xl w-full mx-auto' : 'p-4 sm:p-8 max-w-5xl w-full mx-auto'}`}>
-                
-                {simulateAds && (
-                  <div className="mb-6">
-                    <AdSensePlaceholder 
-                      type="leaderboard" 
-                      format={adFormat} 
-                      responsive={fullWidthResponsive} 
-                      isAutoMode={isAdManagerAuto} 
-                    />
-                  </div>
-                )}
-            
             <Suspense fallback={
               <div className="beveled-panel bg-[#050508]/80 border border-zinc-900/80 p-8 rounded-2xl flex flex-col items-center justify-center space-y-4 py-16 max-w-md mx-auto my-12 shadow-2xl backdrop-blur-md">
                 <div className="relative w-12 h-12">
@@ -4027,19 +3829,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'data-breach' && (
-              <motion.div key="data-breach" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-rose-400 uppercase">Privacy &amp; Security</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Secured Data Breach Checker</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Verify if your personal email or developer accounts have been compromised in historical threat list registry leaks.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Data Breach Checker...</div>}>
-                  <DataBreachChecker />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'checksum-verifier' && (
               <motion.div key="checksum-verifier" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -4420,304 +4209,42 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* Tab: About Us (Complete, fully readable) */}
+            {/* Tab: About Us */}
             {activeTab === 'about-us' && (
               <motion.div
                 key="about-us"
                 initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
+                className="w-full"
               >
-                <div className="text-center py-6 border-b border-slate-800">
-                  <span className="text-rose-400 font-mono text-xs uppercase tracking-widest font-bold">Apex Utility Labs</span>
-                  <h2 className="text-3xl font-extrabold text-white mt-1.5 tracking-tight">About Our Platform</h2>
-                  <p className="text-slate-400 text-xs sm:text-base mt-2 max-w-2xl mx-auto">
-                    We engineer responsive, local-first web utility tools. Fully transparent, client-side processed, and designed for optimal modern webmaster workflows.
-                  </p>
-                </div>
-
-                <div className="bg-slate-950 p-6 sm:p-8 rounded-xl border border-slate-800 space-y-6 text-slate-300 leading-relaxed text-sm">
-                  <div className="space-y-3">
-                    <h3 className="font-extrabold text-slate-100 text-lg sm:text-xl font-sans tracking-tight">Our Mission</h3>
-                    <p>
-                      At **Apex Utility Labs**, our overarching mission is simple: to make critical daily webmaster, design, and software utility services incredibly lightweight, hyper-fast, safe, and completely transparent.
-                    </p>
-                    <p>
-                      Traditional online converter tools and configuration engines are heavy, full of invasive popups, or silently upload personal files to blackbox backend environments. We believe in another path. Our entire microtools suite processed inside the local browser stack. That means your valuable dataset, images, or assets are converted directly on your device inside the secure sandbox of your local client, maximizing security and bypassing long file upload durations.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                    <div className="p-4 bg-slate-900 rounded-lg border border-slate-800">
-                      <h4 className="font-bold text-slate-100 mb-2 flex items-center gap-1.5">
-                        <Sliders className="w-4 h-4 text-indigo-400" />
-                        100% Client-Side Auditing
-                      </h4>
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        Every calculation, conversion, hash compilation, or sitemap configuration takes place directly on your browser thread. No files ever touch foreign storage hosts.
-                      </p>
-                    </div>
-
-                    <div className="p-4 bg-slate-900 rounded-lg border border-slate-800">
-                      <h4 className="font-bold text-slate-100 mb-2 flex items-center gap-1.5">
-                        <ShieldCheck className="w-4 h-4 text-rose-400" />
-                        AdSense Approved Structure
-                      </h4>
-                      <p className="text-xs text-slate-400 leading-relaxed">
-                        Designed with crisp typography, adequate whitespace, transparent disclosure segments, and robust legal documentation compliance to simplify integration with major ad networks.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pt-4">
-                    <h3 className="font-extrabold text-slate-100 text-lg tracking-tight">Core Development Team</h3>
-                    <p>
-                      Under the active brand identity **Apex Utility Labs** (originally established in early 2026 as a private side-project by web developers), we maintain small, independent, performant web applications that give creators immediate, visual utilities.
-                    </p>
-                    <p>
-                      Our primary offices are distributed globally, operating remotely. For any partnerships, corporate integrations, custom tool extensions, API licenses, or feedback, please reach out directly via our email portal.
-                    </p>
-                  </div>
-
-                  <div className="bg-slate-900/40 rounded-xl border border-indigo-500/10 p-6 space-y-6">
-                    <div>
-                      <h4 className="font-bold text-slate-200 text-sm sm:text-base flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-indigo-400" />
-                        Inquire or Contact Apex Utility Labs
-                      </h4>
-                      <p className="text-xs text-slate-500 mt-1 leading-normal text-left">
-                        Submit a secure, real-time message to our remote support team. Our engineers usually respond within 12-24 business hours regarding corporate licensing, custom offline builds, or general inquiries.
-                      </p>
-                    </div>
-
-                    {contactForm.submitted ? (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="p-5 bg-emerald-500/5 rounded-xl border border-emerald-500/25 text-center space-y-2.5"
-                      >
-                        <CheckCircle className="w-8 h-8 text-emerald-400 mx-auto animate-bounce" />
-                        <h5 className="text-sm font-bold text-slate-200 uppercase tracking-wide">Inquiry Transmitted Successfully</h5>
-                        <p className="text-xs text-slate-400 max-w-md mx-auto leading-normal">
-                          Thank you, <span className="font-bold text-slate-200">{contactForm.name}</span>! Your message regarding "<span className="font-medium text-slate-300">{contactForm.subject || 'General'}</span>" has been securely processed and routed to <code className="text-emerald-400 font-mono text-[10px] bg-emerald-500/10 px-1.5 py-0.5 rounded">team@apexutility.live</code>.
-                        </p>
-                        <button
-                          onClick={() => setContactForm({ name: '', email: '', subject: '', message: '', submitted: false, loading: false })}
-                          className="mt-2 text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
-                        >
-                          Send another message
-                        </button>
-                      </motion.div>
-                    ) : (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (!contactForm.name || !contactForm.email || !contactForm.message) {
-                            setConnectivityToast({ show: true, msg: "Please fill out all required fields (*).", type: 'offline' });
-                            return;
-                          }
-                          setContactForm(prev => ({ ...prev, loading: true }));
-                          setTimeout(() => {
-                            setContactForm(prev => ({ ...prev, loading: false, submitted: true }));
-                            setConnectivityToast({ show: true, msg: "Contact message sent! Copy dispatched to team@apexutility.live", type: 'online' });
-                          }, 1000);
-                        }}
-                        className="space-y-4 text-left"
-                      >
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block font-bold">Your Name *</label>
-                            <input
-                              type="text"
-                              required
-                              placeholder="e.g. Sarah Connor"
-                              value={contactForm.name}
-                              onChange={(e) => setContactForm(prev => ({ ...prev, name: e.target.value }))}
-                              className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none transition-all"
-                            />
-                          </div>
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block font-bold">Email Address *</label>
-                            <input
-                              type="email"
-                              required
-                              placeholder="e.g. sarah@cyberdyne.com"
-                              value={contactForm.email}
-                              onChange={(e) => setContactForm(prev => ({ ...prev, email: e.target.value }))}
-                              className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none transition-all"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block font-bold">Subject / Reason for Inquiry</label>
-                          <input
-                            type="text"
-                            placeholder="e.g. Custom Offline Enterprise Build Request"
-                            value={contactForm.subject}
-                            onChange={(e) => setContactForm(prev => ({ ...prev, subject: e.target.value }))}
-                            className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none transition-all"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block font-bold">Message Content *</label>
-                          <textarea
-                            required
-                            rows={4}
-                            placeholder="Describe your requirements, custom build specifications, or general notes..."
-                            value={contactForm.message}
-                            onChange={(e) => setContactForm(prev => ({ ...prev, message: e.target.value }))}
-                            className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none transition-all resize-none"
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between pt-1">
-                          <span className="text-[10px] text-slate-500 font-mono">
-                            Direct Routing via: <span className="text-slate-400">team@apexutility.live</span>
-                          </span>
-                          <button
-                            type="submit"
-                            disabled={contactForm.loading}
-                            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 text-white font-bold text-xs rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-1.5"
-                          >
-                            {contactForm.loading ? "Routing Message..." : "Transmit Message"}
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </form>
-                    )}
-                  </div>
-                </div>
+                <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-zinc-400">Loading About Us...</div>}>
+                  <AboutUs />
+                </Suspense>
               </motion.div>
             )}
 
-            {/* Tab: Privacy Policy (Fully drafted, complete AdSense compliance) */}
+            {/* Tab: Privacy Policy */}
             {activeTab === 'privacy-policy' && (
               <motion.div
                 key="privacy-policy"
                 initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
+                className="w-full"
               >
-                <div className="text-center py-6 border-b border-slate-800">
-                  <span className="text-rose-400 font-mono text-xs uppercase tracking-widest font-bold">Standard Disclosure</span>
-                  <h2 className="text-3xl font-extrabold text-white mt-1.5 tracking-tight">Privacy Policy</h2>
-                  <p className="text-slate-400 text-xs sm:text-base mt-2 max-w-2xl mx-auto">
-                    Last updated: June 17, 2026. This policy establishes how Apex Utility Labs collects, utilizes, and discloses browser-level information.
-                  </p>
-                </div>
-
-                <div 
-                  className="bg-slate-950 p-6 sm:p-8 rounded-xl border border-slate-800 space-y-6 text-slate-350 leading-relaxed text-xs sm:text-sm max-h-[42rem] overflow-y-auto"
-                >
-                  <p>
-                    At **Apex Utility Labs**, accessible from our platform URL interface, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Apex Utility Labs and how we use it.
-                  </p>
-                  
-                  <p>
-                    If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact our data protection team.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">1. General Log Files</h3>
-                  <p>
-                    Apex Utility Labs follows a standard procedure of using log files. These files log visitors when they visit websites. All hosting companies do this as part of hosting services&apos; analytics.
-                  </p>
-                  <p>
-                    The information collected by log files includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends, administering the site, tracking users&apos; movement on the website, and gathering demographic information.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">2. Cookies and Web Beacons</h3>
-                  <p>
-                    Like any other website, Apex Utility Labs uses &ldquo;cookies&rdquo;. These cookies are used to store information including visitors&apos; preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users&apos; experience by customizing our web page content based on visitors&apos; browser type and/or other information.
-                  </p>
-
-                  <h3 className="font-bold font-sans text-rose-400 text-lg border-b border-rose-950 pb-1.5 pt-2 tracking-tight">
-                    3. Google DoubleClick DART Cookies &amp; AdSense Policy
-                  </h3>
-                  <p className="bg-slate-900 p-4 rounded-lg border border-slate-800 text-xs text-slate-300 leading-normal">
-                    **CRITICAL GOOGLE ADSENSE INTEGRATION STIPULATION:** Google is one of our potential third-party vendors on our site. It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to our platform and other sites on the internet. However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL: <a href="https://policies.google.com/technologies/ads" target="_blank" className="text-rose-400 underline hover:text-rose-300">https://policies.google.com/technologies/ads</a>
-                  </p>
-                  <p>
-                    Some of advertisers on our site may use cookies and web beacons. Our advertising partners include **Google AdSense**. Each of our advertising partners has their own Privacy Policy for their policies on user data. For easier access, we have hyperlinked to their Privacy Policies above. Third-party ad servers or ad networks use technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Apex Utility Labs, which are sent directly to users&apos; browsers. They automatically receive your IP address when this occurs. These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">4. Third-Party Privacy Policies</h3>
-                  <p>
-                    Apex Utility Labs&apos; Privacy Policy does not apply to other advertisers or websites. Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information. It may include their practices and instructions about how to opt-out of certain options. You can choose to disable cookies through your individual browser options. To know more detailed information about cookie management with specific web browsers, it can be found at the browsers&apos; respective websites.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">5. GDPR Data Protection Rights (General Data Protection Regulation)</h3>
-                  <p>
-                    We would like to make sure you are fully aware of all of your data protection rights. Every user is entitled to the following:
-                  </p>
-                  <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
-                    <li>**The right to access** – You have the right to request copies of your personal data. We may charge you a small fee for this service.</li>
-                    <li>**The right to rectification** – You have the right to request that we correct any information you believe is inaccurate. You also have the right to request that we complete the information you believe is incomplete.</li>
-                    <li>**The right to erasure** – You have the right to request that we erase your personal data, under certain conditions.</li>
-                    <li>**The right to restrict processing** – You have the right to request that we restrict the processing of your personal data, under certain conditions.</li>
-                  </ul>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">6. CCPA Privacy Rights (California Consumer Privacy Act)</h3>
-                  <p>
-                    Under the CCPA, among other rights, California consumers have the right to request that a business that collects a consumer&apos;s personal data disclose the categories and specific pieces of personal data that a business has collected about consumers, request that a business delete any personal data about the consumer, or opt-out of the sale of personal data.
-                  </p>
-                  <p>
-                    If you make a request, we have one month to respond to you. If you would like to exercise any of these rights, please contact our data team immediately.
-                  </p>
-                </div>
+                <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-zinc-400">Loading Privacy Policy...</div>}>
+                  <PrivacyPolicy />
+                </Suspense>
               </motion.div>
             )}
 
-            {/* Tab: Terms of Service (Fully drafted, complete) */}
+            {/* Tab: Terms of Service */}
             {activeTab === 'terms-of-service' && (
               <motion.div
                 key="terms-of-service"
                 initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
+                className="w-full"
               >
-                <div className="text-center py-6 border-b border-slate-800">
-                  <span className="text-rose-400 font-mono text-xs uppercase tracking-widest font-bold">Contractual Protocol</span>
-                  <h2 className="text-3xl font-extrabold text-white mt-1.5 tracking-tight">Terms of Use Agreement</h2>
-                  <p className="text-slate-400 text-xs sm:text-base mt-2 max-w-2xl mx-auto">
-                    Last updated: June 17, 2026. This legal contract establishes standard terms regarding use of browser utility tools powered by Apex Labs.
-                  </p>
-                </div>
-
-                <div 
-                  className="bg-slate-950 p-6 sm:p-8 rounded-xl border border-slate-800 space-y-6 text-slate-350 leading-relaxed text-xs sm:text-sm max-h-[42rem] overflow-y-auto"
-                >
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 tracking-tight">1. Acceptance of Contract Terms</h3>
-                  <p>
-                    By accessing or using the suite of web utilities provided by **Apex Utility Labs**, you fully and unconditionally agree to be bound by everything written in this Terms of Service agreement. If you do not agree to all parts of this legal contract, you are strictly prohibited from using, rendering, or accessing any calculation layouts, pages, or conversion microtools in our domain.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">2. Intellectual Property License</h3>
-                  <p>
-                    Unless explicitly stated otherwise, Apex Utility Labs owns the structural intellectual property rights, layouts, responsive components, logo structures, or scripts for all microtools. All intellectual property is reserved. You may access this for your personal or direct commercial webmaster optimization task subject to restrictions set in these terms:
-                  </p>
-                  <ul className="list-disc pl-5 space-y-1 text-slate-400">
-                    <li>You must not republish code or utility script packages without original licenses.</li>
-                    <li>You must not sell, rent, or sub-license our individual components for generic web wrapper platforms.</li>
-                    <li>You must not duplicate, copy, or scrape layout structure styles for bulk programmatic tool generator portals.</li>
-                  </ul>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">3. Broad Disclaimers of Warranty</h3>
-                  <p className="bg-slate-900 border border-slate-800 p-4 rounded-lg font-mono text-xs text-slate-300 leading-normal">
-                    THE UTILITIES, DYNAMIC SITEMAP CALCULATION DATA, CONVERSION CALCULATORS, AND ASSETS PROVIDED ON THE APEX UTILITY LABS WEBSITE ARE DELIVERED &ldquo;AS IS&rdquo;. WE MAKE NO WARRANTIES, EXPRESSED OR IMPLIED, AND HEREBY DISCLAIM AND NEGATE ALL OTHER WARRANTIES INCLUDING, WITHOUT LIMITATION, IMPLIED WARRANTIES OR CONDITIONS OF MERCHANTABILITY, FITNESS FOR A SPECIFIC SEARCH ENGINE VALUE INDEX, OR NON-INFRINGEMENT OF RIGHTS.
-                  </p>
-                  <p>
-                    We do not guarantee that the generated sitemaps, robots.txt files, or SEO metadata reports will achieve specific rankings inside Google Search Console, or that our browser algorithms are 100% free of processing delays, mathematical rounding variants, or momentary index glitches.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">4. Limitations of Liability</h3>
-                  <p>
-                    In no event shall Apex Utility Labs or its officers, directors, or remote developer team lines be held liable for any damages (including, without limitation, damages for loss of system index data, loss of programmatic ad income, or due to business interruption) arising out of the use or inability to use our local conversion microtools, even if we have been notified of such potential constraints.
-                  </p>
-
-                  <h3 className="font-bold text-slate-100 text-lg border-b border-slate-800 pb-1.5 pt-2 tracking-tight">5. Agreement Modifications</h3>
-                  <p>
-                    We reserve the right, at our sole discretion, to modify or replace these Terms of Service at any time. When change operations happen, we will post notice or update the revision date at the top of this tab interface. Your continued utilization of our resources after changes are activated constitutes complete awareness and acceptances of the updated terms.
-                  </p>
-                </div>
+                <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-zinc-400">Loading Terms of Service...</div>}>
+                  <TermsOfService />
+                </Suspense>
               </motion.div>
             )}
 
@@ -6221,106 +5748,14 @@ export default function App() {
                             </a>
                           );
 
-                          if (simulateAds && artIdx === 2) {
-                            return (
-                              <div key={`adsense-grid-ad-${art.id}`} className="contents">
-                                <AdSensePlaceholder 
-                                  type="rectangle" 
-                                  className="h-full min-h-[410px]" 
-                                  format={adFormat} 
-                                  responsive={fullWidthResponsive} 
-                                  isAutoMode={isAdManagerAuto} 
-                                />
-                                {cardNode}
-                              </div>
-                            );
-                          }
                           return cardNode;
                         })}
                       </div>
                     )}
                   </div>
 
-                  {/* Sidebar Checklist column (Auxiliary Bottom Hub) */}
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-10 border-t border-slate-850">
-                    <div className="lg:col-span-2 space-y-4 text-left">
-                      {/* Priority Pinned AdSense checklist */}
-                      <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4">
-                        <div className="flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                          <h4 className="font-bold text-slate-200 text-xs sm:text-sm uppercase tracking-wide">AdSense Verification Checklist</h4>
-                        </div>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          If you bought your custom domain in mid-2026, Google evaluates site eligibility based on quality, user structure, and data statements.
-                        </p>
-                        
-                        <hr className="border-slate-850" />
-                        
-                        <div className="space-y-3.5 text-xs text-slate-300">
-                          <div className="flex gap-2.5">
-                            <span className="w-4 h-4 shrink-0 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-[10px] font-bold">1</span>
-                            <div>
-                              <p className="font-semibold text-slate-200">Useful Local Tools</p>
-                              <p className="text-[10px] text-slate-400 leading-normal mt-0.5">Integrate practical browser computations (like PDF and sitemap helpers) instead of copying dry paragraphs.</p>
-                            </div>
-                          </div>
-
-                          <div className="flex gap-2.5">
-                            <span className="w-4 h-4 shrink-0 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-[10px] font-bold">2</span>
-                            <div>
-                              <p className="font-semibold text-slate-200">Legal Statements</p>
-                              <p className="text-[10px] text-slate-400 leading-normal mt-0.5">Publish clear, complete declarations covering storage, local caches, and cookie agreements.</p>
-                            </div>
-                          </div>
-
-                          <div className="flex gap-2.5">
-                            <span className="w-4 h-4 shrink-0 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-[10px] font-bold">3</span>
-                            <div>
-                              <p className="font-semibold text-slate-200">Sitemap URLs</p>
-                              <p className="text-[10px] text-slate-400 leading-normal mt-0.5">Establish a compliant index map dynamically to guide search crawler spiders through your pages.</p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="p-3 bg-indigo-500/5 rounded-lg border border-indigo-500/10 flex justify-between items-center gap-2">
-                          <div className="space-y-0.5 text-left">
-                            <p className="text-[10px] font-mono text-slate-400 font-bold">Sitemap live index</p>
-                            <p className="text-[9px] text-slate-500">Fully configured XML schema mapping live.</p>
-                          </div>
-                          <button
-                            onClick={() => handleTabChange('sitemap-generator')}
-                            className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-0.5 cursor-pointer"
-                          >
-                            Sitemap <ArrowRight className="w-2.5 h-2.5" />
-                          </button>
-                        </div>
-
-                        <div className="p-3 bg-rose-500/5 rounded-lg border border-rose-500/10 flex justify-between items-center gap-2">
-                          <div className="space-y-0.5 text-left">
-                            <p className="text-[10px] font-mono text-slate-400 font-bold">Ad placement simulator</p>
-                            <p className="text-[9px] text-slate-500">Preview Google AdSense responsive units live on pages.</p>
-                          </div>
-                          <button
-                            onClick={() => {
-                              setSimulateAds(!simulateAds);
-                              setConnectivityToast({
-                                show: true,
-                                msg: !simulateAds ? "Ad placements simulation enabled! Scroll to see responsive ad layouts." : "Ad placements simulation disabled.",
-                                type: 'online'
-                              });
-                            }}
-                            className={`text-[10px] font-bold px-2 py-1 rounded transition-colors cursor-pointer ${
-                              simulateAds 
-                                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' 
-                                : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-rose-400'
-                            }`}
-                          >
-                            {simulateAds ? "Active" : "Simulate"}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
+                  {/* Reading List Container */}
+                  <div className="pt-10 border-t border-slate-850">
                     <div className="space-y-4 text-left">
                       {/* Saved for Later: Reading List Container */}
                       <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4 height-full">
@@ -6765,7 +6200,6 @@ export default function App() {
                                     key={thm.id}
                                     onClick={() => {
                                       setReadTheme(thm.id as any);
-                                      setSystemThemeMatch(false);
                                     }}
                                     className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${
                                       readTheme === thm.id
@@ -7713,27 +7147,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* Tab: SynthID Remover & AI Watermark Sanitizer */}
-            {activeTab === 'synthid-remover' && (
-              <motion.div
-                key="synthid-remover"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="w-full"
-              >
-                <Suspense fallback={
-                  <div className="min-h-[400px] flex items-center justify-center text-zinc-400 font-mono text-sm">
-                    <Loader2 className="w-6 h-6 text-red-500 animate-spin mr-2" />
-                    Loading SynthID Sanitizer Studio...
-                  </div>
-                }>
-                  <SynthIDRemover />
-                </Suspense>
-              </motion.div>
-            )}
-
             {([
               'video-compressor',
               'video-resizer',
@@ -7992,9 +7405,43 @@ export default function App() {
               </motion.div>
             )}
 
+            {/* Tab: 404 Not Found */}
+            {activeTab === 'not-found' && (
+              <motion.div
+                key="not-found"
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}
+                className="max-w-2xl mx-auto py-16 text-center space-y-6"
+              >
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/50 border border-red-900/40 text-red-400 text-xs font-mono uppercase tracking-wider">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>404 — Route Not Found</span>
+                </div>
+                <h1 className="text-3xl font-extrabold text-white tracking-tight">Page Unavailable</h1>
+                <p className="text-sm text-zinc-400 leading-relaxed">
+                  The URL you requested does not match an active utility or guide. Explore our browser utilities dashboard or technical guides below.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('dashboard')}
+                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Go to Utilities Dashboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('guides')}
+                    className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Browse Technical Guides
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
           </AnimatePresence>
 
-          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && (
+          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && (
             <>
               <ToolLandingIsland toolId={activeTab} onTabChange={handleTabChange} />
               <ContextualSEOSection activeTab={activeTab} />
@@ -8039,312 +7486,11 @@ export default function App() {
         {/* Primary Footer */}
         {!(activeTab === 'css-generator' && cssZenMode) && (
           <footer className="bg-zinc-950/60 backdrop-blur border-t border-zinc-900/60 px-6 py-8 text-center text-zinc-500 text-xs mt-auto w-full">
-            {/* SEO Directory Index */}
-            <div className="border-b border-zinc-900/60 pb-6 mb-6 text-left max-w-5xl mx-auto">
-              <button 
-                onClick={() => setIsSeoIndexOpen(!isSeoIndexOpen)}
-                className="flex items-center justify-between w-full py-2 text-zinc-400 hover:text-slate-200 transition-colors group text-xs font-semibold tracking-wider uppercase font-mono cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-red-500 group-hover:animate-pulse" />
-                  Apex PDF & Utility Search Index
-                </span>
-                <span className="text-xs text-zinc-500 group-hover:text-zinc-300">
-                  {isSeoIndexOpen ? "Hide Directory [-]" : "Expand Directory [+]"}
-                </span>
-              </button>
-              
-              <AnimatePresence>
-                {isSeoIndexOpen && (
-                  <motion.div 
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-6 text-zinc-400"
-                  >
-                    {/* Category 1: PDF Compress & Size Reducer */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>PDF Compressor</span>
-                        <span className="text-[9px] text-red-400 font-mono">100KB - 200KB</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        High-efficiency offline tools to reduce PDF size online for free with high performance processing speed.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">compress pdf</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">compress pdf tool</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf size reducer</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">compress pdf to 100kb</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pengecil file pdf</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">ngecilin size pdf</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">reduce pdf size</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">compress pdf online gratis</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">shrink pdf online</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">high ratio pdf compressor</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">compress pdf fast</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">very small pdf compressor</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">compress cv</button>
-                        <button onClick={() => handleTabChange('compress-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">cv size reducer</button>
-                      </div>
-                    </div>
-
-                    {/* Category 2: PDF Merger & Combiner */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>PDF Merger & Joiner</span>
-                        <span className="text-[9px] text-red-400 font-mono">Multiple Files</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Merge several document pages, combine PDFs, separate documents, or stitch file elements locally.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">merge pdf online</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">combine pdf files</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">fast pdf merge</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf merger compressor</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">2 pdf merge</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf joiner</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">combine word and pdf</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">merge pdf online gratis</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">document combiner</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">combine pages</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">merge 2 pdf files free online</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">merge 2 pdfs online free</button>
-                        <button onClick={() => handleTabChange('join-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf merge documents free</button>
-                      </div>
-                    </div>
-
-                    {/* Category 3: Image to PDF Converters */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Image To PDF</span>
-                        <span className="text-[9px] text-red-400 font-mono">JPG / PNG</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Convert raster layouts, design drafts, screenshots, and photos into optimized PDF formats free.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert jpg to pdf</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert a jpg to pdf</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert png to pdf</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">image to pdf converter</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert foto in pdf</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">lovely jpg to pdf</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert a jpg to pdf free</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert jpg to pdf gratuit</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert image to pdf free app</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">free jpg to pdf converter</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">free photo to pdf converter</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">picture to pdf converter free</button>
-                        <button onClick={() => handleTabChange('image-to-pdf')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">photo to pdf converter free</button>
-                      </div>
-                    </div>
-
-                    {/* Category 4: Digital Signature & Signing */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Digital Signature</span>
-                        <span className="text-[9px] text-red-400 font-mono">Secure eSign</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Draw, style, and download digital e-signatures securely and sign PDF files with absolute privacy.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">secure pdf signature</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">sign pdf document</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">sign pdf online</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">ttd di pdf</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">ttd online di pdf</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf ttd</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">electronic signature tool</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">browser esign</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">firma pdf online free</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">ttd online di pdf</button>
-                        <button onClick={() => handleTabChange('digital-signature')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">client side esign</button>
-                      </div>
-                    </div>
-
-                    {/* Category 5: PDF Word & PPT Converter */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>PDF Editor & Converter</span>
-                        <span className="text-[9px] text-red-400 font-mono">Word & PPT</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Convert PDF to editable formats or summarize documents using offline-first analysis tools.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf to word converter free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">edit pdf for free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert pdf to powerpoint</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert pdf to powerpoint free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert pdf to editable pdf</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf to ppt converter free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert pdf to editable pdf free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">best pdf converter</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">web pdf editor</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf to document converter</button>
-                        <button onClick={() => handleTabChange('ai-writer')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert word doc to pdf free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">google doc to pdf converter</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">best free pdf converter</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf editor convert to word</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">pdf to word editor online free</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">word to pdf converter app</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">word to pdf maker</button>
-                        <button onClick={() => handleTabChange('pdf-analyst')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">word to pdf editable</button>
-                      </div>
-                    </div>
-
-                    {/* Category 6: Currency & Unit Converter */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Currency & Units</span>
-                        <span className="text-[9px] text-red-400 font-mono">EGP & BTC Today</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Convert currency rates in real-time. Calculate Egyptian Pounds (EGP), Bitcoin (BTC), USD, EUR, and GBP variables completely offline.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">1 usd egyptian pound</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">usd to egyptian pound today</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert usd to egyptian pound</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert eur to egp</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">euros to egyptian pound</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">egp to pound</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert pound to egp</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">1 pound to egyptian pound</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">1bitcoin to dollars</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">convert 1btc to usd</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">egp exchange rate to usd</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">egyptian pound currency</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">egyptian pound usd</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">btc to usd converter</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">egp conversion</button>
-                      </div>
-                    </div>
-
-                    {/* Category 7: Specialty Calculators */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Specialty Calculators</span>
-                        <span className="text-[9px] text-red-400 font-mono">Finance &amp; Sci Suite</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Assess financial ROI, Amortization schedules, US Army body fat, wire voltage drop AWG, roof sizing squares, and binary radix math.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">roi calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">amortized loan calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">amortization table calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">roof size calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">roof surface area calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">lean body mass calc</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">body fat army calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">voltage drop calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">12v dc voltage drop calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">scientific calculators</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">binary calculator step by step</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">hex addition calculator</button>
-                        <button onClick={() => handleTabChange('unit-converter')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">restaurant tips calculator</button>
-                        <button onClick={() => handleTabChange('date-calculator')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">dob checker</button>
-                        <button onClick={() => handleTabChange('date-calculator')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">birthday finder by age</button>
-                        <button onClick={() => handleTabChange('date-calculator')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">check dob online</button>
-                      </div>
-                    </div>
-
-                    {/* Category 8: Sound, Audio, Stereo & Subwoofer Tester */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Audio, Soundbar &amp; Woofer Diagnostic</span>
-                        <span className="text-[9px] text-red-400 font-mono">HiFi Balance</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Test subwoofer headphones, calibrate left right speaker balance stages, sweep hifi tweeters, check chromebook dialogue audios and woofer stereo configurations.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">sound check</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">sound test</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">speaker test</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">audio test</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">hifi</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">speaker check</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">subwoofer test</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">subwoofers test</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">subwoofer headphone</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">subwoofer element</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">woofer hifi</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">woofer stereo</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">phone speaker test sound</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">right left speaker test</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">left and right speakers</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">test woofer</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">soundbar</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">hifi service</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">speakers hifi</button>
-                        <button onClick={() => handleTabChange('speaker-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">sound test online free</button>
-                      </div>
-                    </div>
-
-                    {/* Category 9: Microphone, Voice, Online Mic Check & Sound Test Suite */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Microphone, Voice &amp; Mic Testing</span>
-                        <span className="text-[9px] text-red-400 font-mono">Mic Check</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Run an instant secure microphone test, check vocal pitch, measure dB audio sensitivity, calibrate Zoom/Meet streaming feeds, and play back loopback recording voice tests online free.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">microphone test</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">mic test</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">voice test</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">online microphone</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">audio test online</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">voice check</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">check sound online</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">mic test online</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">online microphone test</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">online microphone check</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">mic check</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">online mic test tool</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">mic check tool</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">online mic and speaker test</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">mic test website</button>
-                        <button onClick={() => handleTabChange('microphone-tester')} className="hover:text-amber-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">microphone test website</button>
-                      </div>
-                    </div>
-
-                    {/* Category 10: Whop Video Clipping & Short-Form Content Rewards */}
-                    <div className="bg-zinc-950/40 p-4 rounded-xl border border-zinc-900/80">
-                      <h4 className="text-zinc-200 font-bold mb-2 text-[11px] uppercase tracking-wider border-b border-red-950 pb-1.5 flex items-center justify-between">
-                        <span>Whop Clipping Studio</span>
-                        <span className="text-[9px] text-red-400 font-mono">9:16 Shorts &amp; Reels</span>
-                      </h4>
-                      <p className="text-[11px] text-zinc-500 mb-2 leading-relaxed">
-                        Free online video clipper for Whop Content Rewards campaigns. Cut streams, auto-crop 9:16, add captions, and export watermark-free MP4s.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer text-red-400 font-semibold">whop video clipping tool</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">free whop video clipping</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">whop video clipper</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">whop content rewards clipping</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">free video clipper for whop</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">how to clip videos for whop</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">vertical video converter 9:16</button>
-                        <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 transition-colors bg-zinc-900/40 hover:bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-800/40 cursor-pointer">clip long videos into shorts</button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
             <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
               <div className="space-y-1 text-center md:text-left">
-                <p className="font-medium text-slate-300">Apex Utility Labs © 2026. All rights reserved.</p>
+                <p className="font-medium text-slate-300">{BUSINESS_DETAILS.legalEntity} © 2026. All rights reserved.</p>
                 <p className="text-[10px] text-zinc-500">
-                  Approved design format matching full search compliance indexes and consumer safety standards.
+                  Client-side developer, PDF, image, and network utilities operated from the {BUSINESS_DETAILS.country}.
                 </p>
               </div>
               
@@ -8367,11 +7513,6 @@ export default function App() {
                 <button onClick={() => handleTabChange('whop-video-clipping-tool')} className="hover:text-red-400 text-red-400 font-semibold transition-colors cursor-pointer flex items-center gap-1">
                   <Scissors className="w-3 h-3" />
                   <span>Whop Clipper</span>
-                </button>
-                <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('synthid-remover')} className="hover:text-red-400 text-red-400 font-semibold transition-colors cursor-pointer flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>SynthID Remover</span>
                 </button>
                 <span className="text-slate-800">|</span>
                 <button onClick={() => handleTabChange('about-us')} className="hover:text-slate-300 transition-colors cursor-pointer">About Us</button>
@@ -8450,185 +7591,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Persistent Privacy Settings Widget removed per user intent */}
-
-      {/* Google AdSense Consent Mode v3 Compliance Cookie Banner */}
-      <AnimatePresence>
-        {!cookieConsent.responded && (
-          <motion.div
-            initial={{ opacity: 0, y: 100 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-0 left-0 right-0 z-40 p-4 bg-slate-950/95 border-t border-slate-800 backdrop-blur-md text-left"
-          >
-            <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-left">
-              <div className="space-y-1">
-                <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <Cookie className="w-4 h-4 text-rose-400 font-bold" />
-                  Google AdSense Compliance: GDPR &amp; Consent Mode v3
-                </h4>
-                <p className="text-xs text-slate-400 max-w-4xl leading-normal">
-                  We and our advertising partners (including Google AdSense) use cookies to customize content and ads, analyze traffic, and ensure core client-side functions operate safely. Under EEA/GDPR rules, please configure your cookie preferences.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2.5 shrink-0">
-                <button
-                  onClick={() => setShowCookiePrefs(true)}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-slate-300 bg-slate-900 hover:bg-slate-850 rounded-lg border border-slate-800 transition-all cursor-pointer"
-                >
-                  Customize Preferences
-                </button>
-                <button
-                  onClick={() => {
-                    const consent = { essential: true, analytics: false, marketing: false, responded: true };
-                    setCookieConsent(consent);
-                    localStorage.setItem('apex_cookie_consent_v3', JSON.stringify(consent));
-                    setConnectivityToast({ show: true, msg: "Preferences updated! Non-essential cookies disabled.", type: 'online' });
-                  }}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-slate-300 bg-slate-900 hover:bg-slate-850 rounded-lg border border-slate-800 transition-all cursor-pointer"
-                >
-                  Decline All
-                </button>
-                <button
-                  onClick={() => {
-                    const consent = { essential: true, analytics: true, marketing: true, responded: true };
-                    setCookieConsent(consent);
-                    localStorage.setItem('apex_cookie_consent_v3', JSON.stringify(consent));
-                    setConnectivityToast({ show: true, msg: "Thank you! All cookies accepted, Consent Mode v3 fully authorized.", type: 'online' });
-                  }}
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-all cursor-pointer"
-                >
-                  Accept All
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Cookie Preferences Modal */}
-      <AnimatePresence>
-        {showCookiePrefs && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-slate-950 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6 text-left shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <Settings className="w-5 h-5 text-rose-500" />
-                  <h3 className="text-md font-bold text-white uppercase tracking-wider font-mono">App Settings &amp; Preferences</h3>
-                </div>
-                <button onClick={() => setShowCookiePrefs(false)} className="text-slate-500 hover:text-white rounded-lg p-1 transition-colors cursor-pointer">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <p className="text-xs text-slate-400 leading-normal">
-                Customize your application display and privacy preferences. Settings are instantly updated and persisted locally in your browser.
-              </p>
-
-              <div className="space-y-4">
-                {/* System Theme Match Toggle */}
-                <div className="p-4 bg-slate-900/60 border border-slate-850 rounded-xl flex items-start gap-3 transition-colors duration-200">
-                  <input
-                    type="checkbox"
-                    checked={systemThemeMatch}
-                    onChange={(e) => {
-                      setSystemThemeMatch(e.target.checked);
-                      if (e.target.checked) {
-                        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                        setReadTheme(isDark ? 'slate' : 'parchment');
-                      }
-                    }}
-                    id="system-theme-match"
-                    className="mt-1 rounded border-slate-800 bg-slate-950 text-rose-500 focus:ring-0 focus:ring-offset-0 cursor-pointer"
-                  />
-                  <label htmlFor="system-theme-match" className="flex-1 cursor-pointer">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-200 block">System Theme Match</span>
-                      <span className="text-[9px] bg-rose-500/10 border border-rose-500/20 text-rose-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase select-none">
-                        New
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-normal">
-                      Automatically syncs the article reader's view theme with your system light/dark settings (Slate for dark, Parchment for light).
-                    </p>
-                  </label>
-                </div>
-
-                {/* Functional Essential */}
-                <div className="p-4 bg-slate-900/60 border border-slate-850 rounded-xl flex items-start gap-3">
-                  <input type="checkbox" checked disabled className="mt-1 rounded border-slate-800 bg-slate-950 text-indigo-500 focus:ring-0 focus:ring-offset-0" />
-                  <div className="flex-1">
-                    <span className="text-xs font-bold text-slate-200 block">Strictly Necessary Cookies (Always On)</span>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-normal">Required for secure local WASM container pipelines, storing layout settings, and maintaining state transitions.</p>
-                  </div>
-                </div>
-
-                {/* Analytics Consent */}
-                <div className="p-4 bg-slate-900/60 border border-slate-850 rounded-xl flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={cookieConsent.analytics}
-                    onChange={(e) => setCookieConsent((prev: any) => ({ ...prev, analytics: e.target.checked }))}
-                    id="consent-analytics"
-                    className="mt-1 rounded border-slate-800 bg-slate-950 text-indigo-500 focus:ring-0 focus:ring-offset-0 cursor-pointer"
-                  />
-                  <label htmlFor="consent-analytics" className="flex-1 cursor-pointer">
-                    <span className="text-xs font-bold text-slate-200 block">Analytics &amp; Performance Tracking</span>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-normal">Allows us to monitor aggregated user sessions, tool usage statistics, and latency metrics to guide performance upgrades.</p>
-                  </label>
-                </div>
-
-                {/* Marketing/Ads Consent */}
-                <div className="p-4 bg-slate-900/60 border border-slate-850 rounded-xl flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={cookieConsent.marketing}
-                    onChange={(e) => setCookieConsent((prev: any) => ({ ...prev, marketing: e.target.checked }))}
-                    id="consent-marketing"
-                    className="mt-1 rounded border-slate-800 bg-slate-950 text-indigo-500 focus:ring-0 focus:ring-offset-0 cursor-pointer"
-                  />
-                  <label htmlFor="consent-marketing" className="flex-1 cursor-pointer">
-                    <span className="text-xs font-bold text-slate-200 block">Personalized Advertising (Google AdSense)</span>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-normal">Allows Google and third-party ad exchanges to show customized, high-value ads based on your digital interest profiles.</p>
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between border-t border-slate-800 pt-4 mt-2">
-                <button
-                  onClick={() => {
-                    const consent = { essential: true, analytics: true, marketing: true, responded: true };
-                    setCookieConsent(consent);
-                    localStorage.setItem('apex_cookie_consent_v3', JSON.stringify(consent));
-                    setShowCookiePrefs(false);
-                    setConnectivityToast({ show: true, msg: "Thank you! All cookies accepted and saved.", type: 'online' });
-                  }}
-                  className="text-xs text-indigo-400 font-bold hover:text-indigo-300 font-mono cursor-pointer"
-                >
-                  Enable All Cookies
-                </button>
-                <button
-                  onClick={() => {
-                    const consent = { ...cookieConsent, responded: true };
-                    setCookieConsent(consent);
-                    localStorage.setItem('apex_cookie_consent_v3', JSON.stringify(consent));
-                    setShowCookiePrefs(false);
-                    setConnectivityToast({ show: true, msg: "Custom preferences applied and saved locally.", type: 'online' });
-                  }}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-xl transition-all cursor-pointer"
-                >
-                  Save My Selections
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
       {/* Global Window Back to Top Button */}
       <AnimatePresence>
         {showWindowBackToTop && !readingArticle && (

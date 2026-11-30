@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ActiveTab } from '../types';
 import { getLandingPageConfig } from '../utils/seoLandingPages';
 import { getToolDeepDive } from '../utils/toolDescriptions';
-import { AdUnit } from './AdUnit';
+import AdSlot from './AdSlot';
 import { HelpCircle, ChevronRight, BookOpen, Layers, Sparkles, ExternalLink, Terminal } from 'lucide-react';
 
 interface ToolLandingIslandProps {
@@ -19,10 +19,6 @@ export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIs
     setOpenFaqs(prev => ({ ...prev, [index]: !prev[index] }));
   };
 
-  // Word count check to confirm compliance with criteria
-  const combinedText = deepDive.paragraphs.join(' ');
-  const wordCount = combinedText.split(/\s+/).filter(Boolean).length;
-
   return (
     <article 
       className="mt-16 border-t border-brand-border/30 pt-12 max-w-4xl mx-auto space-y-12 text-zinc-300 font-sans leading-relaxed pb-8"
@@ -34,9 +30,9 @@ export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIs
           <Sparkles className="w-3 h-3 text-brand" />
           <span>Technical Documentation & Architecture</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-white leading-tight">
+        <h2 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-white leading-tight">
           {config.title}
-        </h1>
+        </h2>
         <p className="text-sm text-zinc-400 font-sans max-w-2xl mx-auto">
           {config.headline} &mdash; <span className="text-zinc-500">{deepDive.subtitle}</span>
         </p>
@@ -63,12 +59,7 @@ export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIs
 
           <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-900/60 font-mono text-[10px] text-zinc-500 space-y-1.5 shadow-inner">
             <div><span className="text-brand font-semibold">Engine Registry:</span> Client-Side WASM / Canvas Sandbox</div>
-            <div><span className="text-brand font-semibold">Privacy Standard:</span> 100% Isolated (0% Transmission Logs)</div>
-            <div><span className="text-brand font-semibold">Crawl Target Name:</span> {config.toolId.replace('-', ' ')} optimized suite</div>
-            <div className="text-[9px] text-zinc-600 border-t border-zinc-900/40 pt-1 flex items-center justify-between">
-              <span>MANUAL SIZE AUDIT:</span>
-              <span className="text-emerald-500 font-semibold">{wordCount} WORDS COHERENT</span>
-            </div>
+            <div><span className="text-brand font-semibold">Privacy Standard:</span> 100% Isolated (Local Browser Memory)</div>
           </div>
         </div>
 
@@ -125,13 +116,11 @@ export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIs
         </ol>
       </div>
 
-      {/* Strategic AdSense Responsive Content Placement */}
+      {/* Consent-Gated Ad Slot Below Main Instructions */}
       <div className="my-6">
-        <AdUnit
-          slot="3493943620"
-          format="auto"
-          responsive="true"
-          className="rounded-xl border border-zinc-900/60 bg-zinc-950/40 p-1"
+        <AdSlot
+          variant="in-content"
+          className="rounded-xl"
         />
       </div>
 

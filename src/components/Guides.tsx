@@ -4,12 +4,11 @@ import {
   Terminal, Sparkles, User, Calendar, ExternalLink, ThumbsUp, 
   ChevronRight, ArrowLeft, Bookmark, Heart, Share2, MessageSquare,
   QrCode, FileCode, Wand2, Shield, Zap, TrendingUp,
-  Volume2, VolumeX, Pause, Play, Square, Eye, EyeOff,
-  Download, Loader2
+  Volume2, VolumeX, Pause, Play, Square, Eye, EyeOff
 } from 'lucide-react';
 import { ActiveTab } from '../types';
 import { viralArticles } from '../data/viralArticles';
-import AdUnit from './AdUnit';
+import AdSlot from './AdSlot';
 
 export interface Article {
   id: string;
@@ -218,15 +217,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
   const [speakingArticleId, setSpeakingArticleId] = useState<string | null>(null);
   const [isSpeechPaused, setIsSpeechPaused] = useState(false);
 
-  // States for AI image generation integration with Imagen API
-  const [aiHeaders, setAiHeaders] = useState<Record<string, string>>({});
-  const [isGeneratingImage, setIsGeneratingImage] = useState<Record<string, boolean>>({});
-  const [generationError, setGenerationError] = useState<string | null>(null);
-  const [generationLogs, setGenerationLogs] = useState<string[]>([]);
-  const [batchActive, setBatchActive] = useState(false);
-  const [batchProgress, setBatchProgress] = useState(0);
-  const [batchTotal, setBatchTotal] = useState(0);
-
   const handleCategorySelect = (categoryId: string | null) => {
     setSelectedCategory(categoryId);
     setSelectedTag(null);
@@ -245,11 +235,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
   };
 
   React.useEffect(() => {
-    fetch('/api/articles-images')
-      .then(res => res.json())
-      .then(data => setAiHeaders(data))
-      .catch(err => console.error('Error loading AI headers metadata:', err));
-
     // Handle deep-linked article ID parameters to instantly render clean content details
     const params = new URLSearchParams(window.location.search);
     const idParam = params.get('id');
@@ -257,82 +242,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
       setSelectedArticleId(idParam);
     }
   }, []);
-
-  const handleGenerateAIHeader = async (artId: string, customPrompt?: string) => {
-    setIsGeneratingImage(prev => ({ ...prev, [artId]: true }));
-    setGenerationError(null);
-    const targetArticle = articles.find(a => a.id === artId);
-    if (!targetArticle) return;
-
-    try {
-      setGenerationLogs(prev => [...prev, `[IMAGEN] Connecting to premium Google GenAI model 'imagen-3.0-generate-002'...`]);
-      const res = await fetch('/api/generate-article-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          articleId: artId,
-          prompt: customPrompt || null,
-          articleTitle: targetArticle.title,
-          articleTags: targetArticle.tags
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate visual.');
-      }
-
-      setAiHeaders(prev => ({ ...prev, [artId]: data.imageUrl }));
-      setGenerationLogs(prev => [...prev, `[SUCCESS] Saved image metadata for "${artId}" -> ${data.imageUrl}`]);
-    } catch (err: any) {
-      console.error(err);
-      setGenerationError(err.message || 'Error occurred during generation.');
-      setGenerationLogs(prev => [...prev, `[ERROR] Failed for "${artId}": ${err.message}`]);
-    } finally {
-      setIsGeneratingImage(prev => ({ ...prev, [artId]: false }));
-    }
-  };
-
-  const handleGenerateAllAIHeaders = async () => {
-    if (batchActive) return;
-    setBatchActive(true);
-    setBatchTotal(viralArticles.length);
-    setBatchProgress(0);
-    setGenerationError(null);
-    setGenerationLogs([`[BATCH] Initializing AI Header Compilation sequence for ${viralArticles.length} articles...`]);
-    
-    // We'll process sequentially to avoid API timeouts
-    for (let i = 0; i < viralArticles.length; i++) {
-      const art = viralArticles[i];
-      setGenerationLogs(prev => [...prev, `[BATCH] [${i+1}/${viralArticles.length}] Requesting Imagen AI for "${art.title}"...`]);
-      
-      try {
-        const res = await fetch('/api/generate-article-image', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            articleId: art.id,
-            articleTitle: art.title,
-            articleTags: art.tags
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Connection timed out.');
-        }
-
-        setAiHeaders(prev => ({ ...prev, [art.id]: data.imageUrl }));
-        setGenerationLogs(prev => [...prev, `[BATCH] [SUCCESS] Completed "${art.title}" -> ${data.imageUrl}`]);
-      } catch (err: any) {
-        setGenerationLogs(prev => [...prev, `[BATCH] [ERROR] "${art.title}": ${err.message}`]);
-      }
-      
-      setBatchProgress(i + 1);
-    }
-    setBatchActive(false);
-    setGenerationLogs(prev => [...prev, `[BATCH] Compilation complete! All active headers stored in server metadata.`]);
-  };
 
   const extractTextFromNode = (node: React.ReactNode): string => {
     if (node == null) return '';
@@ -353,46 +262,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
       }
     }
     return '';
-  };
-
-  const [isDownloadingAudio, setIsDownloadingAudio] = useState(false);
-
-  const downloadNarratedAudio = async (article: Article) => {
-    try {
-      setIsDownloadingAudio(true);
-      const parsedText = extractTextFromNode(article.content);
-      const fullText = `${article.title}. Written by ${article.author}. ${article.excerpt}. ${parsedText}`;
-
-      const response = await fetch('/api/tts-download', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          text: fullText,
-          title: article.title
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to generate audio file from backend API.');
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${article.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.mp3`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
-    } catch (error: any) {
-      console.error('Error downloading narrated audio:', error);
-      alert('Error generating or downloading narrated audio: ' + (error.message || error));
-    } finally {
-      setIsDownloadingAudio(false);
-    }
   };
 
   const speakArticle = (article: Article) => {
@@ -2742,12 +2611,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
     }
   ];
 
-  const mappedArticles = articles.map(art => {
-    if (aiHeaders[art.id]) {
-      return { ...art, image: aiHeaders[art.id] };
-    }
-    return art;
-  });
+  const mappedArticles = articles;
 
   const filteredArticles = mappedArticles.filter(art => {
     const matchesSearch = 
@@ -3116,23 +2980,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
                     </button>
                   ))}
                 </div>
-
-                {/* Download Audio MP3 Button */}
-                <div className="border-l border-zinc-900 ml-1.5 pl-1.5">
-                  <button
-                    onClick={() => downloadNarratedAudio(currentArticle)}
-                    disabled={isDownloadingAudio}
-                    className="px-2 py-1 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-350 hover:text-white rounded text-[9px] font-bold flex items-center gap-1 cursor-pointer transition-all disabled:opacity-50"
-                    title="Download narration as MP3 file"
-                  >
-                    {isDownloadingAudio ? (
-                      <Loader2 className="w-3 h-3 animate-spin text-brand" />
-                    ) : (
-                      <Download className="w-3 h-3 text-brand" />
-                    )}
-                    <span>{isDownloadingAudio ? "CREATING MP3..." : "DOWNLOAD AUDIO"}</span>
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -3159,89 +3006,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#09090d]/65 via-transparent to-transparent opacity-50" />
-              </div>
-
-              {/* AI HEADER GENERATOR TOOLKIT */}
-              <div className="bg-[#0e0e15]/85 border border-brand/20 p-5 rounded-xl space-y-3 text-left">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-brand">
-                    <Wand2 className="w-4 h-4 text-brand animate-pulse" />
-                    <span className="font-heading text-[10px] font-black tracking-wider uppercase text-zinc-200">
-                      AI Imagen Co-Pilot
-                    </span>
-                  </div>
-                  {aiHeaders[currentArticle.id] ? (
-                    <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/35 text-emerald-400 font-mono text-[8px] font-bold uppercase rounded-md animate-pulse">
-                      ACTIVE AI HEADER
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-500 font-mono text-[8px] font-bold uppercase rounded-md">
-                      DEFAULT FALLBACK ACTIVE
-                    </span>
-                  )}
-                </div>
-                
-                <p className="font-sans text-[11px] text-zinc-400 leading-relaxed">
-                  Automatically generate or replace this article cover with a custom high-fidelity illustration compiled using Google's **Imagen 3** engine on the server.
-                </p>
-
-                <div className="flex flex-col gap-2">
-                  <div className="relative flex items-center">
-                    <span className="absolute left-2.5 font-mono text-[9px] text-[#ff7043] font-bold uppercase">PROMPT:</span>
-                    <input
-                      type="text"
-                      placeholder="Enter custom image generation prompt..."
-                      defaultValue={`An ultra-premium, highly detailed cinematic representation of ${currentArticle.title}. Minimalist glowing corporate vectors, beautiful deep slate canvas, ambient lighting, widescreen 16:9 banner layout suitable for a leading tech publisher's article cover, 4k detail, clean with zero words.`}
-                      id={`prompt-input-${currentArticle.id}`}
-                      className="w-full bg-zinc-950 border border-zinc-900/80 rounded-lg pl-14 pr-2 py-2 font-sans text-[11px] text-zinc-300 focus:outline-none focus:border-brand/40"
-                    />
-                  </div>
-                  
-                  <div className="flex items-center justify-between gap-3 pt-1">
-                    <button
-                      onClick={() => {
-                        const inputEl = document.getElementById(`prompt-input-${currentArticle.id}`) as HTMLInputElement;
-                        const customPrompt = inputEl ? inputEl.value : undefined;
-                        handleGenerateAIHeader(currentArticle.id, customPrompt);
-                      }}
-                      disabled={isGeneratingImage[currentArticle.id]}
-                      className="px-3.5 py-2 bg-brand text-zinc-950 hover:bg-brand-hover hover:text-white hover:scale-[1.01] active:scale-95 disabled:opacity-50 transition-all font-heading text-[10px] font-black tracking-wider uppercase rounded-lg flex items-center gap-1.5 cursor-pointer"
-                    >
-                      {isGeneratingImage[currentArticle.id] ? (
-                        <>
-                          <div className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
-                          <span>COMPILING IMAGE...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>COMPILE ART HEADER</span>
-                        </>
-                      )}
-                    </button>
-
-                    {aiHeaders[currentArticle.id] && (
-                      <button
-                        onClick={() => {
-                          setAiHeaders(prev => {
-                            const copy = { ...prev };
-                            delete copy[currentArticle.id];
-                            return copy;
-                          });
-                        }}
-                        className="px-2.5 py-1 text-zinc-500 hover:text-zinc-300 font-mono text-[9px] hover:underline cursor-pointer"
-                      >
-                        RESET TO FALLBACK
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {generationError && (
-                  <p className="font-mono text-[9.5px] text-red-400 leading-snug">
-                    ERROR: {generationError}
-                  </p>
-                )}
               </div>
 
               {/* Author and Topic */}
@@ -3281,8 +3045,8 @@ export default function Guides({ onTabChange }: GuidesProps) {
                   {currentArticle.content}
                 </div>
 
-                {/* Inline Ad Unit for AdSense Monetization */}
-                <AdUnit slot="5821094318" format="horizontal" className="my-6 border-t border-b border-dashed border-zinc-800/40 py-4" />
+                {/* Inline Ad Slot Between Content Sections */}
+                <AdSlot variant="in-content" className="my-6" />
               </div>
 
               {/* Tag Badges */}
@@ -3804,108 +3568,6 @@ export default function Guides({ onTabChange }: GuidesProps) {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* AI IMAGEN COVER ART GENERATOR INTEGRATION PANEL */}
-          <div className="beveled-panel p-6 bg-[#09090d]/90 border border-brand/20 rounded-xl text-left relative overflow-hidden mb-6">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-brand/5 rounded-full blur-3xl pointer-events-none" />
-            
-            <div className="relative z-10 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h3 className="font-heading text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-brand animate-pulse" />
-                    <span>AI Imagen 3 Cover Art Compiler</span>
-                    <span className="bg-[#131219] border border-brand/25 text-brand text-[8px] font-mono font-bold px-2 py-0.5 rounded uppercase">Vertex AI Suite</span>
-                  </h3>
-                  <p className="font-sans text-xs text-zinc-400 leading-relaxed max-w-2xl">
-                    Generate and bundle high-fidelity 16:9 cinematic cover headers for the 20 featured viral articles on this station using the server-side Google Vertex Imagen 3 engine, mapping them permanently.
-                  </p>
-                </div>
-                
-                <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-                  <button
-                    onClick={handleGenerateAllAIHeaders}
-                    disabled={batchActive}
-                    className="px-3.5 py-2 bg-gradient-to-r from-brand to-brand-hover hover:from-brand-hover hover:to-brand text-zinc-950 font-heading text-[10.5px] font-black tracking-wider uppercase rounded-lg flex items-center gap-1.5 cursor-pointer hover:shadow-lg disabled:opacity-50 transition-all max-sm:w-full justify-center"
-                  >
-                    {batchActive ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
-                        <span>COMPILING ({batchProgress}/{batchTotal})...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Wand2 className="w-3.5 h-3.5" />
-                        <span>COMPILE ALL 20 COVERS</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      fetch('/api/articles-images')
-                        .then(res => res.json())
-                        .then(data => {
-                          setAiHeaders(data);
-                          setGenerationLogs(prev => [...prev, `[METADATA] Force-reloaded saved header mappings (${Object.keys(data).length} active)`]);
-                        });
-                    }}
-                    className="px-3 py-2 bg-zinc-950 border border-zinc-900 text-zinc-400 hover:text-zinc-200 transition-all font-mono text-[9px] font-bold rounded-lg cursor-pointer"
-                  >
-                    SYNC STATUS
-                  </button>
-                </div>
-              </div>
-
-              {/* Status Bar info */}
-              <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 bg-[#050508] border border-zinc-950 p-2 rounded">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Imagen API status: ONLINE
-                </span>
-                <span>
-                  Compiled Headers Status: <strong className="text-emerald-400">{Object.keys(aiHeaders).length} / 20 Saved</strong>
-                </span>
-              </div>
-
-              {/* Progress bar if active */}
-              {batchActive && (
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-mono text-zinc-400">
-                    <span>Batch Compiling Cover Stack...</span>
-                    <span>{Math.round((batchProgress / batchTotal) * 100)}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-900">
-                    <div 
-                      className="bg-brand h-full transition-all duration-300"
-                      style={{ width: `${(batchProgress / batchTotal) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Scrollable logs screen representing real compile logs */}
-              {generationLogs.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="text-[9px] font-mono text-[#ff7043]/80 uppercase tracking-widest font-bold">Active Compiler Shell Logs</div>
-                  <div className="bg-black/80 border border-zinc-900/80 rounded-lg p-3 font-mono text-[10px] text-zinc-400 h-28 overflow-y-auto space-y-1 text-left select-text">
-                    {generationLogs.map((log, idx) => (
-                      <div 
-                        key={idx} 
-                        className={
-                          log.startsWith('[SUCCESS]') || log.includes('SUCCESS') ? 'text-emerald-400' :
-                          log.startsWith('[ERROR]') || log.includes('ERROR') ? 'text-red-400' :
-                          log.startsWith('[METADATA]') ? 'text-zinc-350 font-bold' : 'text-zinc-500'
-                        }
-                      >
-                        {log}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 

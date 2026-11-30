@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Mail, MessageSquare, Send, CheckCircle2, ShieldCheck, 
-  Clock, Globe, Copy, Check, ChevronDown, ChevronUp, 
+import {
+  Mail, MessageSquare, Send, CheckCircle2, ShieldCheck,
+  Clock, Globe, Copy, Check, ChevronDown, ChevronUp,
   HelpCircle, ChevronRight, AlertCircle, Building2, Lock
 } from 'lucide-react';
+import { BUSINESS_DETAILS } from '../config/businessDetails';
 
 interface ContactPageProps {
   onNavigateTab?: (tab: any) => void;
@@ -17,10 +18,10 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
     subject: '',
     message: ''
   });
-  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  const [copiedMessage, setCopiedMessage] = useState(false);
   const [openFaq, setOpenFaq] = useState<Record<number, boolean>>({ 0: true });
 
   const toggleFaq = (idx: number) => {
@@ -28,9 +29,25 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
   };
 
   const copyEmail = (email: string) => {
-    navigator.clipboard.writeText(email);
+    navigator.clipboard?.writeText(email);
     setCopiedEmail(email);
     setTimeout(() => setCopiedEmail(null), 2000);
+  };
+
+  const buildFormattedBody = () => {
+    return [
+      `Name: ${formData.name.trim()}`,
+      `Reply Email: ${formData.email.trim()}`,
+      `Category: ${formData.inquiryType}`,
+      `Subject: ${formData.subject.trim() || 'General Inquiry'}`,
+      '',
+      formData.message.trim()
+    ].join('\n');
+  };
+
+  const buildMailtoHref = () => {
+    const subjectLine = `[${BUSINESS_DETAILS.siteName}] ${formData.subject.trim() || formData.inquiryType}`;
+    return `mailto:${BUSINESS_DETAILS.contactEmail}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(buildFormattedBody())}`;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -47,13 +64,16 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
       return;
     }
 
-    setLoading(true);
+    setSubmitted(true);
+    window.location.href = buildMailtoHref();
+  };
 
-    // Simulate reliable dispatch to team@apexutility.live
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 800);
+  const handleCopyInquiry = () => {
+    const fullCopy = `To: ${BUSINESS_DETAILS.contactEmail}\n${buildFormattedBody()}`;
+    navigator.clipboard?.writeText(fullCopy).then(() => {
+      setCopiedMessage(true);
+      setTimeout(() => setCopiedMessage(false), 2500);
+    }).catch(() => {});
   };
 
   // Structured Data (JSON-LD) for ContactPage
@@ -61,25 +81,19 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
     const contactSchema = {
       '@context': 'https://schema.org',
       '@type': 'ContactPage',
-      name: 'Contact Apex Utility Labs',
-      description: 'Official contact portal for Apex Utility Labs. Reach our developer and support team for technical support, feature requests, and enterprise inquiries.',
-      url: 'https://apexutility.live/contact',
+      name: `Contact ${BUSINESS_DETAILS.brandName}`,
+      description: `Official contact portal for ${BUSINESS_DETAILS.brandName} (${BUSINESS_DETAILS.legalEntity}). Reach our team for technical support, feature requests, and privacy inquiries.`,
+      url: `${BUSINESS_DETAILS.fullDomainUrl}/contact`,
       mainEntity: {
         '@type': 'Organization',
-        name: 'Apex Utility Labs',
-        url: 'https://apexutility.live',
-        email: 'team@apexutility.live',
+        name: BUSINESS_DETAILS.legalEntity,
+        url: BUSINESS_DETAILS.fullDomainUrl,
+        email: BUSINESS_DETAILS.contactEmail,
         contactPoint: [
           {
             '@type': 'ContactPoint',
-            email: 'team@apexutility.live',
-            contactType: 'Customer Support',
-            availableLanguage: ['English']
-          },
-          {
-            '@type': 'ContactPoint',
-            email: 'privacy@apexutility.live',
-            contactType: 'Privacy Officer',
+            email: BUSINESS_DETAILS.contactEmail,
+            contactType: 'Customer Support & Privacy Inquiries',
             availableLanguage: ['English']
           }
         ]
@@ -100,20 +114,20 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
 
   const faqs = [
     {
-      q: 'How quickly does the Apex Utility Labs team respond?',
-      a: 'Our engineering and support team reviews inquiries every business day. For bug reports, feature suggestions, and general inquiries, you can typically expect a response within 24 to 48 business hours.'
+      q: `How quickly does the ${BUSINESS_DETAILS.brandName} team respond?`,
+      a: 'We review emails on business days. For bug reports, feature suggestions, and general inquiries, please allow 24 to 48 business hours for a response.'
     },
     {
-      q: 'Do you store or log message contents or files?',
-      a: 'Messages submitted through this contact form are routed securely to our administrative inbox (team@apexutility.live). We never store your inquiry text in public databases, nor do we sell or share contact details with advertisers or data brokers.'
+      q: 'Do you store or log form message contents on a server?',
+      a: `This static site does not store contact form submissions in a database. Submitting the composer prepares an email directly to ${BUSINESS_DETAILS.contactEmail} via your mail app or lets you copy the draft to send directly.`
     },
     {
       q: 'Can I request a new client-side tool or feature?',
-      a: 'Yes, absolutely. We welcome suggestions for new web utilities, calculators, and media processors. Please select "Feature Suggestion" in the dropdown and detail the specific conversion or parsing capability you would like to see.'
+      a: 'Yes. Select "Feature & Tool Request" in the dropdown and describe the conversion, diagnostic, or formatting workflow you would like added.'
     },
     {
-      q: 'How do I submit a DMCA or security disclosure notice?',
-      a: 'Please send complete details, including affected URLs and technical descriptions, directly to security@apexutility.live or select "Security & Privacy" in the contact form.'
+      q: 'How do I submit a DMCA, privacy, or security notice?',
+      a: `Please send complete details, including affected URLs and technical descriptions, directly to ${BUSINESS_DETAILS.contactEmail} with "Privacy & Security" in the subject line.`
     }
   ];
 
@@ -121,8 +135,8 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
     <article className="max-w-5xl mx-auto space-y-10 pb-20 text-zinc-100">
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-zinc-400 pt-2">
-        <button 
-          onClick={() => onNavigateTab && onNavigateTab('dashboard')} 
+        <button
+          onClick={() => onNavigateTab && onNavigateTab('dashboard')}
           className="hover:text-white transition-colors cursor-pointer"
         >
           Home
@@ -138,60 +152,80 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
             <Mail className="w-3.5 h-3.5" />
             Official Support Channel
           </span>
-          <span className="text-zinc-600">·</span>
-          <span className="text-xs text-zinc-400">Response within 24–48 hours</span>
-          <span className="text-zinc-600">·</span>
-          <span className="text-xs text-emerald-400 font-medium">Verified Publisher</span>
+          <span className="text-zinc-600">&middot;</span>
+          <span className="text-xs text-zinc-400">Response within 24–48 business hours</span>
+          <span className="text-zinc-600">&middot;</span>
+          <span className="text-xs text-emerald-400 font-medium">{BUSINESS_DETAILS.legalEntity}</span>
         </div>
 
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-          Contact Apex Utility Labs
+          Contact {BUSINESS_DETAILS.brandName}
         </h1>
 
         <p className="text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
-          Have questions regarding our client-side utilities, corporate licensing, privacy compliance, or feature requests? Reach out directly to our engineering team below.
+          Have questions regarding our client-side utilities, privacy compliance, bug reports, or feature requests? Compose an email draft or reach our team directly below.
         </p>
       </header>
 
       {/* Main Grid: Form + Details */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Contact Form (Left Column, 7 cols) */}
+        {/* Contact Composer (Left Column, 7 cols) */}
         <section className="lg:col-span-7 bg-zinc-950 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative">
           <div className="flex items-center justify-between pb-6 border-b border-zinc-800/80 mb-6">
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-red-400" />
-                <span>Send a Message</span>
+                <span>Compose Inquiry</span>
               </h2>
               <p className="text-xs text-zinc-400">All fields marked with an asterisk (*) are required.</p>
             </div>
             <span className="text-[10px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-400 px-2 py-1 rounded-lg">
-              TLS Encrypted
+              Direct Mailto
             </span>
           </div>
 
           {submitted ? (
-            <div className="py-12 text-center space-y-4">
+            <div className="py-10 text-center space-y-4">
               <div className="w-16 h-16 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold text-white">Message Transmitted Successfully</h3>
+              <h3 className="text-xl font-bold text-white">Email Draft Prepared</h3>
               <p className="text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-                Thank you, <span className="font-semibold text-zinc-200">{formData.name}</span>. Your inquiry regarding &ldquo;{formData.subject || 'General Inquiry'}&rdquo; has been routed to our team at <code className="text-emerald-400 font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded">team@apexutility.live</code>.
+                Thank you, <span className="font-semibold text-zinc-200">{formData.name}</span>. Your mail client was prompted to send your inquiry to{' '}
+                <a href={buildMailtoHref()} className="text-emerald-400 font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded underline">
+                  {BUSINESS_DETAILS.contactEmail}
+                </a>.
               </p>
               <p className="text-xs text-zinc-500">
-                Our support engineers will review and follow up with you within 24 to 48 business hours.
+                If your browser does not have a default mail handler configured, copy the formatted message below and send it from your email provider.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmitted(false);
-                  setFormData({ name: '', email: '', inquiryType: 'general', subject: '', message: '' });
-                }}
-                className="mt-4 px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border border-zinc-700 transition-colors text-xs font-semibold cursor-pointer"
-              >
-                Send Another Message
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a
+                  href={buildMailtoHref()}
+                  className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition-colors inline-flex items-center gap-2"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Reopen Email Client</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyInquiry}
+                  className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 transition-colors text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  {copiedMessage ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedMessage ? 'Inquiry Copied' : 'Copy Inquiry Text'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setFormData({ name: '', email: '', inquiryType: 'general', subject: '', message: '' });
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 transition-colors text-xs font-semibold cursor-pointer"
+                >
+                  Reset Form
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -213,7 +247,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                     required
                     value={formData.name}
                     onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g. Sarah Jenkins"
+                    placeholder="Your Name"
                     className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors"
                   />
                 </div>
@@ -228,7 +262,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                     required
                     value={formData.email}
                     onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                    placeholder="name@company.com"
+                    placeholder="you@example.com"
                     className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors"
                   />
                 </div>
@@ -246,10 +280,10 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                     className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-red-500/80 transition-colors cursor-pointer"
                   >
                     <option value="general">General Inquiry</option>
-                    <option value="support">Technical Support & Bug Report</option>
-                    <option value="feature">Feature & Tool Request</option>
-                    <option value="licensing">Corporate & API Licensing</option>
-                    <option value="privacy">Security & Privacy Compliance</option>
+                    <option value="support">Technical Support &amp; Bug Report</option>
+                    <option value="feature">Feature &amp; Tool Request</option>
+                    <option value="licensing">Partnerships &amp; Licensing</option>
+                    <option value="privacy">Security &amp; Privacy Compliance</option>
                   </select>
                 </div>
 
@@ -278,7 +312,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                   rows={5}
                   value={formData.message}
                   onChange={e => setFormData(prev => ({ ...prev, message: e.target.value }))}
-                  placeholder="Provide complete details, tool names, or questions so our team can assist you efficiently..."
+                  placeholder="Provide complete details, tool names, or questions so our team can assist you..."
                   className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors resize-y"
                 />
               </div>
@@ -286,22 +320,15 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
               <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <p className="text-[11px] text-zinc-500 leading-normal flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                  <span>Your email is strictly kept private and never used for marketing.</span>
+                  <span>No form data is stored on external databases; drafts open in your email client.</span>
                 </p>
 
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(239,68,68,0.35)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(239,68,68,0.35)] flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {loading ? (
-                    <span>Routing Inquiry...</span>
-                  ) : (
-                    <>
-                      <span>Transmit Inquiry</span>
-                      <Send className="w-3.5 h-3.5" />
-                    </>
-                  )}
+                  <span>Prepare Email</span>
+                  <Send className="w-3.5 h-3.5" />
                 </button>
               </div>
             </form>
@@ -318,45 +345,26 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-white">Publisher Information</h2>
-                <p className="text-xs text-zinc-400">Apex Utility Labs</p>
+                <p className="text-xs text-zinc-400">{BUSINESS_DETAILS.legalEntity}</p>
               </div>
             </div>
 
             <div className="space-y-3.5 text-xs">
               <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-mono font-semibold block">
-                  General & Developer Support
+                  Support, Privacy &amp; Compliance Email
                 </span>
-                <div className="flex items-center justify-between">
-                  <a href="mailto:team@apexutility.live" className="text-sm font-bold text-white hover:text-red-400 transition-colors">
-                    team@apexutility.live
+                <div className="flex items-center justify-between gap-2">
+                  <a href={`mailto:${BUSINESS_DETAILS.contactEmail}`} className="text-sm font-bold text-white hover:text-red-400 transition-colors break-all">
+                    {BUSINESS_DETAILS.contactEmail}
                   </a>
                   <button
                     type="button"
-                    onClick={() => copyEmail('team@apexutility.live')}
-                    className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
+                    onClick={() => copyEmail(BUSINESS_DETAILS.contactEmail)}
+                    className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors shrink-0 cursor-pointer"
                     title="Copy email address"
                   >
-                    {copiedEmail === 'team@apexutility.live' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-mono font-semibold block">
-                  Privacy & Data Rights Officer
-                </span>
-                <div className="flex items-center justify-between">
-                  <a href="mailto:privacy@apexutility.live" className="text-sm font-bold text-white hover:text-red-400 transition-colors">
-                    privacy@apexutility.live
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => copyEmail('privacy@apexutility.live')}
-                    className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
-                    title="Copy email address"
-                  >
-                    {copiedEmail === 'privacy@apexutility.live' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedEmail === BUSINESS_DETAILS.contactEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
@@ -368,7 +376,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
 
               <div className="flex items-center gap-2 text-zinc-400">
                 <Globe className="w-4 h-4 text-zinc-500 shrink-0" />
-                <span>Global Remote Engineering & Operations</span>
+                <span>Jurisdiction: {BUSINESS_DETAILS.country} &middot; Hosted on {BUSINESS_DETAILS.hostingProvider}</span>
               </div>
             </div>
           </div>
@@ -377,19 +385,25 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
           <div className="bg-zinc-950 border border-zinc-800 rounded-3xl p-6 space-y-3">
             <div className="flex items-center gap-2.5 text-emerald-400">
               <ShieldCheck className="w-5 h-5 shrink-0" />
-              <h3 className="text-sm font-bold text-white">AdSense Publisher Compliance</h3>
+              <h3 className="text-sm font-bold text-white">Transparency &amp; Compliance Policies</h3>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Apex Utility Labs complies strictly with Google AdSense Publisher Policies, GDPR, and CCPA standards. For full data processing and cookie policies, please view our{' '}
-              <button 
+              {BUSINESS_DETAILS.brandName} follows Google Consent Mode v2, GDPR, and CCPA privacy transparency standards. Review our{' '}
+              <button
                 type="button"
                 onClick={() => onNavigateTab && onNavigateTab('privacy-policy')}
                 className="text-red-400 hover:underline font-medium cursor-pointer"
               >
                 Privacy Policy
-              </button>{' '}
-              and{' '}
-              <button 
+              </button>,{' '}
+              <button
+                type="button"
+                onClick={() => onNavigateTab && onNavigateTab('cookie-policy')}
+                className="text-red-400 hover:underline font-medium cursor-pointer"
+              >
+                Cookie Policy
+              </button>, and{' '}
+              <button
                 type="button"
                 onClick={() => onNavigateTab && onNavigateTab('terms-of-service')}
                 className="text-red-400 hover:underline font-medium cursor-pointer"
@@ -408,14 +422,14 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
             <HelpCircle className="w-5 h-5 text-red-400" />
             <span>Support &amp; Contact FAQs</span>
           </h2>
-          <p className="text-xs text-zinc-400">Common questions regarding communication, bug tracking, and developer inquiries.</p>
+          <p className="text-xs text-zinc-400">Common questions regarding communication, bug reporting, and developer inquiries.</p>
         </div>
 
         <div className="space-y-2.5 pt-2">
           {faqs.map((faq, idx) => {
             const isOpen = !!openFaq[idx];
             return (
-              <div 
+              <div
                 key={idx}
                 className="rounded-2xl border border-zinc-800/80 bg-zinc-950 overflow-hidden transition-colors hover:border-zinc-700"
               >

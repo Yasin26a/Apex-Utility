@@ -37,7 +37,7 @@ export default function DashboardAuthoritySection({ onTabChange }: DashboardAuth
       icon: Lock,
       color: 'text-emerald-400',
       bgColor: 'bg-emerald-500/10 border-emerald-500/20',
-      description: 'We adhere strictly to the principle of Data Protection by Design and by Default (GDPR Article 25). Built-in client-side cryptographic functions utilize the browser SubtleCrypto Web Cryptography API to generate SHA-256 and SHA-512 checksums without server logging, third-party analytics telemetry, or persistent tracking cookies.'
+      description: 'We follow Data Protection by Design and by Default (GDPR Article 25). Client-side cryptographic utilities use the SubtleCrypto Web Cryptography API to compute SHA-256 and SHA-512 checksums locally without server-side document uploads or unconsented third-party tracking.'
     },
     {
       title: 'Search Engine Indexability & Clean Markup',
@@ -277,7 +277,7 @@ export default function DashboardAuthoritySection({ onTabChange }: DashboardAuth
           <span>APEX Editorial Review &amp; Quality Constitution</span>
         </div>
         <p className="text-xs text-zinc-500 max-w-2xl mx-auto leading-relaxed">
-          All technical documentation, code snippets, and benchmark calculations published on APEX Utility Labs undergo peer review by certified software engineers and technical SEO professionals. Revised continuously to maintain compliance with 2026 Google Search Quality Rater Guidelines, Core Web Vitals thresholds, and browser security policies.
+          Written and maintained by Apex Utility Labs engineering contributors and updated periodically for modern web standards, Core Web Vitals, and browser security practices.
         </p>
       </div>
 

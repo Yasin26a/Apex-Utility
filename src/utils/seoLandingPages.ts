@@ -465,7 +465,7 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
   },
   'internet-speed-test': {
     title: 'Free Internet Speed Test Online – Measure Gigabit Download, Upload, Ping & Jitter',
-    headline: 'High-Precision Web Worker Bandwidth Speed Test (0% Telemetry, Zero Ads)',
+    headline: 'High-Precision Web Worker Bandwidth Speed Test (0% Telemetry)',
     subheadline: 'Accurately benchmark real-time download Mbps, upload throughput, round-trip ping latency, and packet jitter using multi-chunk HTTP/2 and HTTP/3 streams without third-party tracking.',
     introParagraph: 'Testing your internet connection should not expose your device to tracking beacons, popups, or bloated Flash plugins. The APEX Free Internet Speed Test provides an ultra-lightweight, 100% private in-browser benchmark engine powered by edge Cloudflare CDN test endpoints. Measure gigabit fiber, broadband, 5G mobile, and satellite Starlink connections with clinical accuracy. Discover ISP throttling, diagnose Wi-Fi interference, benchmark latency for competitive gaming, and verify bufferbloat resilience with instant, verifiable network metrics.',
     benefits: [

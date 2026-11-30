@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Gavel, Scale, AlertCircle, FileText, Ban, Sparkles, HelpCircle } from 'lucide-react';
+import { Gavel, Scale, AlertCircle, Ban, Sparkles } from 'lucide-react';
+import { BUSINESS_DETAILS } from '../config/businessDetails';
 
 export default function TermsOfService() {
   const [activeTab, setActiveTab] = useState('acceptance');
@@ -7,41 +8,43 @@ export default function TermsOfService() {
   const tabs = [
     {
       id: 'acceptance',
-      title: '1. Acceptance of Terms & Context',
+      title: '1. Acceptance of Terms & Scope',
       icon: Gavel,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            By accessing or operating the workspace systems available at <span className="text-brand font-bold">Apex Utility Labs</span> (<span className="font-mono text-zinc-200 underline">https://apexutility.live</span>), you explicitly agree to compile and execute our client-side modules in accordance with these binding Terms of Service, all applicable consumer protection decrees, and local system regulations.
+            By accessing or using the tools and guides available at <span className="text-brand font-bold">{BUSINESS_DETAILS.brandName}</span> (
+            <span className="font-mono text-zinc-200 underline">{BUSINESS_DETAILS.fullDomainUrl}</span>), operated by{' '}
+            <span className="text-white font-semibold">{BUSINESS_DETAILS.legalEntity}</span> ({BUSINESS_DETAILS.country}), you agree to be bound by these Terms of Service and applicable laws.
           </p>
           <p>
-            If you do not accept these digital rules in full, you must immediately terminate your workspace connections and cease all file operations inside our terminal nodes.
+            If you do not accept these terms, please discontinue use of the website and its client-side utilities.
           </p>
           <div className="p-3.5 bg-zinc-950/60 border border-zinc-900 rounded-lg text-xs leading-normal text-zinc-400">
-            <span className="text-white font-extrabold block mb-1">AESTHETIC LICENSING & AGE ATTESTATION:</span>
-            Users must be of legal age or possess parental authorization within their native jurisdiction to deploy and interact with the compilers here.
+            <span className="text-white font-extrabold block mb-1">ELIGIBILITY:</span>
+            You must be of legal age to form a binding agreement in your jurisdiction or use the site with parental or guardian supervision.
           </div>
         </div>
       )
     },
     {
       id: 'calculations',
-      title: '2. Client-Side Processing Paradigm',
+      title: '2. Client-Side Processing & Tool Estimates',
       icon: Sparkles,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            APEX UTILITY is a collection of client-side web tools. By processing files on our site, you acknowledge and agree that:
+            {BUSINESS_DETAILS.siteName} provides free browser-based utilities for productivity, document processing, SEO diagnostics, and creator calculations. You acknowledge that:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-zinc-400">
             <li>
-              <span className="text-white font-semibold">Decentralized Execution:</span> No documents lookups, conversion states, or parameter calculations are processed on cloud nodes or external servers. All activities happen in the virtual sandbox of your client web browser.
+              <span className="text-white font-semibold">Local Browser Execution:</span> File transformations and utility calculations run inside your browser session. You are responsible for keeping independent backups of important documents.
             </li>
             <li>
-              <span className="text-white font-semibold">Precision Limitations:</span> Mathematical algorithms, scientific units, and layout parsing routines (including regex parsers, color palette calculations, and sitemap utilities) translate theoretical values with precision targets that may deviate from precise astronomical or physical constraints.
+              <span className="text-white font-semibold">Informational Estimates:</span> Calculators (including earnings, tax, loan, and SEO metrics) and network diagnostics (including approximate IP geolocation) provide informational estimates and do not constitute financial, legal, or certified auditing advice.
             </li>
             <li>
-              <span className="text-white font-semibold">User Storage:</span> Setting saves are archived on local storage variables. You are solely responsible for managing your backup files using the selective "Backup & Move" utility.
+              <span className="text-white font-semibold">Local Preferences:</span> Theme and consent preferences are stored in your browser&apos;s local storage and can be cleared via your browser controls at any time.
             </li>
           </ul>
         </div>
@@ -49,22 +52,22 @@ export default function TermsOfService() {
     },
     {
       id: 'prohibited',
-      title: '3. Prohibited Exploitees & Structural Safety',
+      title: '3. Acceptable Use & Intellectual Property',
       icon: Ban,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            You are strictly prohibited from exploiting our local assets in any of the following manners:
+            When using {BUSINESS_DETAILS.domain}, you agree not to:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-zinc-400">
             <li>
-              <span className="text-white font-semibold">No Scraping or Frame Hijacking:</span> Engaging in automated query farming, scrapers, data miners, or embedding sections inside sub-iframes without prior written authorization from the system registrar.
+              <span className="text-white font-semibold">Abuse Infrastructure:</span> Conduct automated scraping, denial-of-service attempts, or unauthorized framing of the platform.
             </li>
             <li>
-              <span className="text-white font-semibold">No Payload Overloads:</span> Compiling abnormally large nested buffers containing malware parameters in order to cause local buffer overflow flags inside other visitor's sandboxes.
+              <span className="text-white font-semibold">Process Unlawful Content:</span> Use conversion or hosting workflows in violation of copyright, privacy, or applicable local laws.
             </li>
             <li>
-              <span className="text-white font-semibold">Intellectual Property Preservation:</span> The mechanical stylesheets, build configs, font arrangements, and branding logos of **APEX UTILITY** belong exclusively to the site development operator. You may utilize compile code outputs freely for active monetization, but the app canvas templates themselves are protected under international code copyright regimes.
+              <span className="text-white font-semibold">Site Intellectual Property:</span> The source code, interface design, original editorial guides, and branding of {BUSINESS_DETAILS.brandName} belong to {BUSINESS_DETAILS.legalEntity}. You retain full ownership of files and outputs you create or convert using the utilities.
             </li>
           </ul>
         </div>
@@ -72,18 +75,18 @@ export default function TermsOfService() {
     },
     {
       id: 'disclaimer',
-      title: '4. Absolute Disclaimer & "AS-IS" Protocols',
+      title: '4. Disclaimer & Limitation of Liability',
       icon: AlertCircle,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p className="font-mono text-xs text-brand font-extrabold uppercase">
-            SECTION 4: SYSTEM AS-IS WARRANTY MUTATION DECLARATION
+            SECTION 4: &ldquo;AS IS&rdquo; SERVICE DISCLAIMER
           </p>
-          <p className="text-xs text-zinc-400 leading-relaxed bg-zinc-950 p-4 border border-zinc-900 rounded-lg">
-            THE UTILITIES, WIDGETS, PDF PROCESSORS, AND COMPILER LOGS ARE PROVIDED ON AN "AS IS" AND "AS AVAILABLE" STRUCTURAL STANDARD WITHOUT EXPRESS OR IMPLIED WARRANTY MATRIX SIGNS. WE APEX UTILITY DEVELOPERS DO NOT VOUCH FOR TRANSIT AVAILABILITY, PERMUTATION ACCURACY, LOG LOSS PREVENTION, OR FILE RETRIEVAL STABILITY. UNDER NO CIRCUMSTANCES SHALL YASIN ALAM OR APEX UTILITY BE LIABLE FOR CODE CRASHES, HARDWARE FLICKERS, DATA SELECTION LEAKS CODES, OR DIRECT PROPERTY DESTRUCTION RELATING TO YOUR APPLICATION USAGE FLOW.
+          <p className="text-xs text-zinc-400 leading-relaxed bg-zinc-950 p-4 border border-zinc-900 rounded-lg uppercase">
+            THE TOOLS, GUIDES, CALCULATORS, AND DIAGNOSTICS ON {BUSINESS_DETAILS.domain} ARE PROVIDED ON AN &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; BASIS WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW IN THE {BUSINESS_DETAILS.country}, {BUSINESS_DETAILS.legalEntity} SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, DATA LOSS, OR INTERRUPTIONS ARISING FROM YOUR USE OF THIS SITE.
           </p>
           <p>
-            Users carry absolute personal liability for files processed. Always keep separate backup files of your sensitive code screenshots, rich-text logs, and design vectors before feeding them into client-side filters.
+            Always verify critical converted files, legal disclosures, or financial calculations before relying on them in production workflows.
           </p>
         </div>
       )
@@ -95,24 +98,24 @@ export default function TermsOfService() {
       {/* Visual Header card */}
       <div className="beveled-panel bg-[#09090d]/95 p-6 md:p-8 border-brand-border/40 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" style={{ backgroundColor: 'var(--theme-glow)', opacity: 0.15 }} />
-        
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 bg-brand/10 border border-brand/35 text-brand px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider font-extrabold">
               <Scale className="w-3.5 h-3.5" />
-              <span>Binding Legal Standard Code</span>
+              <span>Service Terms &amp; Disclosures</span>
             </div>
             <h1 className="font-heading text-2xl md:text-3xl font-black tracking-wider uppercase bg-clip-text text-white">
               Terms of Service
             </h1>
             <p className="font-mono text-xs text-zinc-500 leading-normal">
-              CURRENT PROTOCOL VERSION: 2.1.0 • PUBLISHED AT: 2026-06-10T08:53:00Z • DOMAIN: APEXUTILITY.LIVE
+              EFFECTIVE: {BUSINESS_DETAILS.effectiveDate.toUpperCase()} &bull; LAST UPDATED: {BUSINESS_DETAILS.lastUpdatedDate.toUpperCase()} &bull; {BUSINESS_DETAILS.domain.toUpperCase()}
             </p>
           </div>
-          
+
           <div className="flex flex-col text-right max-md:text-left">
-            <span className="text-[10px] text-zinc-500 font-mono uppercase">LEGAL REGISTER</span>
-            <span className="text-sm font-extrabold text-white font-sans uppercase">GOVERNED GLOBALLY</span>
+            <span className="text-[10px] text-zinc-500 font-mono uppercase">OPERATOR</span>
+            <span className="text-sm font-extrabold text-white font-sans uppercase">{BUSINESS_DETAILS.legalEntity}</span>
           </div>
         </div>
       </div>
@@ -166,7 +169,10 @@ export default function TermsOfService() {
 
       {/* Compliance stamp info bar */}
       <div className="p-4 rounded-xl bg-zinc-950/60 border border-zinc-900 text-center text-[10px] text-zinc-500 font-mono">
-        Apex Utility Labs reserves the absolute right to expand or suspend the local offline pipeline modules at any point without prior notice matrices. For further inquiries contact <a href="mailto:Yasinalam67@gmail.com" className="text-brand hover:underline">Yasinalam67@gmail.com</a>.
+        {BUSINESS_DETAILS.legalEntity} ({BUSINESS_DETAILS.country}) reserves the right to update or discontinue free browser utilities at any time. Questions:{' '}
+        <a href={`mailto:${BUSINESS_DETAILS.contactEmail}`} className="text-brand hover:underline">
+          {BUSINESS_DETAILS.contactEmail}
+        </a>.
       </div>
     </div>
   );

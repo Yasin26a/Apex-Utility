@@ -1,5 +1,5 @@
-const CACHE_NAME = 'apex-utility-static-v1';
-const RUNTIME_CACHE_NAME = 'apex-utility-runtime-v1';
+const CACHE_NAME = 'apex-utility-static-v2';
+const RUNTIME_CACHE_NAME = 'apex-utility-runtime-v2';
 
 // Assets to cache immediately on SW install
 const PRECACHE_ASSETS = [
@@ -7,10 +7,12 @@ const PRECACHE_ASSETS = [
   '/index.html'
 ];
 
+// Paths that should always bypass service worker caching (crawlers & ads compliance)
+const BYPASS_PATHS = ['/sitemap.xml', '/robots.txt', '/ads.txt'];
+
 // Helper to check if a request can be cached by inspecting its URL and protocol
 function isCacheable(request) {
   const url = new URL(request.url);
-  // Only cache GET requests with HTTP/HTTPS schemes (no chrome-extension, data:, etc.)
   return request.method === 'GET' && (url.protocol === 'http:' || url.protocol === 'https:');
 }
 
@@ -20,15 +22,22 @@ function isApiRequest(request) {
   return url.pathname.startsWith('/api/');
 }
 
+function isBypassRequest(request) {
+  const url = new URL(request.url);
+  return BYPASS_PATHS.includes(url.pathname);
+}
+
+function isHtmlNavigation(request) {
+  const acceptHeader = request.headers.get('accept') || '';
+  return request.mode === 'navigate' || acceptHeader.includes('text/html');
+}
+
 // Install Event
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Pre-caching critical application shell');
-      return cache.addAll(PRECACHE_ASSETS).catch((err) => {
-        console.error('[Service Worker] Pre-cache failing for some items: ', err);
-      });
+      return cache.addAll(PRECACHE_ASSETS).catch(() => {});
     })
   );
 });
@@ -40,7 +49,6 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         allCacheKeys.map((key) => {
           if (key !== CACHE_NAME && key !== RUNTIME_CACHE_NAME) {
-            console.log('[Service Worker] Evicting deprecated cache instance:', key);
             return caches.delete(key);
           }
         })
@@ -53,7 +61,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  if (!isCacheable(request)) {
+  if (!isCacheable(request) || isBypassRequest(request)) {
     return; // Pass through straight to network
   }
 
@@ -63,7 +71,7 @@ self.addEventListener('fetch', (event) => {
       fetch(request).catch(() => {
         return new Response(
           JSON.stringify({
-            error: "You are currently offline. This cloud API service requires a live internet connection.",
+            error: 'You are currently offline or this endpoint is unavailable.',
             offline: true
           }),
           {
@@ -76,32 +84,40 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Caching Strategy: Stale-While-Revalidate for Web Apps / Static Files
+  // Network-First for HTML / navigation requests so bots and users never receive stale HTML
+  if (isHtmlNavigation(request)) {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, networkResponse.clone());
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(request).then((cached) => cached || caches.match('/index.html') || caches.match('/'));
+        })
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for versioned static assets
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
-      // Fetch fresh version in the background
-      const networkFetch = fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && isCacheable(request)) {
-          const cacheToUse = (PRECACHE_ASSETS.includes(new URL(request.url).pathname)) 
-            ? CACHE_NAME 
-            : RUNTIME_CACHE_NAME;
-            
-          caches.open(cacheToUse).then((cache) => {
-            cache.put(request, networkResponse.clone());
-          });
-        }
-        return networkResponse;
-      }).catch((err) => {
-        console.warn('[Service Worker] Failed to update cache resource from network:', err);
-      });
+      const networkFetch = fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(RUNTIME_CACHE_NAME).then((cache) => {
+              cache.put(request, networkResponse.clone());
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse);
 
-      // Return cached copy instantly if found, else wait for network response
       return cachedResponse || networkFetch;
-    }).catch(() => {
-      // Ultimate fallback to index.html if offline and requested a page render
-      if (request.headers.get('accept').includes('text/html')) {
-        return caches.match('/index.html') || caches.match('/');
-      }
     })
   );
 });

@@ -71,14 +71,14 @@ const NON_TOOL_TABS: Set<string> = new Set([
   'cookie-policy',
   'affiliate-disclosure',
   'about-us',
-  'contact'
+  'contact',
+  'not-found'
 ]);
 
 /** Flagship high-authority tools deserving top priority ranking */
 const FLAGSHIP_TOOL_IDS = new Set([
   'sitemap-generator',
   'sitemap-seo',
-  'synthid-remover',
   'whop-video-clipping-tool',
   'internet-speed-test',
   'webp-converter',
@@ -118,7 +118,7 @@ export const FLAGGED_CANONICAL_PAGES: readonly string[] = [
   'url-slugifier', 'ai-content-brief', 'qr-generator', 'screen-recorder', 'secure-hash',
   'case-converter', 'markdown-compiler', 'code-explainer', 'digital-signature', 'image-vectorizer',
   'quick-image-optimizer', 'audio-converter', 'whop-video-clipping-tool', 'internet-speed-test',
-  'network-tools', 'ping-test', 'what-is-my-ip', 'dns-test', 'ip-location', 'synthid-remover'
+  'network-tools', 'ping-test', 'what-is-my-ip', 'dns-test', 'ip-location'
 ];
 
 /**
@@ -174,7 +174,7 @@ export function getAllToolIds(): string[] {
   // 3. Fallback explicit discovery of network & special tool endpoints
   const additionalUtilities = [
     'network-tools', 'internet-speed-test', 'ping-test', 'what-is-my-ip', 'dns-test', 'ip-location',
-    'synthid-remover', 'whop-video-clipping-tool', 'robots-txt', 'dns-lookup', 'user-agent', 'sitemap-seo'
+    'whop-video-clipping-tool', 'robots-txt', 'dns-lookup', 'user-agent', 'sitemap-seo'
   ];
   additionalUtilities.forEach(id => toolIdSet.add(id));
 

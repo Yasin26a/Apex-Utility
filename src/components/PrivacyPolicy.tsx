@@ -1,36 +1,40 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Eye, Database, Cookie, Lock, FileText, CheckCircle, RefreshCcw, Scale, HelpCircle } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ShieldCheck, Eye, Database, Cookie, Lock, CheckCircle, Scale, SlidersHorizontal } from 'lucide-react';
+import { BUSINESS_DETAILS } from '../config/businessDetails';
+import { useConsent } from '../context/ConsentContext';
 
 export default function PrivacyPolicy() {
   const [activeSection, setActiveSection] = useState('data-processing');
+  const { consent, openCookieSettings } = useConsent();
 
   const complianceStamps = [
-    { title: 'GDPR Coherent', desc: 'General Data Protection Regulation compliant standard protocols' },
-    { title: 'CCPA Verified', desc: 'California Consumer Privacy Act user protection modules' },
-    { title: 'COPPA Shield', desc: 'Complete Children Online Privacy Protection safeguard' },
-    { title: 'AdSense Ready', desc: 'Doubleclick DART cookie dynamic transparency' }
+    { title: 'GDPR Aligned', desc: 'Consent-first defaults and transparent regional privacy rights' },
+    { title: 'CCPA Transparent', desc: 'No sale of personal files or user-processed document payloads' },
+    { title: 'COPPA Compliant', desc: 'Not directed toward children under the age of 13' },
+    { title: 'Consent Mode v2', desc: 'Ad and analytics storage denied until consent is granted' }
   ];
 
   const sections = [
     {
       id: 'data-processing',
-      label: '1. Client-Side & Core Offline Data Handling',
+      label: '1. Client-Side Tool & File Handling',
       icon: Database,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            At <span className="text-brand font-bold">Apex Utility Labs</span> (available via <span className="font-mono text-zinc-200 underline">https://apexutility.live</span>), user privacy is our highest constitutional priority. Unlike traditional cloud computing utilities, APEX UTILITY operates on an advanced client-side framework:
+            At <span className="text-brand font-bold">{BUSINESS_DETAILS.brandName}</span> (operated by{' '}
+            <span className="text-white font-semibold">{BUSINESS_DETAILS.legalEntity}</span> via{' '}
+            <span className="font-mono text-zinc-200 underline">{BUSINESS_DETAILS.fullDomainUrl}</span>), user privacy is central to how our utilities operate:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-zinc-400">
             <li>
-              <span className="text-white font-semibold">Local WASM Workstation Pipelines:</span> Your uploaded files (including PDFs, image assets, source code elements, video recordings, and text buffers) are compiled, compressed, styled, and parsed <span className="text-brand font-bold underline">entirely inside your local web browser sandbox</span>.
+              <span className="text-white font-semibold">Client-Side Browser Processing:</span> Files you open in our PDF, image, video, QR, code, and calculator utilities are processed locally inside your web browser sandbox.
             </li>
             <li>
-              <span className="text-white font-semibold">Zero Server Storage Overhead:</span> No user data files processed inside our terminal rooms are ever uploaded to, cached in, or recorded on remote servers. All active calculations are localized within the boundaries of your physical hardware.
+              <span className="text-white font-semibold">Zero Document Uploads:</span> We do not upload your converted PDFs, images, or clipboard calculations to external file-storage databases.
             </li>
             <li>
-              <span className="text-white font-semibold">Local Storage Variables:</span> We use native browser storage indicators (e.g., <span className="font-mono bg-zinc-950 px-1 py-0.5 rounded border border-zinc-900">localStorage</span>) strictly to store your structural layout variables, active widget language settings, selected theme configurations, and custom tool preferences so they persist locally across system boot cycles. No personal credentials are saved.
+              <span className="text-white font-semibold">Essential Local Storage:</span> We use browser <span className="font-mono bg-zinc-950 px-1 py-0.5 rounded border border-zinc-900">localStorage</span> only to remember your UI theme, tool preferences, and your Consent Mode v2 decision (<span className="font-mono">apex_consent_mode_v2</span>).
             </li>
           </ul>
         </div>
@@ -38,48 +42,62 @@ export default function PrivacyPolicy() {
     },
     {
       id: 'google-adsense',
-      label: '2. Google AdSense & Third-Party Advertising Policy',
+      label: '2. Google AdSense & Consent Mode v2 Policy',
       icon: Cookie,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p className="border-l-2 border-brand/50 pl-3 italic text-zinc-400">
-            Mandatory disclosure for dynamic advertisement distribution: We integrate premium advertising programs to fund the free continuous development of high-performance WASM utilities.
-          </p>
-          <p>
-            Google, as a premium third-party service vendor, uses specialized tracking protocols to distribute contextually targeted advertisements on our workspace pages:
+            To keep {BUSINESS_DETAILS.siteName} free to access, we integrate {BUSINESS_DETAILS.adNetwork} in compliance with Google Consent Mode v2 and Google Privacy &amp; Messaging.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-zinc-400">
             <li>
-              <span className="text-white font-semibold">Google AdSense Integration:</span> Google's use of advertising cookies enables it and its partner network partners to serve custom ads to our users based on their active visiting trail on <span className="font-mono text-brand font-bold">apexutility.live</span> and other sites across the global internet infrastructure.
+              <span className="text-white font-semibold">Default Denied Signals:</span> Before any Google advertising or measurement scripts activate, <span className="font-mono">ad_storage</span>, <span className="font-mono">ad_user_data</span>, <span className="font-mono">ad_personalization</span>, and <span className="font-mono">analytics_storage</span> default to <span className="font-mono text-white">denied</span>.
             </li>
             <li>
-              <span className="text-white font-semibold">The DoubleClick DART Cookie:</span> Google uses cookies (specifically the DART cookie) when distributing personalized advertisements. The DART cookie tracks online behavior signals to curate highly relevant advertisement templates for your viewing setup.
+              <span className="text-white font-semibold">Google Advertising Cookies:</span> When advertising consent is granted, Google and its certified partners may use cookies or local identifiers to serve and measure advertisements on {BUSINESS_DETAILS.domain}.
             </li>
             <li>
-              <span className="text-white font-semibold">Dynamic Opt-Out Procedures:</span> Users can opt out of the personalized DoubleClick DART cookies at any point. To manage your advertising preferences, visit the official Google Ad Settings dashboard at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline font-mono">https://adssettings.google.com</a>. Alternatively, you may choose to decline third-party vendor tracking cookies for personalized advertising by going to the Network Advertising Initiative opt-out gate at <a href="https://aboutads.info" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline font-mono">https://aboutads.info</a>.
+              <span className="text-white font-semibold">Manage Consent Anytime:</span> You can update or revoke your consent choices at any time using Cookie Settings below, or manage Google ad personalization at{' '}
+              <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline font-mono">
+                adssettings.google.com
+              </a>{' '}
+              and{' '}
+              <a href="https://aboutads.info" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline font-mono">
+                aboutads.info
+              </a>.
             </li>
           </ul>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand/15 border border-brand/40 text-brand hover:bg-brand/25 text-xs font-mono font-bold transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Open Cookie Settings (Ad Storage: {consent.ad_storage.toUpperCase()})</span>
+            </button>
+          </div>
         </div>
       )
     },
     {
       id: 'analytics',
-      label: '3. Analytics, Pixels & Access Log Trails',
+      label: '3. Analytics & Hosting Access Logs',
       icon: Eye,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            Standard internet telemetry is handled automatically by hosting node servers and network firewalls. This includes the collection of non-personally identifiable variables:
+            Our static infrastructure ({BUSINESS_DETAILS.hostingProvider}) handles standard HTTP delivery and security filtering.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-zinc-400">
             <li>
-              <span className="text-white font-semibold">Access Log Parameters:</span> Standard parameters collected include your device's raw IP address address, browser user-agent signatures, active landing timestamp parameters, language settings, and referring/exit page telemetry.
+              <span className="text-white font-semibold">Consent-Gated Analytics:</span> Usage metrics via {BUSINESS_DETAILS.analyticsTool} are restricted to high-level interaction events (<span className="font-mono">tool_start</span>, <span className="font-mono">tool_complete</span>, <span className="font-mono">affiliate_click</span>) without logging file contents, tool outputs, or personal credentials.
             </li>
             <li>
-              <span className="text-white font-semibold">Web Beacons & Code Scripts:</span> Third-party advertisers and analytical platforms may use script tags, active cookies, or tracking pixels to analyze campaign impact.
+              <span className="text-white font-semibold">Edge Delivery Logs:</span> Standard network metadata (such as browser user-agent, request timestamps, and edge security checks) is processed solely for reliability and abuse prevention.
             </li>
             <li>
-              <span className="text-white font-semibold">No Data Conflation:</span> These mechanical logs are never joined or merged with your local client files. We operate an isolated sandboxed ecosystem to ensure no file parameters migrate outwards.
+              <span className="text-white font-semibold">Public Network Tools:</span> When using diagnostic network tools (such as What Is My IP or DNS lookup), your browser communicates with public resolver/IP endpoints solely to display the requested diagnostic result.
             </li>
           </ul>
         </div>
@@ -87,53 +105,52 @@ export default function PrivacyPolicy() {
     },
     {
       id: 'compliance',
-      label: '4. Legal Framework Rules (GDPR & CCPA Rights)',
+      label: '4. GDPR, UK, Switzerland & US Privacy Rights',
       icon: Scale,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            We adhere tightly to localized legal frameworks rules and consumer protection decrees around the globe:
+            We respect regional data protection regulations including the EEA/UK GDPR, Swiss FADP, and US state privacy laws (such as CCPA/CPRA):
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="p-3 bg-zinc-950 border border-zinc-900 rounded-lg">
-              <h5 className="font-heading text-xs font-extrabold text-white uppercase tracking-wider mb-1">GDPR User Entitlements (EU)</h5>
+              <h5 className="font-heading text-xs font-extrabold text-white uppercase tracking-wider mb-1">EEA, UK &amp; Swiss Rights</h5>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                EU citizens retain ultimate correction, portability, and "right to be forgotten" authorization controls. Since our servers do not store your data, there is no master database containing your private documents. For local preferences, you may wipe all saved state profiles instantly using the "System Reset" setting.
+                You have the right to withdraw consent, request access or deletion of any personal information emailed to us, and clear browser storage in your browser settings at any time.
               </p>
             </div>
             <div className="p-3 bg-zinc-950 border border-zinc-900 rounded-lg">
-              <h5 className="font-heading text-xs font-extrabold text-white uppercase tracking-wider mb-1">CCPA Consumer Privileges (CA)</h5>
+              <h5 className="font-heading text-xs font-extrabold text-white uppercase tracking-wider mb-1">US State Privacy Rights</h5>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                California residents hold the authority to request a audit of data processing, opt-out of cookie-based metrics trading, and request total removal. APEX UTILITY complies in full, and does not sell or trade user file data to third-party databases.
+                {BUSINESS_DETAILS.legalEntity} does not sell personal files or user-input data. You can opt out of personalized advertising cookies at any time through Cookie Settings.
               </p>
             </div>
           </div>
           <p className="text-xs text-zinc-500 font-mono mt-2">
-            Children's Protection Notice (COPPA): We do not knowingly solicit, record, or track variables from children under the age of 13.
+            Children&apos;s Privacy (COPPA): {BUSINESS_DETAILS.siteName} is not intended for children under 13, and we do not knowingly collect personal data from minors.
           </p>
         </div>
       )
     },
     {
       id: 'contact',
-      label: '5. Contact and Governance Authority',
+      label: '5. Privacy Contact & Governance',
       icon: ShieldCheck,
       content: (
         <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
           <p>
-            Our overall compliance is monitored regularly to ensure perfect technical and moral alignment with current security practices.
-          </p>
-          <p>
-            If you have any questions, compliance queries, custom audit requests, or need help managing your cookie preferences, reach out to our privacy officer directly:
+            If you have privacy questions, data rights requests, or compliance inquiries regarding {BUSINESS_DETAILS.domain}, contact our publisher privacy contact directly:
           </p>
           <div className="p-4 rounded-xl bg-gradient-to-r from-brand/10 to-transparent border border-brand/20 my-2">
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-zinc-500 font-mono">REPRESENTATIVE COMPLIANCE OFFICER:</span>
-              <span className="text-sm font-bold text-white uppercase tracking-wide">YASIN ALAM</span>
-              <span className="text-xs text-zinc-500 font-mono mt-1">DIRECT CONTACT DIRECTORY:</span>
-              <a href="mailto:Yasinalam67@gmail.com" className="text-brand hover:underline font-mono text-sm">Yasinalam67@gmail.com</a>
-              <span className="text-xs text-zinc-500 font-mono mt-1">PRIMARY DOMAIN PROTOCOL:</span>
-              <span className="text-xs text-white font-mono">https://apexutility.live</span>
+              <span className="text-xs text-zinc-500 font-mono">PUBLISHER &amp; DATA CONTROLLER:</span>
+              <span className="text-sm font-bold text-white uppercase tracking-wide">{BUSINESS_DETAILS.legalEntity} ({BUSINESS_DETAILS.country})</span>
+              <span className="text-xs text-zinc-500 font-mono mt-1">PRIVACY CONTACT EMAIL:</span>
+              <a href={`mailto:${BUSINESS_DETAILS.contactEmail}`} className="text-brand hover:underline font-mono text-sm">
+                {BUSINESS_DETAILS.contactEmail}
+              </a>
+              <span className="text-xs text-zinc-500 font-mono mt-1">PRIMARY DOMAIN:</span>
+              <span className="text-xs text-white font-mono">{BUSINESS_DETAILS.fullDomainUrl}</span>
             </div>
           </div>
         </div>
@@ -146,30 +163,34 @@ export default function PrivacyPolicy() {
       {/* Visual Header card */}
       <div className="beveled-panel bg-[#09090d]/95 p-6 md:p-8 border-brand-border/40 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" style={{ backgroundColor: 'var(--theme-glow)', opacity: 0.15 }} />
-        
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 bg-brand/10 border border-brand/35 text-brand px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider font-extrabold shadow-sm">
-              <ShieldCheck className="w-3.5 h-3.5 animate-pulse" />
-              <span>Compliant & Secure Platform</span>
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Privacy &amp; Consent Compliance</span>
             </div>
             <h1 className="font-heading text-2xl md:text-3xl font-black tracking-wider uppercase bg-clip-text text-white">
-              Privacy Policy & Cookie Audit
+              Privacy Policy
             </h1>
             <p className="font-mono text-xs text-zinc-500 leading-normal">
-              LAST COMPILED PROTOCOL: 2026-06-10T08:53:00Z • DOMAIN TARGET: APEXUTILITY.LIVE
+              LAST UPDATED: {BUSINESS_DETAILS.lastUpdatedDate.toUpperCase()} &bull; {BUSINESS_DETAILS.legalEntity.toUpperCase()} &bull; {BUSINESS_DETAILS.domain.toUpperCase()}
             </p>
           </div>
-          
+
           <div className="flex gap-2 shrink-0 max-sm:grid max-sm:grid-cols-2">
             <div className="p-2.5 bg-zinc-950 border border-zinc-900 rounded-xl text-center">
-              <div className="font-sans text-xs text-zinc-500 font-bold uppercase tracking-wider">OFFLINE</div>
-              <div className="font-mono text-xs text-emerald-400 font-extrabold">100% SECURE</div>
+              <div className="font-sans text-xs text-zinc-500 font-bold uppercase tracking-wider">PROCESSING</div>
+              <div className="font-mono text-xs text-emerald-400 font-extrabold">CLIENT-SIDE</div>
             </div>
-            <div className="p-2.5 bg-zinc-950 border border-zinc-900 rounded-xl text-center">
-              <div className="font-sans text-xs text-zinc-500 font-bold uppercase tracking-wider">TRACKING</div>
-              <div className="font-mono text-xs text-cyan-400 font-extrabold">OPT-OUT ON</div>
-            </div>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="p-2.5 bg-zinc-950 border border-zinc-900 hover:border-brand/40 rounded-xl text-center transition-colors cursor-pointer"
+            >
+              <div className="font-sans text-xs text-zinc-500 font-bold uppercase tracking-wider">CONSENT</div>
+              <div className="font-mono text-xs text-cyan-400 font-extrabold">MANAGE</div>
+            </button>
           </div>
         </div>
 
@@ -240,12 +261,16 @@ export default function PrivacyPolicy() {
       <div className="p-4 rounded-xl bg-zinc-950/60 border border-zinc-900 hover:border-brand-border/30 text-center flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500 font-sans">
         <div className="flex items-center justify-center gap-1.5">
           <Lock className="w-4 h-4 text-emerald-500" />
-          <span>Local calculations isolate operations parameters on device storage structures.</span>
+          <span>File conversions and utility calculations remain local to your browser session.</span>
         </div>
         <div className="flex items-center justify-center gap-4">
-          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="hover:text-brand underline font-mono text-[10.5px]">Ad Settings</a>
-          <span>•</span>
-          <a href="https://aboutads.info" target="_blank" rel="noopener noreferrer" className="hover:text-brand underline font-mono text-[10.5px]">Opt-Out Panel</a>
+          <button type="button" onClick={openCookieSettings} className="hover:text-brand underline font-mono text-[10.5px] cursor-pointer">
+            Cookie Settings
+          </button>
+          <span>&bull;</span>
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="hover:text-brand underline font-mono text-[10.5px]">Google Ad Settings</a>
+          <span>&bull;</span>
+          <a href="https://aboutads.info" target="_blank" rel="noopener noreferrer" className="hover:text-brand underline font-mono text-[10.5px]">AboutAds Opt-Out</a>
         </div>
       </div>
     </div>

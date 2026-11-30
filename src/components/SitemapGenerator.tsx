@@ -142,7 +142,6 @@ const DISCOVERED_APP_TABS = [
   { tab: 'url-slugifier', path: '/url-slugifier', defaultPriority: 0.8, defaultFreq: 'weekly' },
   { tab: 'gradient-generator', path: '/gradient-generator', defaultPriority: 0.8, defaultFreq: 'weekly' },
   { tab: 'password-sharer', path: '/password-sharer', defaultPriority: 0.8, defaultFreq: 'weekly' },
-  { tab: 'data-breach', path: '/data-breach', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'checksum-verifier', path: '/checksum-verifier', defaultPriority: 0.75, defaultFreq: 'weekly' },
   { tab: 'age-calculator', path: '/age-calculator', defaultPriority: 0.75, defaultFreq: 'weekly' },
   { tab: 'loan-calculator', path: '/loan-calculator', defaultPriority: 0.75, defaultFreq: 'weekly' },
