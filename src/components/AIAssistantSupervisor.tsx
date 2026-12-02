@@ -154,7 +154,7 @@ export default function AIAssistantSupervisor({ currentTab, onTabChange }: AIAss
       buttons.push({ label: 'Open AI Content Planner ✍️', tab: 'content-planner' });
     }
     if (contentLower.includes('schema') || contentLower.includes('json-ld')) {
-      buttons.push({ label: 'Open Schema Generator 📝', tab: 'schema-generator' });
+      buttons.push({ label: 'Open Schema Builder 📝', tab: 'schema-rich-snippet-builder' });
     }
     if (contentLower.includes('webp') || contentLower.includes('webp-converter')) {
       buttons.push({ label: 'Go to WebP Converter 🖼️', tab: 'webp-converter' });

@@ -99,7 +99,6 @@ const SVGPatternArchitect = lazy(() => import('./components/SVGPatternArchitect'
 const SchemaRichSnippetBuilder = lazy(() => import('./components/SchemaRichSnippetBuilder'));
 const PDFSplitter = lazy(() => import('./components/PDFSplitter'));
 const ContentPlanner = lazy(() => import('./components/ContentPlanner'));
-const AIContentBriefGenerator = lazy(() => import('./components/AIContentBriefGenerator'));
 const SocialMediaHookGenerator = lazy(() => import('./components/SocialMediaHookGenerator'));
 const AICodeExplainerTranslator = lazy(() => import('./components/AICodeExplainerTranslator'));
 const VideoRecorder = lazy(() => import('./components/VideoRecorder'));
@@ -130,7 +129,6 @@ const VALID_TABS = new Set<ActiveTab>(
 if (typeof window !== 'undefined') {
   pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 }
-const SchemaGenerator = lazy(() => import('./components/SchemaGenerator'));
 const SEOCompetitorGapAnalyzer = lazy(() => import('./components/SEOCompetitorGapAnalyzer'));
 const AIKeywordClusterTool = lazy(() => import('./components/AIKeywordClusterTool'));
 const AIAssistantSupervisor = lazy(() => import('./components/AIAssistantSupervisor'));
@@ -148,13 +146,11 @@ const ImageVectorizer = lazy(() => import('./components/ImageVectorizer'));
 const JSONDiffChecker = lazy(() => import('./components/JSONDiffChecker'));
 const SecureHashGenerator = lazy(() => import('./components/SecureHashGenerator'));
 const ColorPaletteGenerator = lazy(() => import('./components/ColorPaletteGenerator'));
-const DigitalSignatureGenerator = lazy(() => import('./components/DigitalSignatureGenerator'));
 const SEOOptimizer = lazy(() => import('./components/SEOOptimizer'));
 const Base64Converter = lazy(() => import('./components/Base64Converter'));
 const RegexTester = lazy(() => import('./components/RegexTester'));
 const CSVJSONConverter = lazy(() => import('./components/CSVJSONConverter'));
 const ImageCompressor = lazy(() => import('./components/ImageCompressor'));
-const QuickImageOptimizer = lazy(() => import('./components/QuickImageOptimizer'));
 const RichTextStatistics = lazy(() => import('./components/RichTextStatistics'));
 const AudioTrimmer = lazy(() => import('./components/AudioTrimmer'));
 const AIAudioTranscriber = lazy(() => import('./components/AIAudioTranscriber'));
@@ -170,53 +166,28 @@ const SEOInspect = lazy(() => import('./components/SEOInspect'));
 const AIWriter = lazy(() => import('./components/AIWriter'));
 const CSSGlassShadowGenerator = lazy(() => import('./components/CSSGlassShadowGenerator'));
 const RobotsGenerator = lazy(() => import('./components/RobotsGenerator'));
-const DNSLookup = lazy(() => import('./components/DNSLookup'));
 const UserAgentAnalyzer = lazy(() => import('./components/UserAgentAnalyzer'));
-const HTMLMarkdownConverter = lazy(() => import('./components/HTMLMarkdownConverter'));
-const MetaTagsOptimizer = lazy(() => import('./components/MetaTagsOptimizer'));
-
-const AIHumanizer = lazy(() => import('./components/AIHumanizer'));
-const ToneAnalyzer = lazy(() => import('./components/ToneAnalyzer'));
-const AIResumeOptimizer = lazy(() => import('./components/AIResumeOptimizer'));
-const AITextSummarizer = lazy(() => import('./components/AITextSummarizer'));
 const PassportPhotoMaker = lazy(() => import('./components/PassportPhotoMaker'));
 const MemeGenerator = lazy(() => import('./components/MemeGenerator'));
-const AIHeadshotGenerator = lazy(() => import('./components/AIHeadshotGenerator'));
 const ImageUpscaler = lazy(() => import('./components/ImageUpscaler'));
 const MockupGenerator = lazy(() => import('./components/MockupGenerator'));
-const PDFConverter = lazy(() => import('./components/PDFConverter'));
 const PDFFormFiller = lazy(() => import('./components/PDFFormFiller'));
 const PDFSigner = lazy(() => import('./components/PDFSigner'));
 const UUIDGenerator = lazy(() => import('./components/UUIDGenerator'));
 const CronBuilder = lazy(() => import('./components/CronBuilder'));
 const JWTDecoder = lazy(() => import('./components/JWTDecoder'));
 const FaviconGenerator = lazy(() => import('./components/FaviconGenerator'));
-const GradientGenerator = lazy(() => import('./components/GradientGenerator'));
 const BentoGridComposer = lazy(() => import('./components/BentoGridComposer'));
 const TailwindGridVisualizer = lazy(() => import('./components/TailwindGridVisualizer'));
 const ClipPathArchitect = lazy(() => import('./components/ClipPathArchitect'));
-const PatternBlobGenerator = lazy(() => import('./components/PatternBlobGenerator'));
 const JSONNodeMap = lazy(() => import('./components/JSONNodeMap'));
 const BezierSpline = lazy(() => import('./components/BezierSpline'));
-const GlassBrutalistGenerator = lazy(() => import('./components/GlassBrutalistGenerator'));
-const RegexFlowchart = lazy(() => import('./components/RegexFlowchart'));
-const PasswordSharer = lazy(() => import('./components/PasswordSharer'));
 const RedirectAuditor = lazy(() => import('./components/RedirectAuditor'));
-const SERPPreviewer = lazy(() => import('./components/SERPPreviewer'));
 const SQLFormatter = lazy(() => import('./components/SQLFormatter'));
 const SubnetCalculator = lazy(() => import('./components/SubnetCalculator'));
-const SVGWaveGenerator = lazy(() => import('./components/SVGWaveGenerator'));
-const BoxShadowGenerator = lazy(() => import('./components/BoxShadowGenerator'));
-const EXIFStripper = lazy(() => import('./components/EXIFStripper'));
-const ChecksumVerifier = lazy(() => import('./components/ChecksumVerifier'));
-const AgeCalculator = lazy(() => import('./components/AgeCalculator'));
-const LoanCalculator = lazy(() => import('./components/LoanCalculator'));
 const BMICalculator = lazy(() => import('./components/BMICalculator'));
-const VoiceRecorder = lazy(() => import('./components/VoiceRecorder'));
-const VideoStudioSuite = lazy(() => import('./components/VideoStudioSuite'));
 const HardwareTestSuite = lazy(() => import('./components/HardwareTestSuite'));
 const AIImageAltTextGenerator = lazy(() => import('./components/AIImageAltTextGenerator'));
-const SEOKeywordDifficulty = lazy(() => import('./components/SEOKeywordDifficulty'));
 const SEOURLSlugifier = lazy(() => import('./components/SEOURLSlugifier'));
 const MetaTagAuditor = lazy(() => import('./components/MetaTagAuditor'));
 
@@ -1691,11 +1662,56 @@ export default function App() {
       'dashboard': 'dashboard'
     };
 
+    const LEGACY_ROUTE_ALIASES: Record<string, ActiveTab> = {
+      'sitemap-seo': 'seo-inspect',
+      'screen-recorder': 'video-recorder',
+      'webcam-recorder': 'video-recorder',
+      'dns-lookup': 'dns-test',
+      'meta-tags': 'meta-tag-auditor',
+      'schema-generator': 'schema-rich-snippet-builder',
+      'quick-image-optimizer': 'batch-processor',
+      'digital-signature': 'pdf-signer',
+      'svg-wave': 'svg-pattern-architect',
+      'glass-brutalist': 'css-generator',
+      'box-shadow': 'css-generator',
+      'video-compressor': 'whop-video-clipping-tool',
+      'video-resizer': 'whop-video-clipping-tool',
+      'video-cutter': 'whop-video-clipping-tool',
+      'mute-video': 'whop-video-clipping-tool',
+      'video-speed': 'whop-video-clipping-tool',
+      'video-rotator': 'whop-video-clipping-tool',
+      'video-merger': 'whop-video-clipping-tool',
+      'video-converter': 'whop-video-clipping-tool',
+      'video-to-gif': 'whop-video-clipping-tool',
+      'video-to-mp3': 'audio-trimmer',
+      'audio-converter': 'audio-trimmer',
+      'subtitle-converter': 'ai-transcriber',
+      'tone-analyzer': 'seo-optimizer',
+      'google-serp': 'seo-optimizer',
+      'resume-optimizer': 'ai-writer',
+      'text-summarizer': 'ai-writer',
+      'keyword-difficulty': 'keyword-cluster',
+      'pdf-converter': 'pdf-analyst',
+      'pattern-blob': 'svg-pattern-architect',
+      'gradient-generator': 'css-generator',
+      'checksum-verifier': 'secure-hash',
+      'age-calculator': 'date-calculator',
+      'loan-calculator': 'mortgage-refinance-visualizer',
+      'ai-content-brief': 'content-planner',
+      'regex-flowchart': 'regex-tester',
+      'html-markdown': 'markdown-compiler',
+      'voice-recorder': 'microphone-tester',
+    };
+
     const isArticle = AT_LEAST_20_ARTICLES.some(art => art.id.toLowerCase() === normalizedPath.toLowerCase());
     if (rawPath.startsWith('/guides/') || rawPath === '/guides' || isArticle) {
       setActiveTab('guides');
     } else if (normalizedPath) {
-      if (VALID_TABS.has(normalizedPath as ActiveTab)) {
+      const aliasedTarget = LEGACY_ROUTE_ALIASES[normalizedPath];
+      if (aliasedTarget) {
+        setActiveTab(aliasedTarget);
+        navigate(`/${aliasedTarget}`, { replace: true });
+      } else if (VALID_TABS.has(normalizedPath as ActiveTab)) {
         setActiveTab(normalizedPath as ActiveTab);
       } else {
         setActiveTab('not-found');
@@ -2531,21 +2547,6 @@ export default function App() {
                 </button>
 
                 <button
-                  onClick={() => handleTabChange('google-serp')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'google-serp'
-                      ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
-                      : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Eye className="w-4 h-4 text-brand" />
-                    <span>SERP Previewer</span>
-                  </div>
-                  <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">SEO</span>
-                </button>
-
-                <button
                   onClick={() => handleTabChange('sql-formatter')}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'sql-formatter'
@@ -2573,36 +2574,6 @@ export default function App() {
                     <span>Subnet Calculator</span>
                   </div>
                   <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">IP</span>
-                </button>
-
-                <button
-                  onClick={() => handleTabChange('svg-wave')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'svg-wave'
-                      ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
-                      : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Layout className="w-4 h-4 text-brand" />
-                    <span>SVG Wave Generator</span>
-                  </div>
-                  <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">SVG</span>
-                </button>
-
-                <button
-                  onClick={() => handleTabChange('box-shadow')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === 'box-shadow'
-                      ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
-                      : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Layers className="w-4 h-4 text-brand" />
-                    <span>Box Shadow Bento</span>
-                  </div>
-                  <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">CSS</span>
                 </button>
 
                 <button
@@ -2905,18 +2876,6 @@ export default function App() {
                     </button>
 
                     <button
-                      onClick={() => handleTabChange('google-serp')}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                        activeTab === 'google-serp'
-                          ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
-                          : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                      }`}
-                    >
-                      <Eye className="w-4 h-4 text-brand" />
-                      <span>SERP Previewer</span>
-                    </button>
-
-                    <button
                       onClick={() => handleTabChange('sql-formatter')}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeTab === 'sql-formatter'
@@ -2938,30 +2897,6 @@ export default function App() {
                     >
                       <Network className="w-4 h-4 text-brand" />
                       <span>Subnet Calculator</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleTabChange('svg-wave')}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                        activeTab === 'svg-wave'
-                          ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
-                          : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                      }`}
-                    >
-                      <Layout className="w-4 h-4 text-brand" />
-                      <span>SVG Wave Generator</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleTabChange('box-shadow')}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                        activeTab === 'box-shadow'
-                          ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
-                          : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
-                      }`}
-                    >
-                      <Layers className="w-4 h-4 text-brand" />
-                      <span>Box Shadow Bento</span>
                     </button>
 
                     <button
@@ -3108,16 +3043,6 @@ export default function App() {
                 className="w-full"
               >
                 <InternetSpeedTest />
-              </motion.div>
-            )}
-
-            {activeTab === 'google-serp' && (
-              <motion.div
-                key="google-serp"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="w-full"
-              >
-                <SERPPreviewer />
               </motion.div>
             )}
 
@@ -3308,17 +3233,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'digital-signature' && (
-              <motion.div key="digital-signature" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">Security &amp; Sandbox</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Digital Signature &amp; Verification Workspace</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Draw, format, and serialize high-resolution signature graphics to certify digital receipts.</p>
-                </div>
-                <DigitalSignatureGenerator />
-              </motion.div>
-            )}
-
             {activeTab === 'seo-optimizer' && (
               <motion.div key="seo-optimizer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3371,12 +3285,6 @@ export default function App() {
                   <p className="text-slate-400 text-xs sm:text-sm">Squeeze pixel footprints of PNG, JPEG, or GIF formats using progressive canvas quantization.</p>
                 </div>
                 <ImageCompressor />
-              </motion.div>
-            )}
-
-            {activeTab === 'quick-image-optimizer' && (
-              <motion.div key="quick-image-optimizer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="w-full">
-                <QuickImageOptimizer />
               </motion.div>
             )}
 
@@ -3479,58 +3387,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'ai-humanizer' && (
-              <motion.div key="ai-humanizer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">AI Copywriting &amp; Strategy</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">AI Text Humanizer &amp; Bypass</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Bypass AI detectors with advanced content optimization. Refine robotic text into natural, readable, engaging human prose.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading AI Humanizer...</div>}>
-                  <AIHumanizer />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'tone-analyzer' && (
-              <motion.div key="tone-analyzer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-violet-400 uppercase">AI Copywriting &amp; Strategy</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Email &amp; Message Tone Analyzer</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Scan emails, messages, or sales pitches for communication impact. Adjust and tune confidence, politeness, and professional sentiment.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Tone Analyzer...</div>}>
-                  <ToneAnalyzer />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'resume-optimizer' && (
-              <motion.div key="resume-optimizer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-400 uppercase">AI Copywriting &amp; Strategy</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">AI Resume &amp; Cover Letter Optimizer</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Align your resume and cover letters with target job definitions using AI. Enhance layout metrics and score high on applicant tracking systems.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Resume Optimizer...</div>}>
-                  <AIResumeOptimizer />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'text-summarizer' && (
-              <motion.div key="text-summarizer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-amber-400 uppercase">AI Copywriting &amp; Strategy</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">AI Text &amp; Article Summarizer</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Condense articles, papers, or legal templates into scannable lists, core highlights, and brief executive summaries with key insights.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Text Summarizer...</div>}>
-                  <AITextSummarizer />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'passport-photo' && (
               <motion.div key="passport-photo" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3568,14 +3424,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'pattern-blob' && (
-              <motion.div key="pattern-blob" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading SVG Pattern &amp; Blob Studio...</div>}>
-                  <PatternBlobGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'json-node-map' && (
               <motion.div key="json-node-map" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading JSON Spatial Canvas...</div>}>
@@ -3592,22 +3440,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'glass-brutalist' && (
-              <motion.div key="glass-brutalist" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading CSS Glass &amp; Brutalism Generator...</div>}>
-                  <GlassBrutalistGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'regex-flowchart' && (
-              <motion.div key="regex-flowchart" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Regex Flowchart &amp; Sandbox...</div>}>
-                  <RegexFlowchart />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'meme-generator' && (
               <motion.div key="meme-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3617,19 +3449,6 @@ export default function App() {
                 </div>
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading Meme Generator...</div>}>
                   <MemeGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'headshot-generator' && (
-              <motion.div key="headshot-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-fuchsia-400 uppercase">Media &amp; Image</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">AI Headshot &amp; Avatar Generator</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Create highly professional corporate headshots or unique visual avatars instantly using specialized custom prompt pipelines.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading AI Headshot Generator...</div>}>
-                  <AIHeadshotGenerator />
                 </Suspense>
               </motion.div>
             )}
@@ -3656,19 +3475,6 @@ export default function App() {
                 </div>
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading Mockup Generator...</div>}>
                   <MockupGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'pdf-converter' && (
-              <motion.div key="pdf-converter" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-red-400 uppercase">Document &amp; PDF</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">PDF ⇄ Word/Excel Converter</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Convert text vectors from PDF documents into editable Word files or tabular Excel spreadsheets safely on the client-side.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading PDF Converter...</div>}>
-                  <PDFConverter />
                 </Suspense>
               </motion.div>
             )}
@@ -3764,19 +3570,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'keyword-difficulty' && (
-              <motion.div key="keyword-difficulty" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">SEO &amp; Optimization</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">SEO Keyword Difficulty Checker</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Calculate organic search difficulty score, analyze intent classification, map interest trends, and audit SERP competitors.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Keyword Difficulty Checker...</div>}>
-                  <SEOKeywordDifficulty />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'url-slugifier' && (
               <motion.div key="url-slugifier" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3799,71 +3592,6 @@ export default function App() {
                 </div>
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading Meta Tag Auditor...</div>}>
                   <MetaTagAuditor />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'gradient-generator' && (
-              <motion.div key="gradient-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-fuchsia-400 uppercase">Design &amp; Layout</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Interactive Gradient Generator</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Design beautiful, smooth CSS linear and radial background gradients. Copy instant styles or Tailwind utility classes.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Gradient Generator...</div>}>
-                  <GradientGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'password-sharer' && (
-              <motion.div key="password-sharer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">Privacy &amp; Security</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Self-Destructing Password Sharer</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Transmit highly confidential passphrases or keys safely with encrypted single-read messages that delete themselves after being read.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Password Sharer...</div>}>
-                  <PasswordSharer />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'checksum-verifier' && (
-              <motion.div key="checksum-verifier" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-400 uppercase">Privacy &amp; Security</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">File Checksum Hash Verifier</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Calculate high-entropy SHA-256 and SHA-1 cryptographic file integrity signatures locally inside the browser.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Checksum Verifier...</div>}>
-                  <ChecksumVerifier />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'age-calculator' && (
-              <motion.div key="age-calculator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-sky-400 uppercase">Everyday Calculators</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Chronological Age Calculator</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Compute precise chronological age milestones down to years, months, weeks, days, and hours with birthdays countdown.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Age Calculator...</div>}>
-                  <AgeCalculator />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'loan-calculator' && (
-              <motion.div key="loan-calculator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-rose-400 uppercase">Everyday Calculators</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">EMI &amp; Loan Amortization Calculator</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Calculate monthly equated payments, life of loan interest charges, and review dynamic principal schedules.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Loan Calculator...</div>}>
-                  <LoanCalculator />
                 </Suspense>
               </motion.div>
             )}
@@ -3909,17 +3637,6 @@ export default function App() {
                   <span className="text-[10px] font-mono font-bold tracking-widest text-teal-400 uppercase">SEO Intelligence</span>
                   <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Google Index &amp; Crawler Simulator Audit</h1>
                   <p className="text-slate-400 text-xs sm:text-sm">Audit domain names, evaluate sitemaps, trace redirects, and check search engine ready parameters.</p>
-                </div>
-                <SEOInspect />
-              </motion.div>
-            )}
-
-            {activeTab === 'sitemap-seo' && (
-              <motion.div key="sitemap-seo" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-[#cf1544] uppercase">SEO Intelligence</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Sitemap Checker</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Inspect, analyze and validate XML sitemaps to verify crawler indexability standards.</p>
                 </div>
                 <SEOInspect />
               </motion.div>
@@ -5789,7 +5506,7 @@ export default function App() {
                               </div>
                               <div className="space-y-2">
                                 {AT_LEAST_20_ARTICLES.filter(art => 
-                                  ['psychology-dark-patterns', 'seo-secrets-spa-no-backend', 'double-adsense-rpm-insider-tricks'].includes(art.id)
+                                  ['psychology-dark-patterns', 'seo-secrets-spa-no-backend', 'lighthouse-performance-optimization'].includes(art.id)
                                 ).map((art) => (
                                   <a
                                     key={art.id}
@@ -6962,17 +6679,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* Tab: AI Content Brief & Outline Generator */}
-            {activeTab === 'ai-content-brief' && (
-              <motion.div
-                key="ai-content-brief"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <AIContentBriefGenerator />
-              </motion.div>
-            )}
-
             {/* Tab: Social Media Hook Generator */}
             {activeTab === 'social-hooks' && (
               <motion.div
@@ -6995,32 +6701,6 @@ export default function App() {
               </motion.div>
             )}
 
-
-            {/* Tab: Schema Generator */}
-            {activeTab === 'schema-generator' && (
-              <motion.div
-                key="schema-generator"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-mono font-bold tracking-widest text-rose-500 uppercase">JSON-LD Structuring Suite</span>
-                    <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Structured Rich Schema Architect</h1>
-                    <p className="text-slate-400 text-xs sm:text-sm">
-                      Synthesize Google Rich Snippets compliant schemas or extract structured microdata with our specialized AI parser.
-                    </p>
-                  </div>
-                  
-                  <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-slate-900 border border-slate-850 rounded-xl">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                    <span className="text-[10px] font-mono text-slate-400">Google Rich Snip Engine</span>
-                  </div>
-                </div>
-
-                <SchemaGenerator />
-              </motion.div>
-            )}
 
             {/* Tab: Content Gap Analyzer */}
             {activeTab === 'content-gap' && (
@@ -7094,38 +6774,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'screen-recorder' && (
-              <motion.div
-                key="screen-recorder"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <SEOPageHeader tabId="screen-recorder" category="Live Media Sandbox" colorClass="text-cyan-400" defaultDesc="Online screen and audio recorder with no watermark – how to screen record on Chrome without extensions or lag." />
-                <VideoRecorder mode="screen" />
-              </motion.div>
-            )}
-
-            {activeTab === 'webcam-recorder' && (
-              <motion.div
-                key="webcam-recorder"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <SEOPageHeader tabId="webcam-recorder" category="Live Media Sandbox" colorClass="text-rose-400" defaultDesc="Record raw high-definition video from connected cameras with synchronized microphone streams and zero lag." />
-                <VideoRecorder mode="webcam" />
-              </motion.div>
-            )}
-
-            {activeTab === 'voice-recorder' && (
-              <motion.div
-                key="voice-recorder"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <VoiceRecorder />
-              </motion.div>
-            )}
-
             {/* Tab: Free Whop Video Clipping Tool */}
             {activeTab === 'whop-video-clipping-tool' && (
               <motion.div
@@ -7144,29 +6792,6 @@ export default function App() {
                 }>
                   <WhopVideoClipper onTabChange={handleTabChange} />
                 </Suspense>
-              </motion.div>
-            )}
-
-            {([
-              'video-compressor',
-              'video-resizer',
-              'video-cutter',
-              'mute-video',
-              'video-speed',
-              'video-rotator',
-              'video-merger',
-              'video-converter',
-              'video-to-gif',
-              'video-to-mp3',
-              'audio-converter',
-              'subtitle-converter'
-            ] as const).includes(activeTab as any) && (
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <VideoStudioSuite initialTool={activeTab as any} />
               </motion.div>
             )}
 
@@ -7204,26 +6829,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'svg-wave' && (
-              <motion.div
-                key="svg-wave"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <SVGWaveGenerator />
-              </motion.div>
-            )}
-
-            {activeTab === 'box-shadow' && (
-              <motion.div
-                key="box-shadow"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <BoxShadowGenerator />
-              </motion.div>
-            )}
-
             {activeTab === 'robots-txt' && (
               <motion.div
                 key="robots-txt"
@@ -7234,16 +6839,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'dns-lookup' && (
-              <motion.div
-                key="dns-lookup"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <DNSLookup />
-              </motion.div>
-            )}
-
             {activeTab === 'user-agent' && (
               <motion.div
                 key="user-agent"
@@ -7251,26 +6846,6 @@ export default function App() {
                 className="space-y-6"
               >
                 <UserAgentAnalyzer />
-              </motion.div>
-            )}
-
-            {activeTab === 'html-markdown' && (
-              <motion.div
-                key="html-markdown"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <HTMLMarkdownConverter />
-              </motion.div>
-            )}
-
-            {activeTab === 'meta-tags' && (
-              <motion.div
-                key="meta-tags"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <MetaTagsOptimizer />
               </motion.div>
             )}
 

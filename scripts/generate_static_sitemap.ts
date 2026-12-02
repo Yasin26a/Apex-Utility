@@ -2,8 +2,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { SEO_H1_MAPPING } from '../src/seo-mapping';
 import { AT_LEAST_20_ARTICLES } from '../src/data/articles';
-import { viralArticles } from '../src/data/viralArticles';
-import { ADDITIONAL_35_ARTICLES } from '../src/data/additional35Articles';
 
 const EXCLUDED_ROUTES = new Set(['dashboard', 'not-found', 'synthid-remover', 'data-breach']);
 const LEGAL_ROUTES = new Set([
@@ -16,7 +14,7 @@ const LEGAL_ROUTES = new Set([
 ]);
 const HIGH_PRIORITY_ROUTES = new Set([
   'sitemap-generator',
-  'sitemap-seo',
+  'seo-inspect',
   'seo-optimizer',
   'guides',
   'internet-speed-test',
@@ -81,12 +79,6 @@ function generateSitemap() {
 
   if (Array.isArray(AT_LEAST_20_ARTICLES)) {
     AT_LEAST_20_ARTICLES.forEach(addArticle);
-  }
-  if (Array.isArray(viralArticles)) {
-    viralArticles.forEach(addArticle);
-  }
-  if (Array.isArray(ADDITIONAL_35_ARTICLES)) {
-    ADDITIONAL_35_ARTICLES.forEach(addArticle);
   }
 
   xml += '</urlset>\n';

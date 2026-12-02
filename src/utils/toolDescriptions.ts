@@ -38,14 +38,6 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'All parsing takes place on local variables, rendering it secure for highly confidential database responses, keys, and credentials. Keep this tab open as a powerful debugger in your programming workflow.'
     ]
   },
-  'sitemap-seo': {
-    subtitle: 'Client Subelement Scanner & Crawler XML Builder',
-    paragraphs: [
-      'A structured XML sitemap is a core requirement for indexing and ranking websites on major search crawls. This generator allows developers to map digital directories, specify layout updates, and output certified sitemaps instantly. Rather than using slow, automated online scrapers that hit request limits and slow down, this offline builder creates compliant XML schemas completely client-side.',
-      'You can easily paste extensive URL sets, define index priorities, and choose updates frequencies (such as hourly, daily, or weekly). The builder normalizes paths, stripping trailing slashes, encoding special characters, and organizing nodes into perfect XML hierarchies. It automatically nests structural metadata tags that help crawler bots index deeper sub-pages of your web systems.',
-      'Once generated, the output is ready to be declared in your robots.txt or submitted directly to Google Search Console to boost your organic reach. All processing is local and secure.'
-    ]
-  },
   'sitemap-generator': {
     subtitle: 'Client Sitemap XML Builder & Structured Metadata Exporter',
     paragraphs: [
@@ -142,14 +134,6 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'This generator operates entirely on client-side state, saving your custom designer palettes directly to local browser storage for seamless access.'
     ]
   },
-  'digital-signature': {
-    subtitle: 'Bézier Vector stroke Drawing Engine & Signature Studio',
-    paragraphs: [
-      'Signing digital contracts, agreements, and NDAs does not require exporting documents or relying on insecure third-party signing platforms. This signature tool generates beautiful, high-DPI signature paths using smooth Bézier curves to match natural write flow.',
-      'You can select pen widths, choose classic ink shades, and draw signatures on a smooth canvas. Once finished, the tool exports transparent PNG files or precise vector SVGs that can be printed cleanly on high-resolution documents without pixelation.',
-      'Everything is processed entirely within local memory, ensuring your personal identity and signature trails are never exposed to external databases.'
-    ]
-  },
   'seo-optimizer': {
     subtitle: 'Flesch-Kincaid Text Auditor & Syllable Frequency Analyzer',
     paragraphs: [
@@ -188,14 +172,6 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'Bloated images delay page loads, reduce SEO scores, and can be blocked by email portals. This offline workspace compresses, resizes, and optimizes images using canvas 2D scaling algorithms.',
       'You can drag multiple photos, select JPG/PNG outputs, set quality values, and resize pixel dimensions. The app compares original and optimized file sizes in real-time, showing you exactly how much disk capacity you save.',
       'Your files are processed locally via canvas memory buffers. High-resolution images, receipts, and personal photos are kept safe from server exposures.'
-    ]
-  },
-  'quick-image-optimizer': {
-    subtitle: 'Parallel Bulk Media Optimizer & Clean SEO Rename Deck',
-    paragraphs: [
-      'Squeeze the load weight of your galleries instantly. This optimizer scales, converts, compresses, and renames multiple images in parallel to give your publishing queue the ultimate page loading efficiency.',
-      'Enjoy advanced, automated filename cleanups that map spaces to hyphens and lowercase letters in accordance with Google canonical indexing best practices, preventing indexing delays or formatting mismatches.',
-      'Everything happens within raw web-assembly and HTML Canvas buffers locally. Zero images are posted to external api services, keeping proprietary stock designs completely confidential.'
     ]
   },
   'rich-text-stats': {
@@ -340,14 +316,6 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'Successful content distribution relies on understanding search intent, harvesting LSI semantic keywords, and establishing granular heading trees before writing copy. The AI Content Planner solves this by leveraging Gemini deep-learning engines to process keywords, map user search intent categories, and outline ready-to-write article schemas completely in real-time.',
       'Unlike default outline scrapers that produce generic lists, our planner classifies the specific search intent funnel stage (TOFU, MOFU, or BOFU) and explains the psychological trigger behind the query. It returns extensive LSI words to insert, structures exact H1, H2, and H3 hierarchies, and details standard FAQ accordion items with answer drafts.',
       'This tool is fully integrated with our copywriter for high SEO compliance. Plan content visually, tracking targets with functional checkbox checklists to streamline your workflow.'
-    ]
-  },
-  'schema-generator': {
-    subtitle: 'JSON-LD Rich Snippet Microdata Synthesizer',
-    paragraphs: [
-      'Structured data or schema markup is the universal language of search engine crawlers. By explicitly detailing high-context fields, websites achieve high impressions, visual FAQ drops, stellar rating stars, local map packs, and career exposure. The JSON-LD Rich Schema Architect enables developers and webmasters to build, validate, and download valid nested script microdata in real-time.',
-      'Our tool provides two premium compilation pipelines: a visual template-driven form builder for rapid, high-standard article, product, FAQ list, and local office scaffolding, and a state-of-the-art AI-powered unstructured analyzer. Simply feed Gemini raw pages, emails, or drafts, and it automatically extracts, refines, and formats correct nested JSON-LD objects.',
-      'All generated payloads conform strictly to official Schema.org standards. Code snippets can be previewed dynamically, copied directly to the clipboard, downloaded locally as a JSON file, or easily tested using official Google Rich Results testing workflows.'
     ]
   },
   'content-gap': {

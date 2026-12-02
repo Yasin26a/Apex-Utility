@@ -7,7 +7,7 @@
 
 import { DEFAULT_CARDS } from '../components/Dashboard';
 import { AT_LEAST_20_ARTICLES } from '../data/articles';
-import { ActiveTab } from '../types';
+import { SEO_H1_MAPPING } from '../seo-mapping';
 
 export type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 
@@ -78,7 +78,7 @@ const NON_TOOL_TABS: Set<string> = new Set([
 /** Flagship high-authority tools deserving top priority ranking */
 const FLAGSHIP_TOOL_IDS = new Set([
   'sitemap-generator',
-  'sitemap-seo',
+  'seo-inspect',
   'whop-video-clipping-tool',
   'internet-speed-test',
   'webp-converter',
@@ -98,28 +98,10 @@ export const LEGAL_PAGES: Array<{ id: string; title: string; priority: string; c
   { id: 'contact', title: 'Contact & Developer Support Registry', priority: '0.50', changefreq: 'monthly' }
 ];
 
-/** Flagged canonical pages historically reported by Search Console to safeguard index discovery */
-export const FLAGGED_CANONICAL_PAGES: readonly string[] = [
-  'webcam-check', 'date-calculator', 'content-planner', 'keyword-cluster', 'mockup-generator',
-  'unit-converter', 'csv-json-converter', 'ai-writer', 'lorem-generator', 'mute-video',
-  'sql-formatter', 'color-palette', 'pdf-form-filler', 'ai-humanizer', 'image-cropper',
-  'video-compressor', 'bento-grid', 'private-sketchpad', 'voice-recorder', 'social-hooks',
-  'loan-calculator', 'join-pdf', 'meta-tag-auditor', 'exif-stripper', 'batch-processor',
-  'pdf-converter', 'pattern-blob', 'video-cutter', 'visual-pdf-organizer', 'gradient-generator',
-  'svg-wave', 'video-converter', 'content-gap', 'schema-generator', 'html-markdown',
-  'image-to-pdf', 'bmi-calculator', 'ai-transcriber', 'video-to-mp3', 'json-node-map',
-  'regex-tester', 'video-resizer', 'video-merger', 'bezier-spline', 'pdf-signer',
-  'image-compressor', 'base64-converter', 'clip-path', 'subtitle-converter', 'glass-brutalist',
-  'meta-tags', 'css-generator', 'json-diff', 'sitemap-generator', 'favicon-generator',
-  'video-rotator', 'video-recorder', 'tone-analyzer', 'audio-trimmer', 'redirect-auditor',
-  'tailwind-grid', 'microphone-tester', 'password-generator', 'video-to-gif', 'resume-optimizer',
-  'seo-inspect', 'alt-text-generator', 'image-upscaler', 'headshot-generator', 'cron-builder',
-  'meme-generator', 'keyword-difficulty', 'passport-photo', 'pdf-analyst', 'uuid-generator',
-  'url-slugifier', 'ai-content-brief', 'qr-generator', 'screen-recorder', 'secure-hash',
-  'case-converter', 'markdown-compiler', 'code-explainer', 'digital-signature', 'image-vectorizer',
-  'quick-image-optimizer', 'audio-converter', 'whop-video-clipping-tool', 'internet-speed-test',
-  'network-tools', 'ping-test', 'what-is-my-ip', 'dns-test', 'ip-location'
-];
+/** Active canonical tool slugs derived directly from SEO_H1_MAPPING */
+export const FLAGGED_CANONICAL_PAGES: readonly string[] = Object.keys(SEO_H1_MAPPING).filter(
+  (slug) => !NON_TOOL_TABS.has(slug)
+);
 
 /**
  * Normalizes any string, Date, or timestamp into strict W3C ISO 8601 YYYY-MM-DD
@@ -164,19 +146,12 @@ export function getAllToolIds(): string[] {
     }
   });
 
-  // 2. Add all flagged canonical tool pages
-  FLAGGED_CANONICAL_PAGES.forEach(slug => {
+  // 2. Add all canonical tool pages from SEO_H1_MAPPING
+  Object.keys(SEO_H1_MAPPING).forEach(slug => {
     if (!NON_TOOL_TABS.has(slug)) {
       toolIdSet.add(slug);
     }
   });
-
-  // 3. Fallback explicit discovery of network & special tool endpoints
-  const additionalUtilities = [
-    'network-tools', 'internet-speed-test', 'ping-test', 'what-is-my-ip', 'dns-test', 'ip-location',
-    'whop-video-clipping-tool', 'robots-txt', 'dns-lookup', 'user-agent', 'sitemap-seo'
-  ];
-  additionalUtilities.forEach(id => toolIdSet.add(id));
 
   return Array.from(toolIdSet).sort();
 }
@@ -340,7 +315,7 @@ export function getAllSitemapEntries(options: SitemapGenerationOptions = {}): Si
     });
   }
 
-  // 5. All Editorial Articles (670+ comprehensive technical guides)
+  // 5. All Curated Technical Editorial Articles
   if (includeArticles && Array.isArray(AT_LEAST_20_ARTICLES)) {
     AT_LEAST_20_ARTICLES.forEach(art => {
       if (!art || !art.id) return;

@@ -1866,28 +1866,28 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <button
-            onClick={() => onTabChange('video-cutter')}
+            onClick={() => onTabChange('image-cropper')}
             className="p-4 rounded-xl bg-zinc-950 border border-zinc-900 hover:border-red-500/50 text-left transition-all group cursor-pointer"
           >
             <Scissors className="w-5 h-5 text-red-400 mb-2 group-hover:scale-110 transition-transform" />
             <h4 className="font-bold text-xs text-white group-hover:text-red-400 transition-colors">
-              Online Video Cutter &amp; Trimmer
+              Precision Image Cropper
             </h4>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Precision frame-by-frame trimming for general video editing.
+              Crop thumbnails and channel art to exact 16:9 or 9:16 ratios.
             </p>
           </button>
 
           <button
-            onClick={() => onTabChange('video-compressor')}
+            onClick={() => onTabChange('image-compressor')}
             className="p-4 rounded-xl bg-zinc-950 border border-zinc-900 hover:border-red-500/50 text-left transition-all group cursor-pointer"
           >
             <Sliders className="w-5 h-5 text-red-400 mb-2 group-hover:scale-110 transition-transform" />
             <h4 className="font-bold text-xs text-white group-hover:text-red-400 transition-colors">
-              Free Online Video Compressor
+              Image Compressor Studio
             </h4>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Reduce video file size without quality loss for faster uploads.
+              Shrink JPEG, PNG, and WebP thumbnails without quality loss.
             </p>
           </button>
 
@@ -1918,15 +1918,15 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
           </button>
 
           <button
-            onClick={() => onTabChange('video-resizer')}
+            onClick={() => onTabChange('image-upscaler')}
             className="p-4 rounded-xl bg-zinc-950 border border-zinc-900 hover:border-red-500/50 text-left transition-all group cursor-pointer"
           >
             <Smartphone className="w-5 h-5 text-red-400 mb-2 group-hover:scale-110 transition-transform" />
             <h4 className="font-bold text-xs text-white group-hover:text-red-400 transition-colors">
-              Video Resizer &amp; Aspect Ratio
+              AI Image Upscaler &amp; Enhancer
             </h4>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Scale and re-encode videos into 9:16, 1:1, or 16:9 ratios.
+              Upscale cover frames and creator thumbnails cleanly offline.
             </p>
           </button>
 

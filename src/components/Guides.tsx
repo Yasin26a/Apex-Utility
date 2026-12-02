@@ -567,7 +567,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       date: 'May 28, 2026',
       author: 'APEX RESEARCH',
       role: 'Growth Strategist',
-      relatedTool: 'sitemap-seo',
+      relatedTool: 'seo-inspect',
       tags: ['SEO', 'XML Sitemaps', 'Indexing', 'Search Console'],
       content: (
         <div className="space-y-6 font-sans text-sm text-zinc-300 leading-relaxed text-justify">
@@ -949,7 +949,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn the core strategies for indexing dynamic Javascript SPA utility toolpages on Google Search Console. Implement proper crawl hierarchies, metadata schemas, and index frequencies.',
       topic: 'Technical SEO & Sitemaps',
       icon: BookOpen,
-      relatedTool: 'sitemap-seo',
+      relatedTool: 'seo-inspect',
       readTime: '7 min read',
       date: 'June 13, 2026',
       author: 'APEX SEO GROUP',
@@ -1021,7 +1021,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn why new websites experience zero traffic bottlenecks, and follow our definitive engineering blueprint to verify domain ownership inside Bing Webmaster Tools, host XML site auth files, and leverage the instant IndexNow ping pipeline.',
       topic: 'Technical SEO & Crawling',
       icon: TrendingUp,
-      relatedTool: 'sitemap-seo',
+      relatedTool: 'seo-inspect',
       readTime: '6 min read',
       date: 'June 14, 2026',
       author: 'APEX ARCHITECT',
@@ -1520,7 +1520,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'How localized certificate generators authorize corporate contracts securely without external data pipelines. Explore self-signed public key algorithms and secure verification.',
       topic: 'Client Cryptography',
       icon: Terminal,
-      relatedTool: 'digital-signature',
+      relatedTool: 'pdf-signer',
       readTime: '6 min read',
       date: 'June 15, 2026',
       author: 'APEX CRYPTO LABS',
@@ -2429,7 +2429,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'A practical review of JSON-LD schema definitions, helping search engine spiders index your sites to render elegant visual search results.',
       topic: 'Technical SEO',
       icon: TrendingUp,
-      relatedTool: 'schema-generator',
+      relatedTool: 'schema-rich-snippet-builder',
       readTime: '4 min read',
       date: 'June 09, 2026',
       author: 'MARK REID',
@@ -2464,7 +2464,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn how DNS Security Extensions protect site authority by cryptographically signing records, mitigating malicious DNS cache poisoning redirections.',
       topic: 'Web Infrastructure',
       icon: Shield,
-      relatedTool: 'sitemap-seo',
+      relatedTool: 'seo-inspect',
       readTime: '3 min read',
       date: 'June 08, 2026',
       author: 'APEX OPS',
@@ -2583,7 +2583,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Optimize Largest Contentful Paint metrics by explicitly preloading hero imagery in HTML headers, reducing visual shift delays.',
       topic: 'SEO Performance',
       icon: Sparkles,
-      relatedTool: 'quick-image-optimizer',
+      relatedTool: 'batch-processor',
       readTime: '3 min read',
       date: 'June 04, 2026',
       author: 'CORE WEB DEV',
@@ -3432,7 +3432,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
                         GUIDE
                       </button>
                       <button
-                        onClick={() => onTabChange('sitemap-seo')}
+                        onClick={() => onTabChange('seo-inspect')}
                         className="px-1.5 py-0.5 bg-brand text-zinc-950 hover:bg-brand-hover hover:text-white transition-all font-heading text-[8.5px] font-black tracking-wider uppercase rounded cursor-pointer flex items-center gap-0.5"
                       >
                         LAUNCH <ExternalLink className="w-2 h-2" />

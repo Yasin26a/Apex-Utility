@@ -85,12 +85,10 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       }
     ],
     relatedTools: [
-      { label: 'Video Cutter & Trimmer', tab: 'video-cutter' as const },
-      { label: 'Video Compressor', tab: 'video-compressor' as const },
       { label: 'Audio Trimmer', tab: 'audio-trimmer' as const },
       { label: 'AI Audio Transcriber', tab: 'ai-transcriber' as const },
-      { label: 'Video Resizer', tab: 'video-resizer' as const },
       { label: 'Screen & Video Studio', tab: 'video-recorder' as const },
+      { label: 'Image Cropper & Resizer', tab: 'image-cropper' as const },
       { label: 'Social Media Hooks', tab: 'social-hooks' as const }
     ]
   },
@@ -505,7 +503,7 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       }
     ],
     relatedTools: [
-      { label: 'DNS Lookup & Propagation', tab: 'dns-lookup' as const },
+      { label: 'DNS Test & Benchmark', tab: 'dns-test' as const },
       { label: 'Subnet & CIDR Calculator', tab: 'subnet-cidr' as const },
       { label: 'Hardware Microphone Tester', tab: 'microphone-tester' as const },
       { label: 'Webcam Hardware Tester', tab: 'webcam-check' as const }

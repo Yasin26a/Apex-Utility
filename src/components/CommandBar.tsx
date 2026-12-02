@@ -108,19 +108,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       shortcut: '↵'
     },
     {
-      id: 'sitemap-seo',
-      category: 'Tools',
-      title: 'SEO Crawler & Sitemap Analyzer',
-      description: 'Generate and inspect dynamic XML sitemap online free',
-      icon: Globe,
-      keywords: ['seo', 'crawler', 'sitemap', 'robots', 'xml', 'inspect', 'priority', 'indexing', 'audit'],
-      action: () => {
-        onSelectTab('sitemap-seo');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
       id: 'sitemap-generator',
       category: 'Tools',
       title: 'Sitemap XML Generator',
@@ -264,19 +251,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       shortcut: '↵'
     },
     {
-      id: 'digital-signature',
-      category: 'Tools',
-      title: 'Apex Digital Signature Generator & Stylist',
-      description: 'Create, styling-up, paint, sign, and download custom document signature vectors or png files completely offline',
-      icon: PenTool,
-      keywords: ['signature', 'sign', 'digital signature', 'autograph', 'draw signature', 'text signature', 'ink', 'document signature', 'offline writer'],
-      action: () => {
-        onSelectTab('digital-signature');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
       id: 'seo-optimizer',
       category: 'Tools',
       title: 'Apex SEO Content Optimizer & Real-time Analyzer',
@@ -337,19 +311,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       keywords: ['image compressor', 'compress', 'resize', 'jpeg', 'png', 'webp', 'aspect ratio', 'byte reducer', 'size reduction', 'quality slider', 'quality factor'],
       action: () => {
         onSelectTab('image-compressor');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
-      id: 'quick-image-optimizer',
-      category: 'Tools',
-      title: 'Quick Image Optimizer',
-      description: 'Bulk resize, compress, and optimize custom image filenames for SEO performance and speed optimization',
-      icon: FileImage,
-      keywords: ['quick image optimizer', 'seo image optimizer', 'bulk image compression', 'batch resize', 'multiple images', 'webp converter', 'seo filename conversion', 'compress multiple'],
-      action: () => {
-        onSelectTab('quick-image-optimizer');
         onClose();
       },
       shortcut: '↵'
@@ -472,19 +433,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       shortcut: '↵'
     },
     {
-      id: 'dns-lookup',
-      category: 'Tools',
-      title: 'Dynamic DNS Registry Resolver',
-      description: 'Extract and inspect global nameserver DNS records (A, AAAA, MX, TXT)',
-      icon: Globe,
-      keywords: ['dns', 'lookup', 'mx', 'txt', 'domain', 'ip address', 'nameserver'],
-      action: () => {
-        onSelectTab('dns-lookup');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
       id: 'user-agent',
       category: 'Tools',
       title: 'User-Agent Parser & Client Info',
@@ -493,32 +441,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       keywords: ['user agent', 'browser', 'os', 'screen', 'cookies', 'engine'],
       action: () => {
         onSelectTab('user-agent');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
-      id: 'html-markdown',
-      category: 'Tools',
-      title: 'HTML &lt;&gt; Markdown Converter',
-      description: 'Directly parse and translate Markdown styling into HTML tags or vice versa',
-      icon: FileText,
-      keywords: ['markdown', 'html', 'converter', 'translate', 'coder'],
-      action: () => {
-        onSelectTab('html-markdown');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
-      id: 'meta-tags',
-      category: 'Tools',
-      title: 'Meta Tags Rich Snippet Optimizer',
-      description: 'Preview Open Graph and SEO tags simulations for Google, Facebook, and Twitter/X',
-      icon: Sliders,
-      keywords: ['meta', 'tags', 'seo', 'open graph', 'social', 'snippet', 'google', 'twitter'],
-      action: () => {
-        onSelectTab('meta-tags');
         onClose();
       },
       shortcut: '↵'
@@ -590,8 +512,8 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
     if (!term) return 0;
     
     // Prioritize and lift SEO / organic index tools to the absolute top so they pop first on the list
-    const isA_SEO = a.id === 'seo-optimizer' || a.id === 'sitemap-seo' || a.id === 'sitemap-generator';
-    const isB_SEO = b.id === 'seo-optimizer' || b.id === 'sitemap-seo' || b.id === 'sitemap-generator';
+    const isA_SEO = a.id === 'seo-optimizer' || a.id === 'sitemap-generator';
+    const isB_SEO = b.id === 'seo-optimizer' || b.id === 'sitemap-generator';
     
     if (isA_SEO && !isB_SEO) return -1;
     if (!isA_SEO && isB_SEO) return 1;
@@ -728,7 +650,7 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
                             }`}>
                               {item.title}
                             </span>
-                            {(item.id === 'seo-optimizer' || item.id === 'sitemap-seo' || item.id === 'sitemap-generator') && (
+                            {(item.id === 'seo-optimizer' || item.id === 'sitemap-generator') && (
                               <span className="inline-flex items-center gap-0.5 pointer-events-none rounded px-1.5 py-0.5 text-[8px] font-bold font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-900/50 shrink-0">
                                 <span className="w-1 h-1 rounded-full bg-emerald-400 animate-ping mr-0.5" />
                                 <span>SEO PRIORITY</span>

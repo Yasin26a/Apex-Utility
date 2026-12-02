@@ -115,26 +115,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       }
     }
   },
-  'sitemap-seo': {
-    title: "Generate & Inspect XML Sitemaps Free | SEO Audit Hub",
-    description: "Export search-engine compliant sitemaps, inspect robots.txt rules, analyze technical page indexes, and generate XML sitemap structures for Google and Bing.",
-    keywords: "sitemap generator, xml sitemap generator, create sitemap, free sitemap generator, xml sitemap, sitemap checker, seo sitemap validator",
-    ogTitle: "Generate and Inspect Dynamic XML Sitemap Online Free",
-    ogDescription: "Export search-engine compliant sitemaps, inspect robots.txt rules, analyze technical page indexes, and generate XML sitemap structures for Google and Bing.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Dynamic XML Sitemap Generator & SEO Inspector",
-      "description": "Dynamic Sitemap Generators and Robots.txt files to optimize crawls and increase domain rank.",
-      "applicationCategory": "SEOApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
   'sitemap-generator': {
     title: "In-Browser XML Sitemap Generator Online Free | Apex SEO Hub",
     description: "Create fully customizable, search-compliant XML sitemaps. Elevate search visibility, optimize web vitals, and audit schema layouts with professional tools.",
@@ -276,16 +256,16 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'unit-converter': {
-    title: "Convert USD to Egyptian Pound & Specialty Multi-Calculator Suite",
-    description: "Use our free, professional Online Unit Converter - Easy Measurement Conversions tool. 100% private, browser-native development tool with zero data tracking.",
-    keywords: "usd to egyptian pound today, convert usd to egyptian pound, 1 usd egyptian pound, convert eur to egp, 1 pound to egyptian pound, convert pound to egp, euros to egyptian pound, 1bitcoin to dollars, convert 1btc to usd, egp to pound, btc to usd converter, egp exchange rate to usd, roi calculator, online roi calculator, annual roi calculator, return on investment percentage calculator, accounting calculator online, amortized loan calculator, amortization table calculator, monthly amortization schedule, roof size calculator, roof measurement calculator, voltage drop calculator, 12v dc voltage drop calculator, 24v voltage drop calculator, 3 phase voltage drop calculator, wire gauge voltage drop, restaurant tips calculator, tip gratuity calculator, scientific calculators, casio calculator online, binary calculator step by step, hex addition calculator with steps",
-    ogTitle: "Convert USD to Egyptian Pound & Specialty Multi-Calculator Suite",
-    ogDescription: "Use our free, professional Online Unit Converter - Easy Measurement Conversions tool. 100% private, browser-native development tool with zero data tracking.",
+    title: "Online Unit Converter & Engineering Measurement Suite | Apex Utility",
+    description: "Use our free, professional Online Unit Converter for length, mass, temperature, data size, and speed conversions. 100% private, browser-native execution.",
+    keywords: "unit converter, metric imperial converter, length converter, weight converter, temperature converter, data storage converter, engineering measurement calculator",
+    ogTitle: "Online Unit Converter & Engineering Measurement Suite",
+    ogDescription: "Use our free, professional Online Unit Converter for length, mass, temperature, data size, and speed conversions. 100% private, browser-native execution.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Apex Responsive Unit Converter & Specialty Calculator Suite",
-      "description": "Convert currency/units and solve complex amortization tables, ROI, body fat, roof sizes, or wire voltage drops in real-time, completely offline within your browser.",
+      "name": "Apex Responsive Unit Converter Suite",
+      "description": "Convert measurement units across length, weight, temperature, volume, and digital storage offline inside your browser.",
       "applicationCategory": "Utility",
       "operatingSystem": "All Platforms",
       "offers": {
@@ -395,26 +375,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       }
     }
   },
-  'digital-signature': {
-    title: "Sign PDF Online Free - Electronic Document Signing | Apex Utility",
-    description: "Sign PDF online free with a legal digital signature. Streamline your daily workflows with 100% private, client-side productivity tools with zero tracking.",
-    keywords: "electronic signature, free document signing, esignature free, sign documents online free, signature maker, digital signature free, online signature generator, document signer, handwritten signature generator, sign pdf locally",
-    ogTitle: "Sign PDF Online Free | Digital Signature Generator | Apex Utility",
-    ogDescription: "Sign PDF online free with a legal digital signature. Streamline your daily workflows with 100% private, client-side productivity tools with zero tracking.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Digital Signature Studio",
-      "description": "Design and download custom signatures securely inside your browser.",
-      "applicationCategory": "OfficeApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
   'seo-optimizer': {
     title: "SEO Content Optimizer & Real-time Readability Analyzer | Apex Suite",
     description: "Analyze and optimize your copywriting in real-time. Structure your web pages perfectly for search crawlers, index spiders, and social media platforms.",
@@ -506,26 +466,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       "@type": "WebApplication",
       "name": "Apex Image Compressor Studio",
       "description": "Offline image compression and scaling environment for optimizing JPEG, PNG, and WebP assets.",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'quick-image-optimizer': {
-    title: "Quick Image Optimizer | Bulk Resize & Compress Images | Apex Suite",
-    description: "Use our free, professional Quick Image Optimizer - Instantly Optimize Web Graphics tool. Generate stunning visual designs completely offline in your browser.",
-    keywords: "bulk image optimizer, batch image compressor, seo filename optimizer, multiple image resizing, compress several images, webp bulk optimizer, core web vitals optimization",
-    ogTitle: "Bulk SEO Image & Speed Optimizer | Apex Suite",
-    ogDescription: "Use our free, professional Quick Image Optimizer - Instantly Optimize Web Graphics tool. Generate stunning visual designs completely offline in your browser.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Quick Image Optimizer",
-      "description": "Bulk image resizing and compression with SEO-aware formatting elements suitable for modern content publishers.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "All Platforms",
       "offers": {
@@ -867,26 +807,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       }
     }
   },
-  'schema-generator': {
-    title: "JSON-LD Rich Schema Generator & AI Architect | Apex SEO Suite",
-    description: "Use our free, professional Schema Markup Generator - Structured Data Creator tool. Fast, secure, browser-native execution with zero document uploads.",
-    keywords: "JSON-LD schema generator, Schema.org builder, rich snippet tags, Google snippet optimizer, structured data validator, AI microdata parser",
-    ogTitle: "JSON-LD Rich Schema Generator & AI Architect",
-    ogDescription: "Use our free, professional Schema Markup Generator - Structured Data Creator tool. Fast, secure, browser-native execution with zero document uploads.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "JSON-LD Rich Schema Generator & AI Architect",
-      "description": "Synthesizes or extracts SEO-compliant schema markup using direct input templates or Gemini AI parsing engines.",
-      "applicationCategory": "SEOApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
   'content-gap': {
     title: "SEO Competitor Content-Gap Analyzer | Apex SEO Suite",
     description: "Identify search intents, uncover high-priority missing semantic keywords, analyze head-to-head topical gaps and formulate complete revision playbooks.",
@@ -947,26 +867,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       }
     }
   },
-  'dns-lookup': {
-    title: "Dynamic DNS Records Lookup & Name Finder | Apex Utility Suite",
-    description: "Extract active authoritative A, AAAA, MX, TXT, and CNAME logs from global nameservers with lightning-fast real-time resolution. Boost search presence.",
-    keywords: "DNS lookup, nameservers resolver, query mx records, txt records finder, standard ip looker, digital security audits, sitemap tools",
-    ogTitle: "Dynamic DNS Records Lookup Tool | APEX Suite",
-    ogDescription: "Extract active authoritative A, AAAA, MX, TXT, and CNAME logs from global nameservers with lightning-fast real-time resolution. Boost search presence.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Dynamic DNS Records Lookup",
-      "description": "Lookup registry configurations and MX properties across global top-level nameservers.",
-      "applicationCategory": "UtilityApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
   'user-agent': {
     title: "User-Agent String Parser & Client Detector | Apex Suite",
     description: "Deconstruct and decode raw browser User-Agent strings to identify active devices, platforms, operating systems, and host engines. 100% private and runs locally.",
@@ -979,46 +879,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       "name": "User-Agent String Parser & Client Detector",
       "description": "Provides clean diagnostic metrics and parsed browser-agent configurations.",
       "applicationCategory": "UtilityApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'html-markdown': {
-    title: "HTML and Markdown Converter & Markup Translator | Apex Suite",
-    description: "Convert rich text formatting instantly between clean Markdown syntax layout rules and native HTML tags without backend delays. 100% private and runs locally.",
-    keywords: "HTML to markdown, markdown to html, syntax markup translator, code exporter, rich typography styler, website page building tools",
-    ogTitle: "HTML & Markdown Markup Translator | APEX Suite",
-    ogDescription: "Convert rich text formatting instantly between clean Markdown syntax layout rules and native HTML tags without backend delays. 100% private and runs locally.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "HTML & Markdown Markup Translator",
-      "description": "Translates styling templates between HTML tags and Markdown parameters.",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'meta-tags': {
-    title: "Meta Tags Social Snippet & SERP Simulator | Apex SEO Suite",
-    description: "Test social image previews, optimize Open Graph templates, and simulate search snippet previews for Google, Facebook, and Twitter/X. Boost search presence.",
-    keywords: "Meta tags optimizer, SERP snippet previewer, Facebook OG image preview, Twitter card debugger, canonical URL test, SEO titles customizer",
-    ogTitle: "Meta Tags Snippet & SERP Optimizer | APEX Suite",
-    ogDescription: "Test social image previews, optimize Open Graph templates, and simulate search snippet previews for Google, Facebook, and Twitter/X. Boost search presence.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Meta Tags Social Snippet Optimizer",
-      "description": "Simulates snippet layouts and constructs optimal header meta tags blocks.",
-      "applicationCategory": "SEOApplication",
       "operatingSystem": "All Platforms",
       "offers": {
         "@type": "Offer",
@@ -1048,11 +908,11 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'microphone-tester': {
-    title: "Free Online Microphone Tester | Mic Test, Voice Check & Audio Test Tool",
-    description: "Free online mic test, microphone test, voice check and audio test tool. High-speed client-side rendering guarantees your recordings never leave your device.",
-    keywords: "mic test, microphone test, test mic, test microphone, mic test online, microphone tester, microphone test online, check microphone, online mic test, test your microphone, mic check online, check mic, mic check, free mic test, test mic online, microphone check, check microphone online, test my microphone, mic check tool, test my mic, test microphone online, check your microphone, mic audio test, test mic and camera, test microphone and speakers, check microphone volume, headset mic test, test headset microphone, microphone test with sound playback, voice check online",
-    ogTitle: "Free Online Microphone Tester | Mic Test & Voice Check Tool",
-    ogDescription: "Free online mic test, microphone test, voice check and audio test tool. High-speed client-side rendering guarantees your recordings never leave your device.",
+    title: "Free Online Microphone Tester | Mic Gain & Audio Check",
+    description: "Test your microphone input levels, live frequency waveform, and audio playback locally inside your browser with complete device privacy.",
+    keywords: "microphone tester, online mic test, mic volume check, headset mic test, browser audio test",
+    ogTitle: "Free Online Microphone Tester | Mic Gain & Audio Check",
+    ogDescription: "Test your microphone input levels, live frequency waveform, and audio playback locally inside your browser with complete device privacy.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -1068,317 +928,17 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
     }
   },
   'speaker-tester': {
-    title: "Free Speaker Test Online | Sound Check, Left/Right Stereo Panner & Subwoofer Tester",
-    description: "Free online speaker test, sound check and audio tester. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    keywords: "speaker test, speaker tester, test speakers, speaker test online, online speaker test, test my speakers, sound check speakers, stereo test left right, left right speaker test, test sound speakers, audio test speakers, soundbar test, subwoofer test, frequency sweep test, hifi audio test",
-    ogTitle: "Free Speaker Test Online | Sound Check & Stereo Balance Tester",
-    ogDescription: "Free online speaker test, sound check and audio tester. Record and convert video files completely offline inside your browser with absolute user privacy.",
+    title: "Free Online Speaker Tester | Stereo Balance & Frequency Sweep",
+    description: "Verify left and right stereo speaker channels, headphone balance, and low-frequency subwoofer sweeps locally in your browser.",
+    keywords: "speaker tester, left right stereo test, audio channel check, frequency sweep test, headphone test",
+    ogTitle: "Free Online Speaker Tester | Stereo Balance & Frequency Sweep",
+    ogDescription: "Verify left and right stereo speaker channels, headphone balance, and low-frequency subwoofer sweeps locally in your browser.",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "Free Speaker Test & Audio Balance Diagnostic Utility",
       "description": "Interactive browser speaker checking environment with custom sweep tools and panning tests.",
       "applicationCategory": "Utility",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'screen-recorder': {
-    title: "Free Screen Recorder Online | No Watermark Screen Capturer",
-    description: "Free online screen recorder with no watermark and zero lag. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    keywords: "screen recorder with webcam, free screen recorder, screen recorder and webcam, browser screen capture, record screen online no watermark",
-    ogTitle: "Free Screen Recorder Online | No Watermark Screen Capturer",
-    ogDescription: "Free online screen recorder with no watermark and zero lag. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Screen Recorder Online",
-      "description": "Completely secure, client-side screen recording software to capture video and voice loopbacks.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'webcam-recorder': {
-    title: "Free Webcam Recorder Online | HD Camera & Mic Video Recorder",
-    description: "Free webcam recorder online. Record video from your laptop camera and microphone, adjust filter overlays, and export raw MP4 or WebM files securely in your browser.",
-    keywords: "webcam recorder, online webcam recorder, free webcam video recorder, camera recorder online, browser video recorder, record camera and mic",
-    ogTitle: "Free Webcam Recorder Online | HD Camera & Mic Video Recorder",
-    ogDescription: "Free webcam recorder online. Record video from your laptop camera and microphone, adjust filter overlays, and export raw MP4 or WebM files securely in your browser.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Webcam Recorder Online",
-      "description": "Record raw camera video streams with local mic synchronization entirely in your browser.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'voice-recorder': {
-    title: "Free Online Voice Recorder | Mic Recorder & Sound Audio Capturer",
-    description: "Free online voice recorder and audio capturer. Record raw microphone voice streams, check real-time waveforms, and export high-bitrate WAV or MP3 audio.",
-    keywords: "voice recorder camera, voice and video recorder, voice recorder editor free, audio video recording, edit voice recording online free, voice from video, audio recorder online free, sound recorder, micro voice recorder, audio recorder free",
-    ogTitle: "Free Online Voice Recorder | Mic Recorder & Sound Audio Capturer",
-    ogDescription: "Free online voice recorder and audio capturer. Record raw microphone voice streams, check real-time waveforms, and export high-bitrate WAV or MP3 audio.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Online Voice Recorder",
-      "description": "In-browser voice dictation and microphone recording tool.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-compressor': {
-    title: "Free Video Compressor Online | Reduce Video Size without Watermark",
-    description: "Free online video compressor to reduce video file size offline. Edit, convert, and record media streams locally inside your browser with absolute data safety.",
-    keywords: "video compressor online free, video compressor, free video background removal, free video compression, compress video for discord, video shrink online, reduce mp4 size, video background noise removal online free, video noise reduction online free",
-    ogTitle: "Free Video Compressor Online | Reduce Video Size without Watermark",
-    ogDescription: "Free online video compressor to reduce video file size offline. Edit, convert, and record media streams locally inside your browser with absolute data safety.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Video Compressor Online",
-      "description": "Optimize video file dimensions and container bitrates entirely client-side.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-resizer': {
-    title: "Resize Video Online Free | Crop Video to 16:9, 9:16 & 1:1 Aspect Ratios",
-    description: "Resize video online free. Crop videos for TikTok, YouTube Shorts, Instagram Reels, or Zoom meetings easily. Change aspect ratios with zero watermark.",
-    keywords: "video resizer, resize video online free, crop video online free, video trimmer online, resize video for tiktok, video dimensions editor",
-    ogTitle: "Resize Video Online Free | Crop Video to 16:9, 9:16 & 1:1 Aspect Ratios",
-    ogDescription: "Resize video online free. Crop videos for TikTok, YouTube Shorts, Instagram Reels, or Zoom meetings easily. Change aspect ratios with zero watermark.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Video Resizer Online",
-      "description": "Quick aspect-ratio changer and dimension cropper.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-cutter': {
-    title: "Cut Video Online Free | High-Precision Video Trimmer & Splitter",
-    description: "Free online video cutter and trimmer. Cut MP4, WebM, and MKV video segments with custom timeline controls using 100% private, client-side execution.",
-    keywords: "video cutter, cut video online free, video trimmer, video trimmer online free, clip editor, split video online",
-    ogTitle: "Cut Video Online Free | High-Precision Video Trimmer & Splitter",
-    ogDescription: "Free online video cutter and trimmer. Cut MP4, WebM, and MKV video segments with custom timeline controls using 100% private, client-side execution.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Video Cutter Online",
-      "description": "Surgically split and trim video container timelines fully offline.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'mute-video': {
-    title: "Mute Video Online Free | Remove Audio from Video (MP4/WebM)",
-    description: "Mute video online free and remove audio tracks from MP4, WebM, or MKV files securely in your browser. Process audio and video files locally with zero tracking.",
-    keywords: "mute video, remove audio from mp4 online, remove audio track, sound remover from video, mute video online free, clear sound from video, remove background noise",
-    ogTitle: "Mute Video Online Free | Remove Audio from Video (MP4/WebM)",
-    ogDescription: "Mute video online free and remove audio tracks from MP4, WebM, or MKV files securely in your browser. Process audio and video files locally with zero tracking.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Online Video Muter",
-      "description": "Remove audio and sound layers from any video container.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-speed': {
-    title: "Change Video Speed Online | Fast & Slow Motion Video Controller",
-    description: "Change video speed online free. Speed up video clips to 2x/4x or slow down to 0.25x/0.5x with audio pitch adjustment, processed in your browser.",
-    keywords: "video speed, change video speed online, slow motion video online, fast motion video, speed controller video, adjust playback speed, video trimmer and speed changer",
-    ogTitle: "Change Video Speed Online | Fast & Slow Motion Video Controller",
-    ogDescription: "Change video speed online free. Speed up video clips to 2x/4x or slow down to 0.25x/0.5x with audio pitch adjustment, processed in your browser.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Online Video Speed Changer",
-      "description": "Adjust video playback rates with full sound synchronicity offline.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-rotator': {
-    title: "Rotate Video Online Free | Flip & Rotate 90 Degrees Widescreen",
-    description: "Rotate video online free. Rotate and flip video clips 90 degrees clockwise, 180 degrees, or flip horizontally/vertically. Fix vertical smartphone video.",
-    keywords: "video rotator, rotate video 90 degrees online free, flip video online, fix portrait video, turn video sideways, rotate mp4 online free, change video direction",
-    ogTitle: "Rotate Video Online Free | Flip & Rotate 90 Degrees Widescreen",
-    ogDescription: "Rotate video online free. Rotate and flip video clips 90 degrees clockwise, 180 degrees, or flip horizontally/vertically. Fix vertical smartphone video.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Video Rotator Online",
-      "description": "Quickly adjust and re-encode video frame orientation blocks.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-merger': {
-    title: "Video Merger Free | Combine & Join Multiple Video Clips Online",
-    description: "Combine multiple video files into one fluid clip online free. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    keywords: "video merger free, video merger online free, merge video clips online free, combine video files, join mp4 online, combine video segments, edit videos into one",
-    ogTitle: "Video Merger Free | Combine & Join Multiple Video Clips Online",
-    ogDescription: "Combine multiple video files into one fluid clip online free. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Video Merger Online",
-      "description": "Merge separate video clips into a single contiguous output file.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-converter': {
-    title: "Free Online Video Converter | Convert WebM to MP4, MOV, MKV",
-    description: "Free online video converter. Transcode WebM to MP4, MOV to MP4, or extract audio format files locally in your browser with high-fidelity output.",
-    keywords: "video converter, audio video converter, online video converter, extract audio from video online, convert webm to mp4 online free, transcode video file",
-    ogTitle: "Free Online Video Converter | Convert WebM to MP4, MOV, MKV",
-    ogDescription: "Free online video converter. Transcode WebM to MP4, MOV to MP4, or extract audio format files locally in your browser with high-fidelity output.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Online Video Converter",
-      "description": "Fast multi-format video conversion and transcode tool.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-to-gif': {
-    title: "Video to GIF Maker Online Free | High-Resolution Dynamic GIF Creator",
-    description: "Convert video to looping GIF online free. Adjust resolution widths, frame rate buffers, and palette dither strategies with zero watermarks locally.",
-    keywords: "video to gif, video to gif maker, convert mp4 to gif online free, video to looping gif, free gif generator, high fps gif, animated gif creator",
-    ogTitle: "Video to GIF Maker Online Free | High-Resolution Dynamic GIF Creator",
-    ogDescription: "Convert video to looping GIF online free. Adjust resolution widths, frame rate buffers, and palette dither strategies with zero watermarks locally.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Video to GIF Maker Online",
-      "description": "Render high-DPI custom-dithered looping GIF files from source video timelines.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'video-to-mp3': {
-    title: "Extract Audio from Video Online | High Bitrate Video to MP3 Converter",
-    description: "Convert video to MP3 online free. Cleanly extract and download high-quality audio tracks (WAV/MP3) from MP4 or WebM files in your browser.",
-    keywords: "video to mp3, extract audio from video online, convert video to mp3 online, video audio converter, extract mp3 from mp4 free, video audio into text",
-    ogTitle: "Extract Audio from Video Online | High Bitrate Video to MP3 Converter",
-    ogDescription: "Convert video to MP3 online free. Cleanly extract and download high-quality audio tracks (WAV/MP3) from MP4 or WebM files in your browser.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Online Video to MP3 Extractor",
-      "description": "Demux and convert video container tracks into standalone audio formats.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'audio-converter': {
-    title: "Audio Format Converter Online | Transcode MP3, WAV, OGG, M4A",
-    description: "Transcode MP3, WAV, OGG, and M4A audio files offline. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    keywords: "audio converter, audio format converter, transcode mp3 to wav, convert m4a to mp3 free, audio bitrate converter, offline audio converter, audio editor and converter",
-    ogTitle: "Audio Format Converter Online | Transcode MP3, WAV, OGG, M4A",
-    ogDescription: "Transcode MP3, WAV, OGG, and M4A audio files offline. Record and convert video files completely offline inside your browser with absolute user privacy.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Audio Format Converter Online",
-      "description": "High-fidelity local-first audio transcoding and formatting workspace.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'subtitle-converter': {
-    title: "SRT to VTT Subtitle Converter | Create & Edit Subtitles for Video",
-    description: "Convert subtitle formats online free. Transform SRT files into VTT or WebVTT with automated timeline sync directly in your browser.",
-    keywords: "subtitle converter, srt to vtt subtitle converter online, create subtitles for video, video subtitle generator, auto captions, srt editor",
-    ogTitle: "SRT to VTT Subtitle Converter | Create & Edit Subtitles for Video",
-    ogDescription: "Convert subtitle formats online free. Transform SRT files into VTT or WebVTT with automated timeline sync directly in your browser.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Free Subtitle Format Converter Online",
-      "description": "Re-align and sync closed caption SRT and VTT tracking layers.",
-      "applicationCategory": "MultimediaApplication",
       "operatingSystem": "All Platforms",
       "offers": {
         "@type": "Offer",
@@ -1459,26 +1019,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       "name": "AI Image Alt-Text Generator",
       "description": "Analyze visual media to instantly generate WCAG 2.2 compliant alternative text, optimized filenames, and latent semantic keyword recommendations.",
       "applicationCategory": "DesignApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'keyword-difficulty': {
-    title: "Free SEO Keyword Difficulty Checker & SERP Difficulty Analyzer",
-    description: "Analyze any search keyword to estimate its organic search difficulty score, search intent classification, and competitive structure.",
-    keywords: "seo keyword difficulty checker, keyword competition tool, serp analyzer, search intent classification, organic search difficulty",
-    ogTitle: "Free SEO Keyword Difficulty Checker & SERP Difficulty Analyzer",
-    ogDescription: "Analyze any search keyword to estimate its organic search difficulty score, search intent classification, and competitive structure.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "SEO Keyword Difficulty Checker",
-      "description": "Calculate organic search difficulty, intent profile, and analyze competitive metrics across the top search results.",
-      "applicationCategory": "BusinessApplication",
       "operatingSystem": "All Platforms",
       "offers": {
         "@type": "Offer",
