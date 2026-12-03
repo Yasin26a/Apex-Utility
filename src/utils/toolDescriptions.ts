@@ -86,28 +86,12 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'The entire matrix compiling process takes place locally, ensuring your credentials, private WiFi settings, and secure paths are compiled with zero external leaks.'
     ]
   },
-  'unit-converter': {
-    subtitle: 'IEEE 754 Floating-Point Converter & Unit Matrix Calculator',
-    paragraphs: [
-      'In scientific research, engineering, and programming, precision is vital. This standard converter computes conversions across various dimensions: weight, length, temperature, space, data sizes, and speed. It uses IEEE 754 float precision, protecting your calculations from common floating-point bugs.',
-      'The converter displays an all-in-one matrix view. When you type a query, the system converts it into all destination dimensions simultaneously, saving you from navigating multiple dropdowns. It supports tiny units as well as giant data blocks.',
-      'All calculations are processed locally on your hardware. Keep this tab open as a fast, reliable, offline-first calculator for your technical projects.'
-    ]
-  },
   'svg-rasterizer': {
     subtitle: 'Offscreen Canvas SVG Rasterizer & PNG Renderer',
     paragraphs: [
       'XML-based SVG graphics are extremely scalable but often incompatible with standard email clients, presentation software, or social networks. This offline utility rasterizes SVG files into high-density formats (PNG/JPG) using an offscreen canvas pipeline. It renders vector details with crystal-clear precision.',
       'Unlike cloud converters that struggle to parse custom CSS, embedded graphics, or web fonts within SVG nodes, our system leverages your local browser engine. It retains your exact styling rules, font faces, and transparent layers, while providing custom resolution scaling options to boost output quality.',
       'Because the rasterization runs completely in-memory, your proprietary vector graphics, UI wireframes, and brand vectors are kept strictly private.'
-    ]
-  },
-  'batch-processor': {
-    subtitle: 'Multi-Threaded Asynchronous Asset Batch Pipeline',
-    paragraphs: [
-      'Processing hundreds of images or document tables individually is a tedious, time-consuming chore. Our high-performance Batch Processor queues multiple items, running background threads to optimize, convert, and compress files simultaneously. It speeds up massive workflows without causing your browser tabs to freeze.',
-      'The utility divides incoming files among virtual worker queues, maintaining maximum throughput and responsive system controls. You can track individual progress, filter success states, and download outcomes as a single ZIP archive or separate files.',
-      'Since files are processed entirely in-browser, our batch pipeline is an incredibly fast, secure, and private way to prepare assets for web deployments.'
     ]
   },
   'json-diff': {

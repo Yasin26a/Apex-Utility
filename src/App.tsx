@@ -139,9 +139,7 @@ const MarkdownEditor = lazy(() => import('./components/MarkdownEditor'));
 const ImageToPDF = lazy(() => import('./components/ImageToPDF'));
 const PasswordGenerator = lazy(() => import('./components/PasswordGenerator'));
 const QRCodeGenerator = lazy(() => import('./components/QRCodeGenerator'));
-const UnitConverter = lazy(() => import('./components/UnitConverter'));
 const SVGRasterizer = lazy(() => import('./components/SVGRasterizer'));
-const BatchProcessor = lazy(() => import('./components/BatchProcessor'));
 const ImageVectorizer = lazy(() => import('./components/ImageVectorizer'));
 const JSONDiffChecker = lazy(() => import('./components/JSONDiffChecker'));
 const SecureHashGenerator = lazy(() => import('./components/SecureHashGenerator'));
@@ -162,18 +160,11 @@ const LoremGenerator = lazy(() => import('./components/LoremGenerator'));
 const ImageCropper = lazy(() => import('./components/ImageCropper'));
 const DateCalculator = lazy(() => import('./components/DateCalculator'));
 const PrivateSketchpad = lazy(() => import('./components/PrivateSketchpad'));
-const SEOInspect = lazy(() => import('./components/SEOInspect'));
 const AIWriter = lazy(() => import('./components/AIWriter'));
 const CSSGlassShadowGenerator = lazy(() => import('./components/CSSGlassShadowGenerator'));
-const RobotsGenerator = lazy(() => import('./components/RobotsGenerator'));
-const UserAgentAnalyzer = lazy(() => import('./components/UserAgentAnalyzer'));
 const PassportPhotoMaker = lazy(() => import('./components/PassportPhotoMaker'));
-const MemeGenerator = lazy(() => import('./components/MemeGenerator'));
-const ImageUpscaler = lazy(() => import('./components/ImageUpscaler'));
-const MockupGenerator = lazy(() => import('./components/MockupGenerator'));
 const PDFFormFiller = lazy(() => import('./components/PDFFormFiller'));
 const PDFSigner = lazy(() => import('./components/PDFSigner'));
-const UUIDGenerator = lazy(() => import('./components/UUIDGenerator'));
 const CronBuilder = lazy(() => import('./components/CronBuilder'));
 const JWTDecoder = lazy(() => import('./components/JWTDecoder'));
 const FaviconGenerator = lazy(() => import('./components/FaviconGenerator'));
@@ -185,7 +176,6 @@ const BezierSpline = lazy(() => import('./components/BezierSpline'));
 const RedirectAuditor = lazy(() => import('./components/RedirectAuditor'));
 const SQLFormatter = lazy(() => import('./components/SQLFormatter'));
 const SubnetCalculator = lazy(() => import('./components/SubnetCalculator'));
-const BMICalculator = lazy(() => import('./components/BMICalculator'));
 const HardwareTestSuite = lazy(() => import('./components/HardwareTestSuite'));
 const AIImageAltTextGenerator = lazy(() => import('./components/AIImageAltTextGenerator'));
 const SEOURLSlugifier = lazy(() => import('./components/SEOURLSlugifier'));
@@ -1663,13 +1653,23 @@ export default function App() {
     };
 
     const LEGACY_ROUTE_ALIASES: Record<string, ActiveTab> = {
-      'sitemap-seo': 'seo-inspect',
+      'sitemap-seo': 'meta-tag-auditor',
+      'seo-inspect': 'meta-tag-auditor',
+      'robots-txt': 'sitemap-generator',
+      'user-agent': 'what-is-my-ip',
       'screen-recorder': 'video-recorder',
       'webcam-recorder': 'video-recorder',
       'dns-lookup': 'dns-test',
       'meta-tags': 'meta-tag-auditor',
       'schema-generator': 'schema-rich-snippet-builder',
-      'quick-image-optimizer': 'batch-processor',
+      'quick-image-optimizer': 'image-compressor',
+      'batch-processor': 'image-compressor',
+      'image-upscaler': 'image-compressor',
+      'meme-generator': 'image-cropper',
+      'mockup-generator': 'code-snapshot',
+      'uuid-generator': 'password-generator',
+      'unit-converter': 'date-calculator',
+      'bmi-calculator': 'dashboard',
       'digital-signature': 'pdf-signer',
       'svg-wave': 'svg-pattern-architect',
       'glass-brutalist': 'css-generator',
@@ -1701,6 +1701,22 @@ export default function App() {
       'regex-flowchart': 'regex-tester',
       'html-markdown': 'markdown-compiler',
       'voice-recorder': 'microphone-tester',
+      'pdf-metadata-stripper': 'guides',
+      'psychology-dark-patterns': 'guides',
+      'v8-sandbox-browser-security': 'guides',
+      'advanced-css-frame-rates': 'guides',
+      'webassembly-image-processing': 'guides',
+      'exif-metadata-privacy': 'guides',
+      'audio-waveform-rendering': 'guides',
+      'client-side-word-embeddings': 'guides',
+      'css-container-queries-layouts': 'guides',
+      'local-storage-quota-limits': 'guides',
+      'canvas-image-processing-pipelines': 'guides',
+      'lighthouse-performance-optimization': 'guides',
+      'client-side-qr-encoding-algorithms': 'guides',
+      'http3-quic-protocol-transmission': 'guides',
+      'webgpu-webgl-graphics-wasm': 'guides',
+      'glassmorphism-accessibility-wcag-aaa-standards': 'guides',
     };
 
     const isArticle = AT_LEAST_20_ARTICLES.some(art => art.id.toLowerCase() === normalizedPath.toLowerCase());
@@ -3156,17 +3172,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'unit-converter' && (
-              <motion.div key="unit-converter" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-orange-400 uppercase">Calculators</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Universal Unit &amp; Ratio Converter</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Convert lengths, masses, temperatures, pixel lengths, and standard digital sizes precisely.</p>
-                </div>
-                <UnitConverter />
-              </motion.div>
-            )}
-
             {activeTab === 'svg-rasterizer' && (
               <motion.div key="svg-rasterizer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3175,17 +3180,6 @@ export default function App() {
                   <p className="text-slate-400 text-xs sm:text-sm">Compile scalable vector markup into exact pixel-perfect PNG or JPG images with custom scaling factors.</p>
                 </div>
                 <SVGRasterizer />
-              </motion.div>
-            )}
-
-            {activeTab === 'batch-processor' && (
-              <motion.div key="batch-processor" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-violet-400 uppercase">Bulk Production</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Multi-Format Batch Processor</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Apply compression, renaming pipelines, and sequential conversions to large asset sets concurrently.</p>
-                </div>
-                <BatchProcessor />
               </motion.div>
             )}
 
@@ -3440,45 +3434,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'meme-generator' && (
-              <motion.div key="meme-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-orange-400 uppercase">Media &amp; Image</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Meme Generator &amp; Studio</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Add custom texts, headers, overlays, and custom margins to classic and trending meme canvases fully offline with live preview rendering.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Meme Generator...</div>}>
-                  <MemeGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'image-upscaler' && (
-              <motion.div key="image-upscaler" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">Media &amp; Image</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">AI Image Upscaler &amp; Enhancer</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Breathe life into low-resolution illustrations, photos, or textures. Enhance resolution up to 400% without introducing pixel noise.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Image Upscaler...</div>}>
-                  <ImageUpscaler />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'mockup-generator' && (
-              <motion.div key="mockup-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-sky-400 uppercase">Media &amp; Image</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Mockup &amp; Device Frame Studio</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Embed your responsive designs or screenshots into beautiful 3D device frames, laptop screens, or mobile outlines for presentations.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading Mockup Generator...</div>}>
-                  <MockupGenerator />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'pdf-form-filler' && (
               <motion.div key="pdf-form-filler" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3501,19 +3456,6 @@ export default function App() {
                 </div>
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading PDF Signer...</div>}>
                   <PDFSigner />
-                </Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'uuid-generator' && (
-              <motion.div key="uuid-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">Developer Utilities</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">UUID &amp; GUID Batch Generator</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Instantly generate high-entropy v4 UUIDs or Microsoft GUIDs in custom formats with custom dividers and casing.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading UUID Generator...</div>}>
-                  <UUIDGenerator />
                 </Suspense>
               </motion.div>
             )}
@@ -3596,19 +3538,6 @@ export default function App() {
               </motion.div>
             )}
 
-            {activeTab === 'bmi-calculator' && (
-              <motion.div key="bmi-calculator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase">Everyday Calculators</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">BMI &amp; Calorie Burn Calculator</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Map body mass indexes, Basal Metabolic Rates, and customize calorie intake metrics based on activity levels.</p>
-                </div>
-                <Suspense fallback={<div className="text-white font-mono text-xs">Loading BMI Calculator...</div>}>
-                  <BMICalculator />
-                </Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'date-calculator' && (
               <motion.div key="date-calculator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
                 <div className="space-y-1">
@@ -3628,17 +3557,6 @@ export default function App() {
                   <p className="text-slate-400 text-xs sm:text-sm">Collaborate, draft wireframes, or compose freeform drawings entirely isolated from backends.</p>
                 </div>
                 <PrivateSketchpad />
-              </motion.div>
-            )}
-
-            {activeTab === 'seo-inspect' && (
-              <motion.div key="seo-inspect" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-teal-400 uppercase">SEO Intelligence</span>
-                  <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans">Google Index &amp; Crawler Simulator Audit</h1>
-                  <p className="text-slate-400 text-xs sm:text-sm">Audit domain names, evaluate sitemaps, trace redirects, and check search engine ready parameters.</p>
-                </div>
-                <SEOInspect />
               </motion.div>
             )}
 
@@ -5212,11 +5130,7 @@ export default function App() {
                     {[
                       'All',
                       'Saved Offline',
-                      'SEO & Indexing',
-                      'Security & Privacy',
-                      'Asset Optimization',
-                      'AdSense & Monetization',
-                      'Web Technology'
+                      ...Array.from(new Set(AT_LEAST_20_ARTICLES.map((art) => art.category)))
                     ].map((cat) => {
                       const isOfflineTab = cat === 'Saved Offline';
                       return (
@@ -5505,9 +5419,7 @@ export default function App() {
                                 <span>You might like</span>
                               </div>
                               <div className="space-y-2">
-                                {AT_LEAST_20_ARTICLES.filter(art => 
-                                  ['psychology-dark-patterns', 'seo-secrets-spa-no-backend', 'lighthouse-performance-optimization'].includes(art.id)
-                                ).map((art) => (
+                                {AT_LEAST_20_ARTICLES.slice(0, 3).map((art) => (
                                   <a
                                     key={art.id}
                                     href={`/${art.id}`}
@@ -6826,26 +6738,6 @@ export default function App() {
                 className="space-y-6"
               >
                 <SubnetCalculator />
-              </motion.div>
-            )}
-
-            {activeTab === 'robots-txt' && (
-              <motion.div
-                key="robots-txt"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <RobotsGenerator />
-              </motion.div>
-            )}
-
-            {activeTab === 'user-agent' && (
-              <motion.div
-                key="user-agent"
-                initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="space-y-6"
-              >
-                <UserAgentAnalyzer />
               </motion.div>
             )}
 

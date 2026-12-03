@@ -14,7 +14,7 @@ const LEGAL_ROUTES = new Set([
 ]);
 const HIGH_PRIORITY_ROUTES = new Set([
   'sitemap-generator',
-  'seo-inspect',
+  'meta-tag-auditor',
   'seo-optimizer',
   'guides',
   'internet-speed-test',

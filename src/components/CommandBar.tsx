@@ -173,19 +173,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       shortcut: '↵'
     },
     {
-      id: 'unit-converter',
-      category: 'Tools',
-      title: 'Unit Converter & Metric Solver',
-      description: 'Convert custom metrics (length, weight, volume, temperature) in real-time with an instant comparison matrix',
-      icon: Scale,
-      keywords: ['unit', 'converter', 'metric', 'solver', 'length', 'weight', 'volume', 'temperature', 'dimensions', 'cm', 'kg', 'fahrenheit', 'celsius', 'calculate'],
-      action: () => {
-        onSelectTab('unit-converter');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
       id: 'svg-rasterizer',
       category: 'Tools',
       title: 'SVG Vector Rasterizer Compiler',
@@ -194,19 +181,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       keywords: ['svg', 'rasterizer', 'vector', 'convert', 'scale', 'high', 'resolution', 'hq', 'png', 'jpg', 'jpeg', 'webp', 'xml', 'graphics', 'editor'],
       action: () => {
         onSelectTab('svg-rasterizer');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
-      id: 'batch-processor',
-      category: 'Tools',
-      title: 'Parallel Batch Processor Core',
-      description: 'Upload multiple files to resize, compress, and reformat images in parallel offline',
-      icon: Sliders,
-      keywords: ['batch', 'processor', 'multi', 'files', 'bulk', 'parallel', 'resize', 'compress', 'format', 'image', 'png', 'jpeg', 'webp', 'optimize'],
-      action: () => {
-        onSelectTab('batch-processor');
         onClose();
       },
       shortcut: '↵'
@@ -415,32 +389,6 @@ export default function CommandBar({ isOpen, onClose, onSelectTab, theme, onThem
       keywords: ['about', 'us', 'contact', 'email', 'apex', 'utility', 'support', 'compliance', 'help'],
       action: () => {
         onSelectTab('about-us');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
-      id: 'robots-txt',
-      category: 'Tools',
-      title: 'Robots.txt Generator & Validator',
-      description: 'Create and validate SEO-friendly instructions for web search spiders and crawlers',
-      icon: FileCode,
-      keywords: ['robots', 'seo', 'crawlers', 'googlebot', 'spider', 'validator', 'robots.txt'],
-      action: () => {
-        onSelectTab('robots-txt');
-        onClose();
-      },
-      shortcut: '↵'
-    },
-    {
-      id: 'user-agent',
-      category: 'Tools',
-      title: 'User-Agent Parser & Client Info',
-      description: 'Analyze and decode standard browser Client User-Agent metadata strings',
-      icon: Terminal,
-      keywords: ['user agent', 'browser', 'os', 'screen', 'cookies', 'engine'],
-      action: () => {
-        onSelectTab('user-agent');
         onClose();
       },
       shortcut: '↵'

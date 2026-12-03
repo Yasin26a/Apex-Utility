@@ -64,16 +64,13 @@ const DISCOVERED_APP_TABS = [
   { tab: 'compress-pdf', path: '/compress-pdf', defaultPriority: 0.9, defaultFreq: 'weekly' },
   { tab: 'webp-converter', path: '/webp-converter', defaultPriority: 0.9, defaultFreq: 'weekly' },
   { tab: 'json-beautifier', path: '/json-beautifier', defaultPriority: 0.8, defaultFreq: 'weekly' },
-  { tab: 'seo-inspect', path: '/seo-inspect', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'sitemap-generator', path: '/sitemap-generator', defaultPriority: 0.95, defaultFreq: 'weekly' },
   { tab: 'image-to-pdf', path: '/image-to-pdf', defaultPriority: 0.9, defaultFreq: 'weekly' },
   { tab: 'join-pdf', path: '/join-pdf', defaultPriority: 0.9, defaultFreq: 'weekly' },
   { tab: 'ai-writer', path: '/ai-writer', defaultPriority: 0.9, defaultFreq: 'weekly' },
   { tab: 'password-generator', path: '/password-generator', defaultPriority: 0.75, defaultFreq: 'weekly' },
   { tab: 'qr-generator', path: '/qr-generator', defaultPriority: 0.75, defaultFreq: 'weekly' },
-  { tab: 'unit-converter', path: '/unit-converter', defaultPriority: 0.75, defaultFreq: 'weekly' },
   { tab: 'svg-rasterizer', path: '/svg-rasterizer', defaultPriority: 0.8, defaultFreq: 'weekly' },
-  { tab: 'batch-processor', path: '/batch-processor', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'json-diff', path: '/json-diff', defaultPriority: 0.8, defaultFreq: 'weekly' },
   { tab: 'secure-hash', path: '/secure-hash', defaultPriority: 0.75, defaultFreq: 'weekly' },
   { tab: 'color-palette', path: '/color-palette', defaultPriority: 0.8, defaultFreq: 'weekly' },
@@ -110,18 +107,11 @@ const DISCOVERED_APP_TABS = [
   { tab: 'redirect-auditor', path: '/redirect-auditor', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'sql-formatter', path: '/sql-formatter', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'subnet-cidr', path: '/subnet-cidr', defaultPriority: 0.85, defaultFreq: 'weekly' },
-  { tab: 'robots-txt', path: '/robots-txt', defaultPriority: 0.85, defaultFreq: 'weekly' },
-  { tab: 'user-agent', path: '/user-agent', defaultPriority: 0.8, defaultFreq: 'weekly' },
   { tab: 'passport-photo', path: '/passport-photo', defaultPriority: 0.85, defaultFreq: 'weekly' },
-  { tab: 'meme-generator', path: '/meme-generator', defaultPriority: 0.8, defaultFreq: 'weekly' },
-  { tab: 'image-upscaler', path: '/image-upscaler', defaultPriority: 0.9, defaultFreq: 'weekly' },
-  { tab: 'mockup-generator', path: '/mockup-generator', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'pdf-form-filler', path: '/pdf-form-filler', defaultPriority: 0.85, defaultFreq: 'weekly' },
   { tab: 'pdf-signer', path: '/pdf-signer', defaultPriority: 0.85, defaultFreq: 'weekly' },
-  { tab: 'uuid-generator', path: '/uuid-generator', defaultPriority: 0.75, defaultFreq: 'weekly' },
   { tab: 'cron-builder', path: '/cron-builder', defaultPriority: 0.8, defaultFreq: 'weekly' },
-  { tab: 'jwt-decoder', path: '/jwt-decoder', defaultPriority: 0.8, defaultFreq: 'weekly' },
-  { tab: 'bmi-calculator', path: '/bmi-calculator', defaultPriority: 0.75, defaultFreq: 'weekly' }
+  { tab: 'jwt-decoder', path: '/jwt-decoder', defaultPriority: 0.8, defaultFreq: 'weekly' }
 ];
 
 
@@ -162,7 +152,7 @@ export default function SitemapGenerator() {
         defaultList.push({
           id: `initial_tool_${index}`,
           path: item.path,
-          changefreq: item.tab === 'sitemap-generator' || item.tab === 'seo-inspect' ? 'daily' : item.defaultFreq as any,
+          changefreq: item.tab === 'sitemap-generator' ? 'daily' : item.defaultFreq as any,
           priority: item.defaultPriority,
           lastmodEnabled: true,
           lastmodDate: todayStr

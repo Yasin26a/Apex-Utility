@@ -255,26 +255,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       }
     }
   },
-  'unit-converter': {
-    title: "Online Unit Converter & Engineering Measurement Suite | Apex Utility",
-    description: "Use our free, professional Online Unit Converter for length, mass, temperature, data size, and speed conversions. 100% private, browser-native execution.",
-    keywords: "unit converter, metric imperial converter, length converter, weight converter, temperature converter, data storage converter, engineering measurement calculator",
-    ogTitle: "Online Unit Converter & Engineering Measurement Suite",
-    ogDescription: "Use our free, professional Online Unit Converter for length, mass, temperature, data size, and speed conversions. 100% private, browser-native execution.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Apex Responsive Unit Converter Suite",
-      "description": "Convert measurement units across length, weight, temperature, volume, and digital storage offline inside your browser.",
-      "applicationCategory": "Utility",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
   'svg-rasterizer': {
     title: "High-Resolution SVG Vector to Raster Image Converter | Apex Utility",
     description: "Render or paste raw SVG XML vectors, modify in real-time, scale up to 8x for high-resolution PNG, JPG, or WebP downloads. Drag, preview, and export instantly.",
@@ -286,26 +266,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       "@type": "WebApplication",
       "name": "Apex Custom SVGRasterizer Engine",
       "description": "Convert weightless vectors to crisp upscaled raster assets locally in your browser with absolute security.",
-      "applicationCategory": "DesignApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'batch-processor': {
-    title: "Multi-File Parallel Batch Image Optimiser | Apex Utility",
-    description: "Use our free, professional Batch Image Processor Online - Bulk Crop & Resize tool. Fast, secure, offline-first processing with zero server uploads.",
-    keywords: "batch image resize, compress multiple images, convert png to webp batch, high speed offline image compressor, parallel bulk resizing, image optimiser",
-    ogTitle: "Multi-File Parallel Batch Image Optimiser | Apex Utility",
-    ogDescription: "Use our free, professional Batch Image Processor Online - Bulk Crop & Resize tool. Fast, secure, offline-first processing with zero server uploads.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Apex Parallel Batch Processor Engine",
-      "description": "Format, scale and compress collections of image assets simultaneously with real-time feedback metrics on isolated thread layers.",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "All Platforms",
       "offers": {
@@ -839,46 +799,6 @@ const SEO_METADATA: Record<string, SEOHeaderContent> = {
       "name": "AI Keyword Clustering & Semantic Mapping Tool",
       "description": "Groups lists of raw keywords into distinct semantic topic clusters, analyzes funnel distributions, and blueprints matching H2 layout trees.",
       "applicationCategory": "SEOApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'robots-txt': {
-    title: "Robots.txt Generator & Validator | Apex SEO Suite",
-    description: "Generate SEO-compliant robots.txt files and validate crawler instructions for search engine spiders (Googlebot, Bingbot, Yandex). Boost search presence.",
-    keywords: "robots.txt generator, search engine rules, crawler directives, googlebot settings, bingbot allow disallow, sitemap robots, validator",
-    ogTitle: "Robots.txt Generator & Validator | APEX Suite",
-    ogDescription: "Generate SEO-compliant robots.txt files and validate crawler instructions for search engine spiders (Googlebot, Bingbot, Yandex). Boost search presence.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Robots.txt Generator & Validator",
-      "description": "Construct dynamic instructions and crawl delay parameters for major search spiders.",
-      "applicationCategory": "SEOApplication",
-      "operatingSystem": "All Platforms",
-      "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-      }
-    }
-  },
-  'user-agent': {
-    title: "User-Agent String Parser & Client Detector | Apex Suite",
-    description: "Deconstruct and decode raw browser User-Agent strings to identify active devices, platforms, operating systems, and host engines. 100% private and runs locally.",
-    keywords: "User-Agent parser, browser string detector, OS identifier, screen resolution layout, cookie support status, timezone query, clients diagnostic",
-    ogTitle: "User-Agent String Parser Tool | APEX Suite",
-    ogDescription: "Deconstruct and decode raw browser User-Agent strings to identify active devices, platforms, operating systems, and host engines. 100% private and runs locally.",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "User-Agent String Parser & Client Detector",
-      "description": "Provides clean diagnostic metrics and parsed browser-agent configurations.",
-      "applicationCategory": "UtilityApplication",
       "operatingSystem": "All Platforms",
       "offers": {
         "@type": "Offer",

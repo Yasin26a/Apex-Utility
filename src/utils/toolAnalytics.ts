@@ -8,7 +8,6 @@ const TOOL_MUTUAL_LABELS: Record<string, string> = {
   'compress-pdf': 'PDF Compressor',
   'webp-converter': 'WebP Converter',
   'json-beautifier': 'JSON Parser & Beauter',
-  'seo-inspect': 'SEO Site Inspect',
   'sitemap-generator': 'Sitemap Builder',
   'image-to-pdf': 'Image to PDF Forge',
   'join-pdf': 'PDF Joiner Engine',
@@ -16,9 +15,7 @@ const TOOL_MUTUAL_LABELS: Record<string, string> = {
   'password-generator': 'Pass Matrix Engine',
   'qr-generator': 'QR Code Matrix',
   'image-vectorizer': 'Image Vectorizer',
-  'unit-converter': 'Unit Converter Shift',
   'svg-rasterizer': 'SVG Vector Rasterizer',
-  'batch-processor': 'Parallel Batch Processor',
   'json-diff': 'JSON-Diff Matrix',
   'code-snapshot': 'Code Snapshot Canvas',
   'private-sketchpad': 'Secure Vector Sketchpad',
@@ -120,7 +117,6 @@ const seedUsageEvents = (): ToolUsageEvent[] => {
     'password-generator': 8,
     'qr-generator': 7,
     'json-diff': 5,
-    'unit-converter': 3,
     'lorem-generator': 4
   };
 

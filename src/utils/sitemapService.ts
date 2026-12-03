@@ -78,7 +78,8 @@ const NON_TOOL_TABS: Set<string> = new Set([
 /** Flagship high-authority tools deserving top priority ranking */
 const FLAGSHIP_TOOL_IDS = new Set([
   'sitemap-generator',
-  'seo-inspect',
+  'meta-tag-auditor',
+  'seo-optimizer',
   'whop-video-clipping-tool',
   'internet-speed-test',
   'webp-converter',

@@ -1918,15 +1918,15 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
           </button>
 
           <button
-            onClick={() => onTabChange('image-upscaler')}
+            onClick={() => onTabChange('webp-converter')}
             className="p-4 rounded-xl bg-zinc-950 border border-zinc-900 hover:border-red-500/50 text-left transition-all group cursor-pointer"
           >
             <Smartphone className="w-5 h-5 text-red-400 mb-2 group-hover:scale-110 transition-transform" />
             <h4 className="font-bold text-xs text-white group-hover:text-red-400 transition-colors">
-              AI Image Upscaler &amp; Enhancer
+              WebP to JPG &amp; PNG Converter
             </h4>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Upscale cover frames and creator thumbnails cleanly offline.
+              Convert cover frames and creator thumbnails cleanly offline.
             </p>
           </button>
 

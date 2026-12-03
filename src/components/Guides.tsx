@@ -567,7 +567,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       date: 'May 28, 2026',
       author: 'APEX RESEARCH',
       role: 'Growth Strategist',
-      relatedTool: 'seo-inspect',
+      relatedTool: 'sitemap-generator',
       tags: ['SEO', 'XML Sitemaps', 'Indexing', 'Search Console'],
       content: (
         <div className="space-y-6 font-sans text-sm text-zinc-300 leading-relaxed text-justify">
@@ -949,7 +949,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn the core strategies for indexing dynamic Javascript SPA utility toolpages on Google Search Console. Implement proper crawl hierarchies, metadata schemas, and index frequencies.',
       topic: 'Technical SEO & Sitemaps',
       icon: BookOpen,
-      relatedTool: 'seo-inspect',
+      relatedTool: 'sitemap-generator',
       readTime: '7 min read',
       date: 'June 13, 2026',
       author: 'APEX SEO GROUP',
@@ -1021,7 +1021,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn why new websites experience zero traffic bottlenecks, and follow our definitive engineering blueprint to verify domain ownership inside Bing Webmaster Tools, host XML site auth files, and leverage the instant IndexNow ping pipeline.',
       topic: 'Technical SEO & Crawling',
       icon: TrendingUp,
-      relatedTool: 'seo-inspect',
+      relatedTool: 'sitemap-generator',
       readTime: '6 min read',
       date: 'June 14, 2026',
       author: 'APEX ARCHITECT',
@@ -1344,7 +1344,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: "Learn safe methods for processing hundreds of files simultaneously. Minimize UI freeze and browser crash warnings by offloading intensive conversion jobs to dynamic web workers.",
       topic: "Web Architecture",
       icon: FileCode,
-      relatedTool: 'batch-processor',
+      relatedTool: 'image-compressor',
       readTime: '7 min read',
       date: 'June 12, 2026',
       author: 'APEX DEV PLATFORM',
@@ -1987,7 +1987,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       date: 'June 18, 2026',
       author: 'APEX EDGE',
       role: 'Lead Cloud Engineer',
-      relatedTool: 'batch-processor',
+      relatedTool: 'network-tools',
       tags: ['Serverless', 'V8 Engine', 'Edge Runtimes', 'Cloud Performance'],
       content: (
         <div className="space-y-6 font-sans text-sm text-zinc-300 leading-relaxed text-justify">
@@ -2122,7 +2122,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'An review of UDP-based QUIC channels, explain stream multiplexing and fast mobile-network handovers, bypassing head-of-line networking bottlenecks.',
       topic: 'Networking',
       icon: Zap,
-      relatedTool: 'batch-processor',
+      relatedTool: 'network-tools',
       readTime: '4 min read',
       date: 'June 15, 2026',
       author: 'APEX OPS',
@@ -2184,7 +2184,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn standard browser fingerprint shielding and DOM tree serialization patterns to parse search targets without triggering cloud firewall bans.',
       topic: 'Data Engineering',
       icon: Terminal,
-      relatedTool: 'seo-inspect',
+      relatedTool: 'meta-tag-auditor',
       readTime: '4 min read',
       date: 'June 14, 2026',
       author: 'SCRAPE LABS',
@@ -2464,7 +2464,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Learn how DNS Security Extensions protect site authority by cryptographically signing records, mitigating malicious DNS cache poisoning redirections.',
       topic: 'Web Infrastructure',
       icon: Shield,
-      relatedTool: 'seo-inspect',
+      relatedTool: 'dns-test',
       readTime: '3 min read',
       date: 'June 08, 2026',
       author: 'APEX OPS',
@@ -2583,7 +2583,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
       excerpt: 'Optimize Largest Contentful Paint metrics by explicitly preloading hero imagery in HTML headers, reducing visual shift delays.',
       topic: 'SEO Performance',
       icon: Sparkles,
-      relatedTool: 'batch-processor',
+      relatedTool: 'webp-converter',
       readTime: '3 min read',
       date: 'June 04, 2026',
       author: 'CORE WEB DEV',
@@ -3393,7 +3393,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
                         GUIDE
                       </button>
                       <button
-                        onClick={() => onTabChange('batch-processor')}
+                        onClick={() => onTabChange('image-compressor')}
                         className="px-1.5 py-0.5 bg-brand text-zinc-950 hover:bg-brand-hover hover:text-white transition-all font-heading text-[8.5px] font-black tracking-wider uppercase rounded cursor-pointer flex items-center gap-0.5"
                       >
                         LAUNCH <ExternalLink className="w-2 h-2" />
@@ -3432,7 +3432,7 @@ export default function Guides({ onTabChange }: GuidesProps) {
                         GUIDE
                       </button>
                       <button
-                        onClick={() => onTabChange('seo-inspect')}
+                        onClick={() => onTabChange('sitemap-generator')}
                         className="px-1.5 py-0.5 bg-brand text-zinc-950 hover:bg-brand-hover hover:text-white transition-all font-heading text-[8.5px] font-black tracking-wider uppercase rounded cursor-pointer flex items-center gap-0.5"
                       >
                         LAUNCH <ExternalLink className="w-2 h-2" />

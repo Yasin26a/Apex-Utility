@@ -327,7 +327,7 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       },
       {
         question: 'How do multiple images get processed?',
-        answer: 'Our batch-processor pipeline queues multiple files on asynchronous threads, scaling and saving each file in parallel.'
+        answer: 'Our WebP converter queues multiple files asynchronously, converting and resizing each image in parallel.'
       }
     ]
   },
