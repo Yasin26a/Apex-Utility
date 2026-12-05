@@ -29,7 +29,7 @@ export const BUSINESS_DETAILS: BusinessDetails = {
   fullDomainUrl: 'https://apexutility.live',
   contactEmail: 'Yasinalam67@gmail.com',
   effectiveDate: 'January 1, 2026',
-  lastUpdatedDate: 'November 7, 2026',
+  lastUpdatedDate: 'December 4, 2026',
   country: 'United States',
   hostingProvider: 'Cloudflare Pages & Edge Infrastructure',
   adNetwork: 'Google AdSense',

@@ -5,10 +5,19 @@ import {
   HelpCircle, ChevronRight, AlertCircle, Building2, Lock
 } from 'lucide-react';
 import { BUSINESS_DETAILS } from '../config/businessDetails';
+import { ActiveTab } from '../types';
 
 interface ContactPageProps {
-  onNavigateTab?: (tab: any) => void;
+  onNavigateTab?: (tab: ActiveTab) => void;
 }
+
+const INQUIRY_LABELS: Record<string, string> = {
+  general: 'General Inquiry',
+  support: 'Technical Support & Bug Report',
+  feature: 'Feature & Tool Request',
+  licensing: 'Partnerships & Licensing',
+  privacy: 'Security & Privacy Compliance'
+};
 
 export function ContactPage({ onNavigateTab }: ContactPageProps) {
   const [formData, setFormData] = useState({
@@ -35,18 +44,20 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
   };
 
   const buildFormattedBody = () => {
+    const categoryLabel = INQUIRY_LABELS[formData.inquiryType] || formData.inquiryType;
     return [
       `Name: ${formData.name.trim()}`,
       `Reply Email: ${formData.email.trim()}`,
-      `Category: ${formData.inquiryType}`,
-      `Subject: ${formData.subject.trim() || 'General Inquiry'}`,
+      `Category: ${categoryLabel}`,
+      `Subject: ${formData.subject.trim() || categoryLabel}`,
       '',
       formData.message.trim()
     ].join('\n');
   };
 
   const buildMailtoHref = () => {
-    const subjectLine = `[${BUSINESS_DETAILS.siteName}] ${formData.subject.trim() || formData.inquiryType}`;
+    const categoryLabel = INQUIRY_LABELS[formData.inquiryType] || formData.inquiryType;
+    const subjectLine = `[${BUSINESS_DETAILS.siteName}] ${formData.subject.trim() || categoryLabel}`;
     return `mailto:${BUSINESS_DETAILS.contactEmail}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(buildFormattedBody())}`;
   };
 
@@ -115,19 +126,19 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
   const faqs = [
     {
       q: `How quickly does the ${BUSINESS_DETAILS.brandName} team respond?`,
-      a: 'We review emails on business days. For bug reports, feature suggestions, and general inquiries, please allow 24 to 48 business hours for a response.'
+      a: 'Support and compliance emails are reviewed Monday through Friday. For bug reports, feature suggestions, and general questions, please allow 24 to 48 business hours for a reply.'
+    },
+    {
+      q: 'What details should I include when reporting a tool bug?',
+      a: 'Include the exact tool URL (for example, /compress-pdf or /internet-speed-test), your browser name and version, your operating system, and non-sensitive reproduction steps. Never attach confidential PDFs, passwords, or private keys to support emails.'
     },
     {
       q: 'Do you store or log form message contents on a server?',
-      a: `This static site does not store contact form submissions in a database. Submitting the composer prepares an email directly to ${BUSINESS_DETAILS.contactEmail} via your mail app or lets you copy the draft to send directly.`
+      a: `No. This static application does not write contact submissions to a database. Clicking "Prepare Email" launches your default email client addressed to ${BUSINESS_DETAILS.contactEmail}, or you can copy the formatted draft directly.`
     },
     {
-      q: 'Can I request a new client-side tool or feature?',
-      a: 'Yes. Select "Feature & Tool Request" in the dropdown and describe the conversion, diagnostic, or formatting workflow you would like added.'
-    },
-    {
-      q: 'How do I submit a DMCA, privacy, or security notice?',
-      a: `Please send complete details, including affected URLs and technical descriptions, directly to ${BUSINESS_DETAILS.contactEmail} with "Privacy & Security" in the subject line.`
+      q: 'How do I submit a DMCA, privacy, GDPR/CCPA, or security notice?',
+      a: `Send complete details—including the specific page URL and description of your request—directly to ${BUSINESS_DETAILS.contactEmail} with "Privacy & Security" or "Compliance" in the subject line.`
     }
   ];
 
@@ -136,6 +147,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-zinc-400 pt-2">
         <button
+          type="button"
           onClick={() => onNavigateTab && onNavigateTab('dashboard')}
           className="hover:text-white transition-colors cursor-pointer"
         >
@@ -163,7 +175,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
         </h1>
 
         <p className="text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
-          Have questions regarding our client-side utilities, privacy compliance, bug reports, or feature requests? Compose an email draft or reach our team directly below.
+          Have questions regarding our browser utilities, privacy rights, advertising compliance, bug reports, or tool requests? Prepare an email draft or write directly to our publisher address below.
         </p>
       </header>
 
@@ -180,7 +192,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
               <p className="text-xs text-zinc-400">All fields marked with an asterisk (*) are required.</p>
             </div>
             <span className="text-[10px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-400 px-2 py-1 rounded-lg">
-              Direct Mailto
+              Direct Email Composer
             </span>
           </div>
 
@@ -247,7 +259,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                     required
                     value={formData.name}
                     onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="Your Name"
+                    placeholder="Enter your full name"
                     className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors"
                   />
                 </div>
@@ -262,7 +274,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                     required
                     value={formData.email}
                     onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                    placeholder="you@example.com"
+                    placeholder="name@domain.com"
                     className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors"
                   />
                 </div>
@@ -296,7 +308,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                     type="text"
                     value={formData.subject}
                     onChange={e => setFormData(prev => ({ ...prev, subject: e.target.value }))}
-                    placeholder="Brief description of your inquiry"
+                    placeholder="Brief summary of your inquiry"
                     className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors"
                   />
                 </div>
@@ -312,7 +324,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                   rows={5}
                   value={formData.message}
                   onChange={e => setFormData(prev => ({ ...prev, message: e.target.value }))}
-                  placeholder="Provide complete details, tool names, or questions so our team can assist you..."
+                  placeholder="Include the relevant tool route, browser details, or compliance question..."
                   className="w-full px-3.5 py-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/80 transition-colors resize-y"
                 />
               </div>
@@ -371,12 +383,12 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
 
               <div className="flex items-center gap-2 text-zinc-400 pt-1">
                 <Clock className="w-4 h-4 text-zinc-500 shrink-0" />
-                <span>Operating hours: Monday – Friday, 9:00 AM – 6:00 PM UTC</span>
+                <span>Support hours: Monday – Friday, 9:00 AM – 6:00 PM UTC</span>
               </div>
 
               <div className="flex items-center gap-2 text-zinc-400">
                 <Globe className="w-4 h-4 text-zinc-500 shrink-0" />
-                <span>Jurisdiction: {BUSINESS_DETAILS.country} &middot; Hosted on {BUSINESS_DETAILS.hostingProvider}</span>
+                <span>Jurisdiction: {BUSINESS_DETAILS.country} &middot; {BUSINESS_DETAILS.domain}</span>
               </div>
             </div>
           </div>
@@ -391,6 +403,13 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
               {BUSINESS_DETAILS.brandName} follows Google Consent Mode v2, GDPR, and CCPA privacy transparency standards. Review our{' '}
               <button
                 type="button"
+                onClick={() => onNavigateTab && onNavigateTab('about-us')}
+                className="text-red-400 hover:underline font-medium cursor-pointer"
+              >
+                About Us
+              </button>,{' '}
+              <button
+                type="button"
                 onClick={() => onNavigateTab && onNavigateTab('privacy-policy')}
                 className="text-red-400 hover:underline font-medium cursor-pointer"
               >
@@ -402,13 +421,20 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                 className="text-red-400 hover:underline font-medium cursor-pointer"
               >
                 Cookie Policy
-              </button>, and{' '}
+              </button>,{' '}
               <button
                 type="button"
                 onClick={() => onNavigateTab && onNavigateTab('terms-of-service')}
                 className="text-red-400 hover:underline font-medium cursor-pointer"
               >
                 Terms of Service
+              </button>, and{' '}
+              <button
+                type="button"
+                onClick={() => onNavigateTab && onNavigateTab('affiliate-disclosure')}
+                className="text-red-400 hover:underline font-medium cursor-pointer"
+              >
+                Affiliate Disclosure
               </button>.
             </p>
           </div>
@@ -422,7 +448,7 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
             <HelpCircle className="w-5 h-5 text-red-400" />
             <span>Support &amp; Contact FAQs</span>
           </h2>
-          <p className="text-xs text-zinc-400">Common questions regarding communication, bug reporting, and developer inquiries.</p>
+          <p className="text-xs text-zinc-400">Common questions regarding communication, bug reporting, and privacy requests.</p>
         </div>
 
         <div className="space-y-2.5 pt-2">

@@ -279,69 +279,78 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
     ]
   },
   'about-us': {
-    subtitle: 'Development Missions & Secure Correspondent Channel',
+    subtitle: 'Publisher Mission & Support Channel',
     paragraphs: [
-      'Understand the core mission of APEX UTILITY. This open-source toolkit was built to make high-fidelity developer assets available to everyone free of charge.',
-      'By moving heavy calculations off cloud servers and onto local hardware, our toolset reduces costs, boosts speed, and guarantees absolute data privacy.',
-      'If you want to collaborate, report compliance issues, or request a custom WASM tool, send us a secure electronic message through this dashboard.'
+      'Learn about the engineering approach behind Apex Utility Labs. Our browser-based toolkit makes everyday PDF, image, SEO, network diagnostic, and developer utilities available free without account registration walls.',
+      'By running file conversions, image resizing, and formatting directly inside browser memory, the suite keeps working documents private while reserving external connections strictly for user-initiated AI or network diagnostics.',
+      'For bug reports, privacy inquiries, or utility suggestions, use the Contact page or publisher email listed in our footer.'
     ]
   },
   'guides': {
-    subtitle: 'Apex Professional Guides & Tutorial Ecosystem',
+    subtitle: 'Technical Documentation & Workflow Guides',
     paragraphs: [
-      'Welcome to the Apex Guides Terminal. This localized tutorial repository features highly detailed documentation drafted to help build high performance, premium graphics pipelines, secure local data vaults, and index mappings.',
-      'Each guide is formatted and written by the APEX UTILITY group, diving under the hood of standard WebAssembly modules, canvas rendering workers, and cryptographically secure entropy formulas.',
-      'Through these comprehensive guides, developers can learn to build compliant schemas, optimize dynamic applications, and guarantee offline-first data integrity.'
+      'Explore practical tutorials and reference guides covering XML sitemaps, canonical URL hygiene, PDF compression, WebP image optimization, and network latency diagnostics.',
+      'Each guide pairs real configuration snippets and terminal verification checks with step-by-step troubleshooting so you can verify results immediately.',
+      'Use the article library and workflow playbooks below to move smoothly between documentation and interactive browser tools.'
     ]
   },
   'content-planner': {
     subtitle: 'AI-Powered Search Intent & Semantic Layout Compiler',
     paragraphs: [
-      'Successful content distribution relies on understanding search intent, harvesting LSI semantic keywords, and establishing granular heading trees before writing copy. The AI Content Planner solves this by leveraging Gemini deep-learning engines to process keywords, map user search intent categories, and outline ready-to-write article schemas completely in real-time.',
-      'Unlike default outline scrapers that produce generic lists, our planner classifies the specific search intent funnel stage (TOFU, MOFU, or BOFU) and explains the psychological trigger behind the query. It returns extensive LSI words to insert, structures exact H1, H2, and H3 hierarchies, and details standard FAQ accordion items with answer drafts.',
-      'This tool is fully integrated with our copywriter for high SEO compliance. Plan content visually, tracking targets with functional checkbox checklists to streamline your workflow.'
+      'Successful content distribution relies on understanding search intent, mapping related topic questions, and establishing clear heading structures before drafting copy. The AI Content Planner processes your primary topic to map search intent stages and outline structured article headings.',
+      'It classifies likely search intent (informational, commercial comparison, or transactional), highlights related subtopics, organizes H1/H2/H3 hierarchies, and drafts starter FAQ items for editors to review and expand with original expertise.',
+      'Review and tailor every generated outline with verified facts and real examples before publishing.'
     ]
   },
   'content-gap': {
     subtitle: 'SEO Competitor Intelligence & On-Page Deficit Analyzer',
     paragraphs: [
-      'Top page rankings are achieved by filling structural topic spaces better than current winners. Rather than guessing why rivals rank above your material, our Competitor Content-Gap Analyzer performs deep semantic comparisons to uncover hidden keyword exclusions and header structure flaws instantly using Gemini.',
-      'By evaluating your custom draft or target topics side-of-side with up to three high-ranking competitor descriptions or drafts, the tool highlights missing LSI key terms, quantifies search intent stages, and uncovers head-to-head structural topic deficits that damage content depth scores.',
-      'Each analysis generates a highly actionable, step-by-step revision workbook. Effortlessly track which sections to expand, see dynamic competitor coverage heatmaps, and obtain copy-pasteable headline updates specifically structured to maximize organic search authority.'
+      'Strong search pages answer reader questions more thoroughly than competing results. Rather than guessing why competing pages outrank your draft, the Content-Gap Analyzer compares your topic coverage against up to three competing summaries.',
+      'By contrasting your draft against competing headings and summaries, the tool surfaces missing subtopics, unclear intent alignment, and structural gaps that limit helpfulness.',
+      'Use the revision checklist to expand weak sections with original examples, clearer steps, and concise FAQs.'
     ]
   },
   'keyword-cluster': {
-    subtitle: 'AI-Powered Semantic Topical Authority Architect',
+    subtitle: 'Semantic Topic Grouping & Editorial Structure Planner',
     paragraphs: [
-      'Topical authority is the backbone of rank-registration in modern search schemas. Modern search agents bypass simplistic keyword matching to evaluate holistic thematic mastery. The AI Keyword Clustering & Semantic Mapping workstation transforms a flat, unstructured list of query phrases into a high-utility taxonomic topic tree.',
-      'By utilizing advanced text embeddings and semantic proximity classifiers, our engine groups high-volume modifiers together into logical pillar articles. This lets editorial teams build strict hub-and-spoke link plans, protecting site property structures from duplicate canonical indexing penalties or self-cannibalism.',
-      'Furthermore, each generated keyword cluster maps search lifecycle funnels, marking TOFU informational, MOFU commercial, and BOFU transactional distributions. The integrated outlines architect then drafts pristine ready-to-use editorial blueprints with H2 headers, meta-descriptions, and content guidance cards for writers.'
+      'Modern search engines group related queries by intent rather than ranking separate thin pages for every minor phrasing variation. The Keyword Cluster tool organizes raw keyword lists into logical pillar topics so you avoid publishing redundant near-duplicate pages.',
+      'Grouping synonyms and close variants into a single comprehensive guide helps consolidate canonical signals and internal links rather than splitting authority across competing URLs.',
+      'Each cluster outlines informational, comparison, and action-focused angles to guide editorial planning.'
     ]
   },
   'internet-speed-test': {
-    subtitle: 'Edge-Ground Multi-Chunk Bandwidth, Jitter & Latency Engine',
+    subtitle: 'Edge Multi-Chunk Bandwidth, Jitter & Latency Benchmark',
     paragraphs: [
-      'Measuring real-world internet throughput requires saturating your network interface card (NIC) without artificial browser bottlenecks or deceptive ISP peering arrangements. The APEX Free Internet Speed Test utilizes parallel Web Workers and chunked binary HTTP/2 and HTTP/3 data streams against Cloudflare edge CDN endpoints. This delivers pure hardware-to-edge wire speed metrics, accurately testing gigabit fiber, cable broadband, 5G cellular, and low-earth orbit satellite links like Starlink.',
-      'Unlike legacy speed test portals that run invasive tracking pixels, third-party analytics, and aggressive interstitial banner ads, our benchmark operates 100% privately in client memory. By sampling millisecond timestamps across multi-stage download and upload cycles, the test calculates not only raw Mbps throughput but also idle ping, loaded ping, and packet jitter variance. Jitter metrics are particularly vital for remote workers and competitive gamers, as inconsistent packet delivery causes VoIP dropouts, Discord audio robotic distortion, and video conference freezing.',
-      'The engine also features bufferbloat resilience analysis. When network buffers become saturated by background uploads or file syncs, latency spikes drastically. Our diagnostic grades your connection stability from A+ to F, providing actionable recommendations for router Quality of Service (QoS), Smart Queue Management (SQM), and Ethernet versus Wi-Fi channel optimization.'
+      'Measuring real-world internet throughput requires testing multi-stream download and upload transfers against nearby edge CDN endpoints. The Internet Speed Test uses browser Web Workers and chunked HTTP transfers against Cloudflare edge nodes to measure download Mbps, upload Mbps, idle ping, loaded ping, and jitter.',
+      'Because the test runs natively in your browser without Flash or desktop installers, you can quickly spot ISP peak-hour slowdowns, Wi-Fi interference, or router bufferbloat that causes video-call freezes and voice jitter.',
+      'For the most accurate baseline, close active cloud backups or 4K video streams and test over wired Ethernet before comparing with Wi-Fi.'
     ]
   },
   'network-tools': {
-    subtitle: 'All-in-One Webmaster Network & Connectivity Telemetry Console',
+    subtitle: 'Browser Network, Ping, DNS & IP Diagnostics Hub',
     paragraphs: [
-      'Modern web applications and distributed architectures demand continuous network validation. The APEX Network Tools Suite unites bandwidth testing, ping latency verification, DNS-over-HTTPS (DoH) lookups, and IP address geolocation into an integrated client-side telemetry dashboard. It replaces bulky command-line utilities and ad-heavy network test websites with a unified, zero-telemetry diagnostics center.',
-      'Whether diagnosing recursive DNS propagation delays after a domain migration, verifying reverse PTR records, or inspecting autonomous system numbers (ASNs) and BGP route announcements, this tool provides instant transparency. All requests are routed through verified privacy-respecting endpoints without logging IP addresses or harvesting user metadata.',
-      'For IT professionals, webmasters, and developers, the suite includes one-click diagnostic reporting. Copy structured network summaries to accelerate support ticket resolutions with ISPs, hosting providers, and cloud infrastructure teams.'
+      'Webmasters and remote workers regularly need quick diagnostics to tell apart local Wi-Fi drops, DNS propagation delays, and upstream routing issues. The Network Tools hub unites Internet Speed Test, Ping Test, What Is My IP, DNS-over-HTTPS Lookup, and IP Location Lookup in one consistent interface.',
+      'Each utility runs on-demand checks from your browser tab without requiring terminal commands or software installations, helping you verify MX/TXT DNS records, check IPv4/IPv6 visibility, or measure edge latency.',
+      'Use individual tool pages when you need dedicated troubleshooting steps and FAQ references for a specific diagnostic check.'
     ]
   }
 };
 
+const NETWORK_DEEP_DIVE_IDS = new Set<ActiveTab>([
+  'ping-test',
+  'what-is-my-ip',
+  'dns-test',
+  'ip-location',
+  'redirect-auditor',
+  'rest-playpen'
+]);
+
 /**
- * Retrieves or dynamically constructs a 3-paragraph, 350+ word technical deep-dive
- * for any tool tab to prevent AdSense 'Low Value Content' rejection flags.
+ * Retrieves curated documentation or builds concise, accurate fallback copy
+ * tailored to the utility's actual execution model.
  */
 export function getToolDeepDive(
-  toolId: ActiveTab, 
+  toolId: ActiveTab,
   config: { title: string; headline: string; subheadline: string; introParagraph: string; benefits: string[] }
 ): DeepDiveConfig {
   if (TOOL_DEEP_DIVES[toolId]) {
@@ -353,16 +362,21 @@ export function getToolDeepDive(
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-  const benefitHighlights = config.benefits && config.benefits.length > 0 
-    ? config.benefits.map(b => b.split(':')[0]).join(', ')
-    : 'instant execution, zero registration, and complete privacy';
+  if (NETWORK_DEEP_DIVE_IDS.has(toolId)) {
+    return {
+      subtitle: `${readableToolName} Network Diagnostic Reference`,
+      paragraphs: [
+        `${config.introParagraph}`,
+        `Diagnostic queries run directly from your browser session to the target endpoint or public resolver so you can inspect response latency, HTTP headers, or DNS records without installing desktop utilities.`
+      ]
+    };
+  }
 
   return {
-    subtitle: `${readableToolName} Client-Side Execution Matrix`,
+    subtitle: `${readableToolName} Browser Execution Overview`,
     paragraphs: [
-      `Understanding the technical architecture and core capabilities of the ${readableToolName} is essential for software developers, digital creators, and privacy-focused professionals. Apex Processing Labs built this client-side utility to solve common processing bottlenecks, software installation hurdles, and cloud security risks. Operating entirely within your browser memory sandbox using WebAssembly, HTML5 Canvas API, and Web Crypto standards, the ${readableToolName} delivers instant calculations and transformations with zero reliance on remote servers.`,
-      `Unlike legacy web applications that transmit raw user files or sensitive inputs across external networks, our client-first execution model guarantees absolute data sovereignty. ${config.introParagraph} Essential highlights include ${benefitHighlights}, ensuring consistent high-performance execution across modern mobile devices and desktop workstations.`,
-      `Whether you are optimizing digital assets for web performance, executing complex developer formatting, or building structured content for search indexing, the ${readableToolName} offers a robust, installation-free workstation. All client operations follow strict Core Web Vitals standards and WCAG accessibility guidelines, eliminating layout shifts and providing zero-latency output. The entire toolset is completely free, secure, and fully operational offline.`
+      `${config.introParagraph}`,
+      `Designed by Apex Utility Labs for direct browser use with zero account registration, the ${readableToolName} keeps intermediate processing inside your active browser tab so you can inspect and export results immediately.`
     ]
   };
 }

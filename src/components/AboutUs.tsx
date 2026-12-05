@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
-import { Mail, Shield, Zap, Sparkles, Terminal, CheckCircle2, Bookmark, Copy, Check, Info } from 'lucide-react';
+import { Mail, Shield, Zap, Sparkles, Terminal, CheckCircle2, Bookmark, Copy, Check, Info, ArrowRight } from 'lucide-react';
 import { BUSINESS_DETAILS } from '../config/businessDetails';
+import { ActiveTab } from '../types';
 
-export default function AboutUs() {
+interface AboutUsProps {
+  onNavigateTab?: (tab: ActiveTab) => void;
+}
+
+export default function AboutUs({ onNavigateTab }: AboutUsProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('General Feedback');
@@ -11,26 +16,26 @@ export default function AboutUs() {
   const [copiedDraft, setCopiedDraft] = useState(false);
 
   const stats = [
-    { value: '100% Client', label: 'Local Browser Execution' },
-    { value: '100+ Tools', label: 'High-Performance Utilities' },
-    { value: 'Zero File Log', label: 'Local File Isolation' },
+    { value: 'Browser-First', label: 'Local File Processing' },
+    { value: '73 Tools', label: 'PDF, Image, SEO & Network' },
+    { value: 'Zero File Log', label: 'No Document Storage' },
     { value: 'Open Access', label: 'No Account Required' }
   ];
 
   const values = [
     {
-      title: 'Client-Side Architecture',
-      desc: 'File parsing, image conversion, PDF editing, and media processing run directly inside your web browser using Web APIs and WebAssembly. Your working files remain on your device.',
+      title: 'Client-Side File Architecture',
+      desc: 'PDF compression, merging, redaction, image conversion, audio trimming, and code formatting run inside your browser sandbox using Web APIs and WebAssembly. Your working files remain on your device without server storage.',
       icon: Terminal
     },
     {
-      title: 'Performance & Precision',
-      desc: 'Engineered to execute transformations such as WebP optimization, schema validation, and cryptographic hashing cleanly with predictable client-side speed.',
+      title: 'Honest Network & AI Boundaries',
+      desc: 'When you explicitly run public network diagnostics (What Is My IP, DNS Test, IP Location) or AI text/transcription utilities, only the requested lookup target or prompt is transmitted to fulfill that request.',
       icon: Zap
     },
     {
-      title: 'Transparency & Freedom',
-      desc: 'No hidden paywalls, no registration hurdles, and clear privacy controls. Our free tools are supported by consent-respecting advertising and transparent disclosures.',
+      title: 'Transparency & Clear Disclosures',
+      desc: 'No account walls, no hidden paywalls, and clear Consent Mode v2 privacy controls. Our free tools are supported by consent-respecting Google AdSense placements and disclosed affiliate partnerships.',
       icon: Shield
     }
   ];
@@ -89,12 +94,13 @@ export default function AboutUs() {
             </h1>
 
             <p className="font-sans text-sm text-zinc-300 leading-relaxed max-w-xl">
-              {BUSINESS_DETAILS.brandName} ({BUSINESS_DETAILS.legalEntity}) builds browser-based utilities for file conversion, PDF processing, SEO diagnostics, network checks, and creator calculations. Hosted on {BUSINESS_DETAILS.hostingProvider}, our suite prioritizes local processing and fast page performance.
+              {BUSINESS_DETAILS.brandName} ({BUSINESS_DETAILS.legalEntity}) builds fast, browser-based utilities for PDF handling, image optimization, technical SEO audits, network diagnostics, and developer formatting. Hosted on {BUSINESS_DETAILS.hostingProvider}, our suite emphasizes local file execution and straightforward documentation without registration gates.
             </p>
 
-            <div className="pt-2 flex flex-wrap gap-4 text-xs font-mono text-zinc-500">
+            <div className="pt-2 flex flex-wrap gap-4 text-xs font-mono text-zinc-400">
               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> No Account Required</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> Client-Side Execution</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> Local File Processing</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> US-Operated Publisher</span>
             </div>
           </div>
 
@@ -103,7 +109,7 @@ export default function AboutUs() {
             {stats.map((s, idx) => (
               <div key={idx} className="p-4 bg-zinc-950 border border-zinc-900 rounded-xl hover:border-brand/20 transition-all text-center">
                 <div className="font-heading text-lg font-black text-white tracking-wide">{s.value}</div>
-                <div className="font-sans text-[10px] text-zinc-500 font-medium uppercase tracking-wider mt-1">{s.label}</div>
+                <div className="font-sans text-[10px] text-zinc-400 font-medium uppercase tracking-wider mt-1">{s.label}</div>
               </div>
             ))}
           </div>
@@ -116,7 +122,7 @@ export default function AboutUs() {
         <div className="space-y-4">
           <h2 className="font-heading text-lg font-black text-white uppercase tracking-wider mb-2 flex items-center gap-2">
             <Bookmark className="w-5 h-5 text-brand" />
-            Our Founding Pillars
+            Our Engineering &amp; Trust Pillars
           </h2>
           <div className="space-y-4">
             {values.map((v, i) => {
@@ -127,9 +133,9 @@ export default function AboutUs() {
                     <Icon className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <h4 className="font-heading text-xs font-black text-white uppercase tracking-wider mb-1">
+                    <h3 className="font-heading text-xs font-black text-white uppercase tracking-wider mb-1">
                       {v.title}
-                    </h4>
+                    </h3>
                     <p className="font-sans text-xs text-zinc-400 leading-relaxed">
                       {v.desc}
                     </p>
@@ -138,6 +144,33 @@ export default function AboutUs() {
               );
             })}
           </div>
+
+          {onNavigateTab && (
+            <div className="p-4 bg-zinc-950/70 border border-zinc-900 rounded-xl space-y-2.5">
+              <div className="font-heading text-[11px] font-black text-zinc-200 uppercase tracking-wider">
+                Compliance &amp; Editorial Resources
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {([
+                  { tab: 'contact', label: 'Contact Support' },
+                  { tab: 'privacy-policy', label: 'Privacy Policy' },
+                  { tab: 'terms-of-service', label: 'Terms of Service' },
+                  { tab: 'cookie-policy', label: 'Cookie Policy' },
+                  { tab: 'guides', label: 'Technical Guides' }
+                ] as const).map((item) => (
+                  <button
+                    key={item.tab}
+                    type="button"
+                    onClick={() => onNavigateTab(item.tab)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-mono text-zinc-300 hover:text-brand transition-colors cursor-pointer"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Publisher Bio card with honest mailto / copy inquiry composer */}
@@ -156,43 +189,46 @@ export default function AboutUs() {
           </div>
 
           <p className="font-sans text-xs text-zinc-300 leading-relaxed mb-4">
-            Operated from the {BUSINESS_DETAILS.country} for <span className="text-white font-semibold">{BUSINESS_DETAILS.domain}</span>. Use the inquiry composer below to open a pre-filled email to our support address or copy your formatted message for any email client.
+            Operated in the {BUSINESS_DETAILS.country} for <span className="text-white font-semibold">{BUSINESS_DETAILS.domain}</span>. Use the inquiry composer below to open a pre-filled email in your default mail client or copy a formatted draft to send directly.
           </p>
 
           <form onSubmit={handleComposeEmail} className="space-y-3 pt-2">
             <div>
-              <label className="block text-[8px] uppercase tracking-widest text-[#94a3b8]/70 font-mono mb-1">Your Name</label>
+              <label htmlFor="about-name" className="block text-[9px] uppercase tracking-widest text-zinc-400 font-mono mb-1">Full Name</label>
               <input
+                id="about-name"
                 type="text"
                 required
-                placeholder="Your Name"
+                placeholder="Enter your full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-brand/40 animate-none"
+                className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-brand/40 animate-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[8px] uppercase tracking-widest text-[#94a3b8]/70 font-mono mb-1">Reply Email</label>
+                <label htmlFor="about-email" className="block text-[9px] uppercase tracking-widest text-zinc-400 font-mono mb-1">Reply Email</label>
                 <input
+                  id="about-email"
                   type="email"
                   required
-                  placeholder="you@example.com"
+                  placeholder="name@domain.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-brand/40 animate-none"
+                  className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-brand/40 animate-none"
                 />
               </div>
               <div>
-                <label className="block text-[8px] uppercase tracking-widest text-[#94a3b8]/70 font-mono mb-1">Topic</label>
+                <label htmlFor="about-topic" className="block text-[9px] uppercase tracking-widest text-zinc-400 font-mono mb-1">Topic</label>
                 <select
+                  id="about-topic"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-brand/40 cursor-pointer animate-none"
+                  className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-brand/40 cursor-pointer animate-none"
                 >
                   <option value="General Feedback">General Feedback</option>
-                  <option value="Compliance Inquiry">Compliance Inquiry</option>
+                  <option value="Compliance & Privacy Inquiry">Compliance &amp; Privacy Inquiry</option>
                   <option value="Feature Request">Feature Request</option>
                   <option value="Bug Report">Bug Report</option>
                 </select>
@@ -200,14 +236,15 @@ export default function AboutUs() {
             </div>
 
             <div>
-              <label className="block text-[8px] uppercase tracking-widest text-[#94a3b8]/70 font-mono mb-1">Your Message</label>
+              <label htmlFor="about-message" className="block text-[9px] uppercase tracking-widest text-zinc-400 font-mono mb-1">Message Details</label>
               <textarea
+                id="about-message"
                 required
                 rows={3}
-                placeholder="Enter details here..."
+                placeholder="Include the tool URL, browser, or inquiry details..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-brand/40 resize-none animate-none"
+                className="w-full bg-zinc-950 border border-zinc-900 rounded-lg px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-brand/40 resize-none animate-none"
               />
             </div>
 
@@ -244,10 +281,10 @@ export default function AboutUs() {
       </div>
 
       {/* Advisory transparency note */}
-      <div className="p-4 rounded-xl bg-zinc-950/60 border border-zinc-900/80 text-zinc-500 font-sans text-xs flex gap-2.5 items-start text-left">
+      <div className="p-4 rounded-xl bg-zinc-950/60 border border-zinc-900/80 text-zinc-400 font-sans text-xs flex gap-2.5 items-start text-left">
         <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" />
         <p className="leading-normal">
-          <span className="text-white font-semibold">Transparency Declaration:</span> {BUSINESS_DETAILS.siteName} operates free client-side tools supported by Google AdSense and disclosed affiliate recommendations where relevant. See our Privacy Policy, Cookie Policy, and Affiliate Disclosure in the footer for full compliance documentation.
+          <span className="text-white font-semibold">Transparency Declaration:</span> {BUSINESS_DETAILS.brandName} ({BUSINESS_DETAILS.legalEntity}) maintains free browser utilities supported by {BUSINESS_DETAILS.adNetwork} and clearly labeled affiliate recommendations where applicable. Last updated {BUSINESS_DETAILS.lastUpdatedDate}.
         </p>
       </div>
     </div>

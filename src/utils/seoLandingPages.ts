@@ -533,55 +533,461 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       },
       {
         question: 'Can this tool diagnose packet loss and ISP throttling?',
-        answer: 'Yes. By comparing multi-stream sustained throughput against quick burst latency, you can identify traffic shaping, ISP throttling on specific ports, and intermittent packet loss.'
+        answer: 'Yes. By comparing multi-stream sustained throughput against burst latency, you can identify traffic shaping, bufferbloat spikes, and intermittent packet loss.'
       }
+    ],
+    relatedTools: [
+      { label: 'Internet Speed Test', tab: 'internet-speed-test' as const },
+      { label: 'Ping Latency Test', tab: 'ping-test' as const },
+      { label: 'DNS Benchmark & Lookup', tab: 'dns-test' as const },
+      { label: 'What Is My IP', tab: 'what-is-my-ip' as const }
+    ]
+  },
+  'sitemap-generator': {
+    title: 'Free XML Sitemap Generator & Robots.txt Builder',
+    headline: 'Build Search-Compliant XML Sitemaps Directly in Your Browser',
+    subheadline: 'Generate clean UTF-8 sitemap.xml files with normalized canonical URLs, ISO lastmod timestamps, and robots.txt rules ready for Google Search Console.',
+    introParagraph: 'A structured sitemap.xml helps Googlebot and Bingbot discover your canonical pages without wasting crawl budget on broken or redundant routes. Enter or paste your active page paths, assign realistic changefreq and priority weights, and export ready-to-deploy XML and robots.txt files locally.',
+    benefits: [
+      'Automatic URL Deduplication: Strips duplicate trailing slashes and normalizes canonical HTTPS paths.',
+      'ISO 8601 Date Formatting: Stamps clean YYYY-MM-DD lastmod dates to signal genuine content updates.',
+      'Matched robots.txt Export: Generates a companion robots.txt pointing crawlers to your exact sitemap URL.'
+    ],
+    howToSteps: [
+      'Enter your base domain (for example, https://yourdomain.com) and paste or load your public route paths.',
+      'Assign realistic changefreq and priority values (e.g., 0.90 for flagship tools, 0.40 for policy pages).',
+      'Copy or download sitemap.xml, upload it to your site root, and verify HTTP 200 application/xml in Search Console.'
+    ],
+    faqs: [
+      {
+        question: 'Which URLs should I exclude from sitemap.xml?',
+        answer: 'Exclude 404 error routes, redirect aliases, URLs blocked by robots.txt, and pages marked with a noindex meta tag. Every sitemap entry should return HTTP 200 OK and match its canonical tag.'
+      },
+      {
+        question: 'Why does Google Search Console say "Sitemap is HTML"?',
+        answer: 'On single-page applications (Vite/React) hosted on Cloudflare Pages or Netlify, a catch-all rewrite can accidentally serve index.html for /sitemap.xml. Place sitemap.xml in your public/ folder and verify curl -I returns Content-Type: application/xml.'
+      }
+    ],
+    relatedTools: [
+      { label: 'Meta Tag Auditor', tab: 'meta-tag-auditor' as const },
+      { label: 'Schema Rich Snippet Builder', tab: 'schema-rich-snippet-builder' as const },
+      { label: 'Redirect Chain Auditor', tab: 'redirect-auditor' as const }
+    ]
+  },
+  'meta-tag-auditor': {
+    title: 'Free SEO Meta Tag Auditor & Social Card Previewer',
+    headline: 'Inspect Title Tags, Canonical Links & OpenGraph Metadata',
+    subheadline: 'Audit HTML head markup for missing descriptions, canonical mismatches, viewport rules, and social share card previews before publishing.',
+    introParagraph: 'Incomplete or conflicting metadata causes search engines to rewrite your SERP titles or drop social preview thumbnails. Paste raw HTML head markup to verify title character lengths (50–60 chars), meta descriptions (120–155 chars), canonical URLs, OpenGraph og:image tags, and Twitter card fields locally.',
+    benefits: [
+      'Character & Pixel Guardrails: Flags truncated Google SERP titles and missing meta descriptions immediately.',
+      'Canonical & Robots Checks: Surfaces missing rel="canonical" tags or accidental noindex directives before launch.',
+      'OpenGraph & Social Previews: Validates og:title, og:description, og:image, and twitter:card tags side by side.'
+    ],
+    howToSteps: [
+      'Paste your page HTML <head> block or template snippet into the auditor.',
+      'Review automated checks for canonical links, viewport configuration, title length, and OpenGraph image tags.',
+      'Copy the corrected meta tags back into your HTML entry point or framework layout.'
+    ],
+    faqs: [
+      {
+        question: 'What is the recommended length for title and meta description tags?',
+        answer: 'Keep <title> tags concise around 50–60 characters with the primary topic near the front, and write unique <meta name="description"> summaries around 120–155 characters.'
+      },
+      {
+        question: 'Why must og:url and link rel="canonical" match?',
+        answer: 'Matching your canonical and OpenGraph URLs prevents analytics fragmentation and ensures search engines and social platforms consolidate signals onto a single preferred URL.'
+      }
+    ],
+    relatedTools: [
+      { label: 'XML Sitemap Generator', tab: 'sitemap-generator' as const },
+      { label: 'Schema Rich Snippet Builder', tab: 'schema-rich-snippet-builder' as const },
+      { label: 'SEO Content Optimizer', tab: 'seo-optimizer' as const }
+    ]
+  },
+  'json-beautifier': {
+    title: 'Free JSON Beautifier, Formatter & Validator',
+    headline: 'Format, Minify & Validate JSON Payloads in Your Browser',
+    subheadline: 'Inspect API responses, pinpoint syntax errors with line numbers, and switch cleanly between 2-space, 4-space, and minified JSON.',
+    introParagraph: 'Minified API responses and config files are hard to read when debugging integrations. Paste raw JSON payloads to indent nested objects, highlight exact trailing-comma or bracket mismatches, and copy validated JSON without sending API data or tokens over the network.',
+    benefits: [
+      'Exact Syntax Error Pinpointing: Highlights unexpected commas, unclosed braces, and invalid escape characters.',
+      'Flexible Indentation: Format with 2 spaces, 4 spaces, or collapse payloads into compact single-line JSON.',
+      'Local Memory Execution: Inspect sensitive config files and API payloads directly in your browser.'
+    ],
+    howToSteps: [
+      'Paste raw or minified JSON into the input editor.',
+      'Check the live validation status to fix any syntax or trailing-comma errors.',
+      'Choose 2-space, 4-space, or Minify mode and copy or download the clean JSON output.'
+    ],
+    faqs: [
+      {
+        question: 'Why does valid JavaScript object syntax sometimes fail JSON validation?',
+        answer: 'Strict JSON (RFC 8259) requires double-quoted property names and strings, forbids single quotes, and disallows trailing commas after the last property or array item.'
+      },
+      {
+        question: 'Does the formatter log or upload pasted API responses?',
+        answer: 'No. Parsing and formatting run inside your browser tab with zero remote payload transmission.'
+      }
+    ],
+    relatedTools: [
+      { label: 'JSON Diff Checker', tab: 'json-diff' as const },
+      { label: 'CSV to JSON Converter', tab: 'csv-json-converter' as const },
+      { label: 'JWT Decoder', tab: 'jwt-decoder' as const }
+    ]
+  },
+  'join-pdf': {
+    title: 'Free PDF Merger – Combine Multiple PDF Files Locally',
+    headline: 'Merge Contracts, Invoices & Scans Into One Clean PDF',
+    subheadline: 'Combine multiple PDF documents, reorder pages, and export a single merged PDF directly in your browser without file uploads.',
+    introParagraph: 'Combining receipts, signed agreements, or multi-part reports into one PDF should not require uploading confidential documents to a remote server. Add multiple PDFs, arrange their sequence, and assemble a clean merged PDF directly inside browser memory.',
+    benefits: [
+      'Preserves Fonts & Vector Text: Merges pages cleanly via pdf-lib without blurry rasterization.',
+      'Drag-and-Drop Reordering: Arrange documents in your exact sequence before exporting.',
+      'Zero Document Storage: Source PDFs remain inside your local browser session.'
+    ],
+    howToSteps: [
+      'Select or drop two or more PDF files into the merge queue.',
+      'Drag files to reorder how sections appear in the combined document.',
+      'Click Merge PDFs to download your consolidated file immediately.'
+    ],
+    faqs: [
+      {
+        question: 'Can I combine PDFs alongside scanned JPEG or PNG pages?',
+        answer: 'If you have image scans first, convert them cleanly with our Image to PDF tool and then combine everything in Join PDF.'
+      },
+      {
+        question: 'Does merging alter form fields or selectable text?',
+        answer: 'No. Pages are copied structurally at the PDF object level so selectable text and resolution remain intact.'
+      }
+    ],
+    relatedTools: [
+      { label: 'Compress PDF', tab: 'compress-pdf' as const },
+      { label: 'Visual PDF Organizer', tab: 'visual-pdf-organizer' as const },
+      { label: 'Image to PDF', tab: 'image-to-pdf' as const }
+    ]
+  },
+  'image-to-pdf': {
+    title: 'Free Image to PDF Converter – JPG & PNG to PDF',
+    headline: 'Combine Photos, Receipts & Scans Into Print-Ready PDFs',
+    subheadline: 'Convert JPG, PNG, and WebP images into A4 or US Letter PDF documents with configurable margins and page orientation locally.',
+    introParagraph: 'Submitting multi-page expense receipts, ID scans, or design proofs often requires a single PDF attachment. Drop multiple images, choose A4 or Letter sizing with portrait or landscape layout, and generate a clean multi-page PDF without server uploads.',
+    benefits: [
+      'Standard Print Presets: Export neatly aligned A4 or US Letter PDFs without stretched aspect ratios.',
+      'Batch Ordering: Arrange multiple photos in exact page order before generating the PDF.',
+      'Local Browser Assembly: Keep receipts, IDs, and personal scans off external upload servers.'
+    ],
+    howToSteps: [
+      'Upload or drag one or more JPG, PNG, or WebP images into the workspace.',
+      'Select page size (A4 or Letter), margin padding, and portrait or landscape orientation.',
+      'Click Generate PDF to save your multi-page document.'
+    ],
+    faqs: [
+      {
+        question: 'Will my images get stretched or cropped when converted to PDF?',
+        answer: 'No. Each image is scaled proportionally to fit cleanly inside your chosen page margins while preserving original aspect ratio.'
+      },
+      {
+        question: 'How can I keep a multi-page photo PDF under 2 MB?',
+        answer: 'Run the generated PDF through our PDF Compressor tool or resize oversized camera photos first with Image Compressor.'
+      }
+    ],
+    relatedTools: [
+      { label: 'Compress PDF', tab: 'compress-pdf' as const },
+      { label: 'Join PDF', tab: 'join-pdf' as const },
+      { label: 'Image Compressor', tab: 'image-compressor' as const }
+    ]
+  },
+  'password-generator': {
+    title: 'Free Secure Password Generator – Web Crypto CSPRNG',
+    headline: 'Generate High-Entropy Passwords Using Web Cryptography',
+    subheadline: 'Create strong, unpredictable passwords locally using window.crypto.getRandomValues with real-time entropy estimation.',
+    introParagraph: 'Weak or reused passwords remain the fastest path to account compromise. This generator uses your browser\'s cryptographically secure random number generator (CSPRNG) via the Web Crypto API—never Math.random()—to build long, customizable passwords purely in local memory.',
+    benefits: [
+      'True Cryptographic Randomness: Powered by window.crypto.getRandomValues with rejection sampling to avoid modulo bias.',
+      'Ambiguity Filter: Optionally exclude look-alike characters (0/O, 1/l/I) for codes you type manually.',
+      'Real-Time Entropy Meter: Estimates bit strength so you can meet 80+ bit security thresholds.'
+    ],
+    howToSteps: [
+      'Choose a length (16 to 32+ characters recommended for critical accounts).',
+      'Toggle uppercase, lowercase, digits, symbols, and optional look-alike character exclusion.',
+      'Click Generate and copy the password directly into your password manager.'
+    ],
+    faqs: [
+      {
+        question: 'Why does Web Crypto (crypto.getRandomValues) matter compared to Math.random()?',
+        answer: 'Math.random() is a deterministic PRNG designed for UI/math, not security. crypto.getRandomValues() draws from your operating system\'s cryptographic entropy pool.'
+      },
+      {
+        question: 'Are generated passwords ever logged or saved?',
+        answer: 'No. Passwords exist only in volatile browser memory until you copy them or refresh the page.'
+      }
+    ],
+    relatedTools: [
+      { label: 'Secure Hash Generator', tab: 'secure-hash' as const },
+      { label: 'JWT Decoder', tab: 'jwt-decoder' as const },
+      { label: 'Base64 Converter', tab: 'base64-converter' as const }
+    ]
+  },
+  'qr-generator': {
+    title: 'Free QR Code Generator – PNG & SVG Export',
+    headline: 'Create Crisp QR Codes for Links, Text & Wi-Fi Credentials',
+    subheadline: 'Generate customizable high-resolution PNG and scalable SVG QR codes with adjustable error correction locally in your browser.',
+    introParagraph: 'Print flyers, product packaging, and guest Wi-Fi cards need sharp QR codes that scan reliably across phone cameras. Generate compliant QR matrices locally with selectable error-correction levels (L, M, Q, H) and download print-ready PNG or vector SVG files.',
+    benefits: [
+      'Scalable SVG & High-Res PNG: Print crisp codes on business cards or posters without pixel blur.',
+      'Configurable Error Correction: Choose up to Level H (30% recovery) when placing codes on textured print surfaces.',
+      'Private Wi-Fi Encoding: Generate Wi-Fi QR credentials locally without transmitting your SSID passphrase.'
+    ],
+    howToSteps: [
+      'Enter your destination URL, plain text, or Wi-Fi network credentials.',
+      'Adjust foreground/background contrast colors and choose an error-correction level (M or H recommended).',
+      'Download as SVG for print layouts or PNG for quick web sharing and test with your phone camera.'
+    ],
+    faqs: [
+      {
+        question: 'Do QR codes created here ever expire?',
+        answer: 'No. Static QR codes encode your target URL or text directly inside the matrix pattern, so they never expire or depend on a third-party redirect service.'
+      },
+      {
+        question: 'Why should foreground and background contrast stay high?',
+        answer: 'Camera scanners rely on luminance contrast between dark modules and a light quiet zone. Avoid dark backgrounds or low-contrast pastel combinations.'
+      }
+    ],
+    relatedTools: [
+      { label: 'SVG Rasterizer', tab: 'svg-rasterizer' as const },
+      { label: 'URL Slugifier', tab: 'url-slugifier' as const },
+      { label: 'Color Palette Generator', tab: 'color-palette' as const }
+    ]
+  },
+  'image-compressor': {
+    title: 'Free Image Compressor – Shrink JPEG, PNG & WebP Locally',
+    headline: 'Reduce Image File Sizes Without Server Uploads',
+    subheadline: 'Resize pixel dimensions and tune compression quality with instant before-and-after size comparisons in your browser.',
+    introParagraph: 'Unoptimized camera photos bloat web pages, trigger email attachment limits, and hurt Core Web Vitals LCP scores. Drop JPEGs, PNGs, or WebP files to adjust quality and max dimensions locally with immediate visual previews.',
+    benefits: [
+      'Side-by-Side Size Savings: Inspect original vs. compressed byte weights before downloading.',
+      'Dimension Scaling: Downscale 4000px camera originals to practical 1200px or 1600px web widths.',
+      'Client-Side Canvas Encoding: Photos never leave your device memory.'
+    ],
+    howToSteps: [
+      'Drop one or more JPEG, PNG, or WebP images into the compressor.',
+      'Adjust target quality (75–85% works well for web photos) and optional max width.',
+      'Preview the output weight savings and download your optimized images.'
+    ],
+    faqs: [
+      {
+        question: 'Should I use Image Compressor or WebP Converter for website images?',
+        answer: 'For modern websites, WebP typically shrinks photos 25–35% smaller than JPEG at equivalent visual quality. Use JPEG/PNG compression when legacy tools or email portals reject WebP.'
+      },
+      {
+        question: 'Does image compression also remove camera GPS metadata?',
+        answer: 'Canvas re-encoding strips most embedded EXIF metadata, and you can verify or purge all camera tags explicitly with our EXIF Metadata Stripper.'
+      }
+    ],
+    relatedTools: [
+      { label: 'WebP Converter', tab: 'webp-converter' as const },
+      { label: 'EXIF Metadata Stripper', tab: 'exif-stripper' as const },
+      { label: 'Image Cropper', tab: 'image-cropper' as const }
+    ]
+  },
+  'exif-stripper': {
+    title: 'Free EXIF Metadata Stripper – Remove GPS & Camera Tags',
+    headline: 'Inspect & Wipe Hidden GPS Coordinates and Camera EXIF Data',
+    subheadline: 'Check photos for embedded location coordinates, device models, and timestamps, then export a sanitized copy locally.',
+    introParagraph: 'Smartphone and DSLR photos often store exact GPS latitude/longitude coordinates, capture timestamps, and hardware serial details inside EXIF headers. Inspect embedded tags locally and re-render a clean image without location history before posting publicly.',
+    benefits: [
+      'Instant EXIF Header Audit: Reveals GPS coordinates, camera make/model, lens specs, and capture dates.',
+      'Clean Pixel Re-Encoding: Produces a fresh image buffer stripped of hidden metadata blocks.',
+      'Zero File Uploads: Inspect private photos completely on your own device.'
+    ],
+    howToSteps: [
+      'Drop a JPEG, PNG, or WebP photo into the inspector.',
+      'Review any detected GPS coordinates, timestamps, or device tags.',
+      'Click Strip Metadata & Download to export a clean file.'
+    ],
+    faqs: [
+      {
+        question: 'Do social platforms always remove EXIF location data automatically?',
+        answer: 'Many major social networks strip EXIF on upload, but direct messaging attachments, email shares, CMS media libraries, and raw forum uploads frequently preserve original GPS tags.'
+      },
+      {
+        question: 'Does stripping EXIF metadata change the visible picture?',
+        answer: 'No. Only embedded header tags are removed while keeping your image dimensions and visual appearance intact.'
+      }
+    ],
+    relatedTools: [
+      { label: 'Image Compressor', tab: 'image-compressor' as const },
+      { label: 'PDF Analyst', tab: 'pdf-analyst' as const },
+      { label: 'PDF PII Redactor', tab: 'pdf-redactor' as const }
+    ]
+  },
+  'ping-test': {
+    title: 'Free Ping Test Online – Check Latency & Jitter',
+    headline: 'Measure Edge Round-Trip Latency & Jitter From Your Browser',
+    subheadline: 'Run live HTTPS round-trip latency probes to evaluate connection responsiveness, min/avg/max ping, and stability spikes.',
+    introParagraph: 'High latency or unstable jitter makes gaming, remote desktop sessions, and voice calls feel sluggish even on fast download plans. Run repeated live HTTPS latency probes to inspect minimum, average, and maximum response times alongside packet jitter.',
+    benefits: [
+      'Live Min / Avg / Max Metrics: Spot intermittent Wi-Fi latency spikes immediately.',
+      'Jitter Calculation: Measures round-trip variance critical for VoIP and video calls.',
+      'Zero Software Needed: Runs directly in your browser without terminal tools.'
+    ],
+    howToSteps: [
+      'Pause heavy uploads or cloud backups so background traffic does not skew latency.',
+      'Start the ping test and allow at least 10–20 probe samples to complete.',
+      'Compare average ping and jitter—under 30 ms ping and under 5 ms jitter indicate a stable link.'
+    ],
+    faqs: [
+      {
+        question: 'Why does browser ping differ slightly from terminal ICMP ping?',
+        answer: 'Web browsers cannot send raw ICMP packets, so browser ping tests measure HTTPS/TLS round-trip timing to edge nodes. While slightly higher by a few milliseconds than raw ICMP, it accurately tracks real web latency and jitter spikes.'
+      },
+      {
+        question: 'How can I reduce high ping spikes on Wi-Fi?',
+        answer: 'Switch from 2.4 GHz to 5 GHz/6 GHz Wi-Fi or wired Ethernet, move closer to your router, and enable SQM/QoS to prevent background uploads from saturating buffers.'
+      }
+    ],
+    relatedTools: [
+      { label: 'Internet Speed Test', tab: 'internet-speed-test' as const },
+      { label: 'Network Tools Hub', tab: 'network-tools' as const },
+      { label: 'DNS Test & Benchmark', tab: 'dns-test' as const }
+    ]
+  },
+  'dns-test': {
+    title: 'Free DNS Lookup & DNS-over-HTTPS Benchmark',
+    headline: 'Query DNS Records & Compare Resolver Response Speed',
+    subheadline: 'Inspect A, AAAA, MX, NS, TXT, and SOA records over DNS-over-HTTPS (DoH) and benchmark resolver lookup latency.',
+    introParagraph: 'Slow or misconfigured DNS records delay initial page connections and break email deliverability or domain verification. Query live A, AAAA, MX, NS, TXT, and SOA records via public DNS-over-HTTPS resolvers and compare lookup speeds side by side.',
+    benefits: [
+      'Multi-Record Inspection: Verify SPF/DKIM TXT records, MX mail routing, IPv4/IPv6 addresses, and nameservers.',
+      'Resolver Speed Comparison: Benchmark Cloudflare (1.1.1.1), Google (8.8.8.8), and Quad9 response times.',
+      'Propagation Verification: Confirm DNS updates immediately after Cloudflare or registrar changes.'
+    ],
+    howToSteps: [
+      'Enter a domain name without https:// (for example, apexutility.live).',
+      'Select the record type (A, AAAA, MX, TXT, NS, or SOA) or run the resolver speed benchmark.',
+      'Inspect returned TTL values, target records, and resolver latency in milliseconds.'
+    ],
+    faqs: [
+      {
+        question: 'Why do DNS changes not appear everywhere immediately?',
+        answer: 'DNS resolvers cache answers for the duration of each record\'s Time To Live (TTL). If your old record had a 3600-second TTL, cached resolvers may wait up to an hour before fetching updates.'
+      },
+      {
+        question: 'What record types do Google Search Console and email setup require?',
+        answer: 'Search Console domain verification uses TXT records, while email delivery relies on MX records paired with SPF, DKIM, and DMARC TXT records.'
+      }
+    ],
+    relatedTools: [
+      { label: 'IP Location Lookup', tab: 'ip-location' as const },
+      { label: 'What Is My IP', tab: 'what-is-my-ip' as const },
+      { label: 'Redirect Auditor', tab: 'redirect-auditor' as const }
+    ]
+  },
+  'what-is-my-ip': {
+    title: 'What Is My IP Address? – Public IPv4, IPv6, ISP & ASN',
+    headline: 'Check Your Public IP Address, Network ASN & Browser Environment',
+    subheadline: 'View the public IPv4/IPv6 address, ISP organization, ASN, and approximate region visible to websites you visit.',
+    introParagraph: 'Whether configuring firewall allowlists, verifying a VPN tunnel, or troubleshooting dual-stack IPv4/IPv6 routing, knowing your outward-facing IP saves time. View your public IP address, ISP details, and browser network environment cleanly in one screen.',
+    benefits: [
+      'Public IPv4 & IPv6 Detection: Quickly verify whether your VPN or ISP exposes IPv6 traffic.',
+      'ASN & ISP Identification: Confirm carrier routing and autonomous system numbers.',
+      'One-Click Copy: Copy your IP cleanly for SSH firewalls or allowlist rules.'
+    ],
+    howToSteps: [
+      'Open the page to fetch your current public IPv4/IPv6 address and ISP metadata.',
+      'Use Copy IP to paste it into server security groups or VPN verification checks.',
+      'Run IP Location Lookup if you need to inspect a different IP address or hostname.'
+    ],
+    faqs: [
+      {
+        question: 'Why does my public IP differ from the 192.168.x.x address in my OS settings?',
+        answer: 'Addresses starting with 192.168.x.x or 10.x.x.x are private local network (LAN) addresses behind your router NAT. Websites only see the public IP assigned by your ISP or VPN.'
+      },
+      {
+        question: 'Why does the city shown for my IP not match my exact street?',
+        answer: 'IP geolocation databases map ISP carrier routing hubs and regional PoPs rather than physical home addresses, so accuracy is typically at the city or metro level.'
+      }
+    ],
+    relatedTools: [
+      { label: 'IP Location Lookup', tab: 'ip-location' as const },
+      { label: 'Subnet CIDR Calculator', tab: 'subnet-cidr' as const },
+      { label: 'Network Tools Hub', tab: 'network-tools' as const }
+    ]
+  },
+  'ip-location': {
+    title: 'Free IP Location Lookup – ASN, ISP & Approximate Coordinates',
+    headline: 'Trace Any Public IPv4, IPv6 Address or Domain Hostname',
+    subheadline: 'Inspect country, metro region, ISP, ASN, timezone, and approximate coordinates for any public IP address on an interactive map.',
+    introParagraph: 'Security analysts and webmasters routinely inspect unfamiliar IPs in access logs to distinguish search crawlers, cloud regions, and residential ISPs. Enter any public IP address or hostname to check its ASN, carrier organization, timezone, and approximate map coordinates.',
+    benefits: [
+      'ASN & Organization Lookup: Identify cloud providers, CDNs, and consumer ISPs quickly.',
+      'Interactive Map Visualization: View the approximate metro routing area for public IP blocks.',
+      'Hostname Resolution: Look up domains as well as raw IPv4/IPv6 addresses.'
+    ],
+    howToSteps: [
+      'Enter a public IPv4/IPv6 address or domain name into the lookup input.',
+      'Click Lookup to retrieve country, region, ISP, ASN, and approximate coordinates.',
+      'Compare ASN details when auditing server firewall logs or CDN routing.'
+    ],
+    faqs: [
+      {
+        question: 'Can an IP geolocation lookup reveal someone\'s exact home address?',
+        answer: 'No. Public IP geolocation resolves to ISP exchange nodes or regional centers—never a street address or personal identity.'
+      },
+      {
+        question: 'Why do private IPs like 127.0.0.1 or 192.168.1.1 have no location?',
+        answer: 'Private and loopback ranges (RFC 1918) are reserved for local networks and are not routed or registered geographically on the public internet.'
+      }
+    ],
+    relatedTools: [
+      { label: 'What Is My IP', tab: 'what-is-my-ip' as const },
+      { label: 'DNS Test & Benchmark', tab: 'dns-test' as const },
+      { label: 'Subnet CIDR Calculator', tab: 'subnet-cidr' as const }
     ]
   }
 };
 
 /**
  * Dynamically generates a static "Landing Page" content configuration for ANY tool tab.
- * Helps search engine crawlability by generating detailed, long-tail targeting page schemas.
  */
 export function getLandingPageConfig(toolId: ActiveTab): LandingPageConfig {
   const custom = CUSTOM_LANDING_LOGIC[toolId];
-  
-  // Format fallback text elements in case a custom outline is not explicitly predefined
+
   const readableToolName = toolId
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-  const title = custom?.title || `${readableToolName} Online Tool Free - High Performance Client Sandbox`;
-  const headline = custom?.headline || `Professional Client-Side ${readableToolName}`;
-  const subheadline = custom?.subheadline || `Perform secure offline ${readableToolName.toLowerCase()} operations instantly with zero registration requirements.`;
-  const introParagraph = custom?.introParagraph || `APEX Processing Labs builds high-fidelity local applications using WebAssembly. This ${readableToolName.toLowerCase()} utility runs with extreme precision on your machine without relying on external network queries, protecting confidential details and files.`;
-  
+  const title = custom?.title || `${readableToolName} – Free Browser Utility`;
+  const headline = custom?.headline || `Browser-Based ${readableToolName}`;
+  const subheadline = custom?.subheadline || `Use the ${readableToolName.toLowerCase()} directly in your web browser with zero account sign-up.`;
+  const introParagraph = custom?.introParagraph || `Apex Utility Labs provides this ${readableToolName.toLowerCase()} inside your browser workspace without registration barriers or document storage queues.`;
+
   const benefits = custom?.benefits || [
-    'Fully Client-Side Sandbox: Run calculations, conversion steps, and layouts safely in browser cache.',
-    'No Sign-up Or Subscription: Access all premium properties completely free with no limits.',
-    'Highly Responsive UI: Get instant outcomes on every action with local GPU rendering.'
+    'Browser-First Execution: Core formatting, conversion, and calculations run inside your active browser tab.',
+    'No Account Required: Use the utility immediately without creating an account or verifying an email.',
+    'Clean Exports: Copy formatted outputs or download files directly to your device.'
   ];
 
   const howToSteps = custom?.howToSteps || [
-    `Launch the live ${readableToolName.toLowerCase()} module from our side drawer or main catalog dashboard.`,
-    'Drag, drop, or input the target resources directly into the active viewport interface.',
-    'Click run. Save your rendered high-DPI assets or data outputs to your local device catalog.'
+    `Open the ${readableToolName.toLowerCase()} workspace above and review the available options.`,
+    'Drop a file or paste your input into the editor.',
+    'Run the action and copy or download the finished result.'
   ];
 
   const faqs = custom?.faqs || [
     {
-      question: `Is using this ${readableToolName.toLowerCase()} online tool secure?`,
-      answer: `Yes, completely. Our client-first system architecture performs all calculations, conversions, and rendering locally using secure WebAssembly structures. Your raw files are never processed or saved outside your workspace.`
+      question: `Is this ${readableToolName.toLowerCase()} tool free to use?`,
+      answer: 'Yes. Every utility on Apex Utility Labs is free to use without registration walls or export watermarks.'
     },
     {
-      question: `Do I have to pay or register an account for high-resolution exports?`,
-      answer: 'No registration or credentials are required. All features within the APEX suite are open-source compatible, fully unlocked, and run 100% free offline.'
+      question: 'Are my working files stored on a server?',
+      answer: 'No. Standard file, image, PDF, and formatting tools process inputs locally inside your browser tab; network and AI utilities only transmit the specific lookup or prompt you initiate.'
     }
   ];
 
-  // Prevent endless self-referencing in related listings
-  const filteredRelated = COMMON_RELATED.filter(item => item.tab !== toolId);
+  const relatedTools = custom?.relatedTools || COMMON_RELATED.filter(item => item.tab !== toolId);
 
   return {
     toolId,
@@ -593,6 +999,6 @@ export function getLandingPageConfig(toolId: ActiveTab): LandingPageConfig {
     benefits,
     howToSteps,
     faqs,
-    relatedTools: filteredRelated
+    relatedTools
   };
 }

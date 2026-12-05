@@ -3852,7 +3852,7 @@ export default function App() {
                 className="w-full"
               >
                 <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-zinc-400">Loading About Us...</div>}>
-                  <AboutUs />
+                  <AboutUs onNavigateTab={(t: any) => handleTabChange(t)} />
                 </Suspense>
               </motion.div>
             )}
@@ -3865,7 +3865,7 @@ export default function App() {
                 className="w-full"
               >
                 <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-zinc-400">Loading Privacy Policy...</div>}>
-                  <PrivacyPolicy />
+                  <PrivacyPolicy onNavigateTab={(t: any) => handleTabChange(t)} />
                 </Suspense>
               </motion.div>
             )}
@@ -3878,7 +3878,7 @@ export default function App() {
                 className="w-full"
               >
                 <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-zinc-400">Loading Terms of Service...</div>}>
-                  <TermsOfService />
+                  <TermsOfService onNavigateTab={(t: any) => handleTabChange(t)} />
                 </Suspense>
               </motion.div>
             )}
@@ -5010,7 +5010,7 @@ export default function App() {
                 {/* Header Stats bar */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono font-bold tracking-widest text-[#cf1544] uppercase">Compliance Master Library</span>
+                    <span className="text-[10px] font-mono font-bold tracking-widest text-[#cf1544] uppercase">Editorial Documentation &amp; Workflows</span>
                     <motion.h1
                       id="compliance-directory-header"
                       initial={{ opacity: 0, y: 15 }}
@@ -5018,26 +5018,26 @@ export default function App() {
                       transition={{ duration: 0.6, ease: "easeOut" }}
                       className="text-2xl font-extrabold text-white tracking-tight"
                     >
-                      APEX Global News &amp; Tool Academy
+                      Apex Technical Guides &amp; Playbooks
                     </motion.h1>
                     <p className="text-slate-400 text-xs sm:text-sm">
-                      Discover {AT_LEAST_20_ARTICLES.length} authoritative, high-quality, fully detailed guides on SEO indexing, browser privacy buffers, media compression, and global compliance.
+                      Step-by-step documentation, real configuration examples, and FAQs for XML sitemaps, PDF compression, image optimization, and network diagnostics.
                     </p>
                   </div>
                   
-                  {/* Top quick stats cards */}
+                  {/* Quick summary cards */}
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
                     <div className="p-3 bg-slate-950 rounded-xl border border-slate-850 text-center">
-                      <p className="text-[10px] font-mono text-slate-500 uppercase">Articles</p>
-                      <p className="text-sm sm:text-lg font-black text-rose-400">{AT_LEAST_20_ARTICLES.length} / {AT_LEAST_20_ARTICLES.length}</p>
+                      <p className="text-[10px] font-mono text-slate-500 uppercase">Deep Guide</p>
+                      <p className="text-sm sm:text-lg font-black text-rose-400">{AT_LEAST_20_ARTICLES.length}</p>
                     </div>
                     <div className="p-3 bg-slate-950 rounded-xl border border-slate-850 text-center">
-                      <p className="text-[10px] font-mono text-slate-500 uppercase">Crawl Index</p>
-                      <p className="text-sm sm:text-lg font-black text-emerald-400">A+</p>
+                      <p className="text-[10px] font-mono text-slate-500 uppercase">Playbooks</p>
+                      <p className="text-sm sm:text-lg font-black text-emerald-400">4</p>
                     </div>
                     <div className="p-3 bg-slate-950 rounded-xl border border-slate-850 text-center">
-                      <p className="text-[10px] font-mono text-slate-500 uppercase">State</p>
-                      <p className="text-sm sm:text-lg font-black text-sky-400">Offline</p>
+                      <p className="text-[10px] font-mono text-slate-500 uppercase">Tools</p>
+                      <p className="text-sm sm:text-lg font-black text-sky-400">73</p>
                     </div>
                   </div>
                 </div>
@@ -5051,7 +5051,7 @@ export default function App() {
                     </span>
                     <input
                       type="text"
-                      placeholder={`Search ${AT_LEAST_20_ARTICLES.length} compliance articles...`}
+                      placeholder="Search technical guides..."
                       value={articleSearch}
                       onChange={(e) => setArticleSearch(e.target.value)}
                       onFocus={() => setIsSearchFocused(true)}
@@ -5587,6 +5587,109 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Practical Core Workflow Playbooks & FAQs inside /guides */}
+                  <section aria-label="Core Workflow Playbooks" className="pt-10 border-t border-slate-850 space-y-8 text-left">
+                    <div className="space-y-1.5">
+                      <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-400 uppercase">
+                        Practical Reference Playbooks
+                      </span>
+                      <h2 className="text-xl font-extrabold text-white tracking-tight">
+                        Step-by-Step Guides for Core Browser Workflows
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-400 max-w-3xl">
+                        Concrete checklists and real-world examples for the tasks visitors run most often on {BUSINESS_DETAILS.domain}.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <article className="bg-slate-950 border border-slate-850 rounded-2xl p-6 space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-rose-400 font-bold">PDF Workflow</span>
+                          <button type="button" onClick={() => handleTabChange('compress-pdf')} className="text-xs font-mono text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                            Open PDF Compressor <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <h3 className="text-base font-bold text-white">Preparing Job Applications &amp; Legal PDFs Under 2 MB</h3>
+                        <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                          <li>If combining scans or certificates first, assemble them in <strong>Join PDF</strong> or <strong>Image to PDF</strong>.</li>
+                          <li>Mask sensitive account numbers or SSNs permanently using the <strong>PDF PII Redactor</strong> with flattened export.</li>
+                          <li>Downscale heavy embedded graphics in <strong>Compress PDF</strong> until the output drops under your portal&apos;s 2 MB limit while keeping body text selectable.</li>
+                        </ol>
+                        <p className="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-850 rounded-lg p-3">
+                          <strong>Example:</strong> A 5.8 MB portfolio exported from Canva or Figma typically drops to ~1.3 MB with crisp typography intact for Applicant Tracking Systems.
+                        </p>
+                      </article>
+
+                      <article className="bg-slate-950 border border-slate-850 rounded-2xl p-6 space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Image &amp; Web Performance</span>
+                          <button type="button" onClick={() => handleTabChange('webp-converter')} className="text-xs font-mono text-amber-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                            Open WebP Converter <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <h3 className="text-base font-bold text-white">Shrinking Page Weight &amp; Scrubbing Camera GPS Tags</h3>
+                        <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                          <li>Inspect smartphone or DSLR photos in <strong>EXIF Metadata Stripper</strong> to remove GPS coordinates and camera serial details.</li>
+                          <li>Convert product photos and blog headers to WebP at <strong>80–85% quality</strong> in <strong>WebP Converter</strong>.</li>
+                          <li>Use <strong>Image Compressor</strong> when legacy portals or email tools still require JPEG or PNG files.</li>
+                        </ol>
+                        <p className="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-850 rounded-lg p-3">
+                          <strong>Example:</strong> Converting a 2.1 MB hero PNG screenshot to 82% WebP cuts transfer size to ~260 KB, speeding up mobile Largest Contentful Paint (LCP).
+                        </p>
+                      </article>
+
+                      <article className="bg-slate-950 border border-slate-850 rounded-2xl p-6 space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-teal-400 font-bold">Technical SEO &amp; Indexing</span>
+                          <button type="button" onClick={() => handleTabChange('meta-tag-auditor')} className="text-xs font-mono text-teal-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                            Open Meta Auditor <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <h3 className="text-base font-bold text-white">Pre-Submission Search Console &amp; Rich Snippet Checklist</h3>
+                        <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                          <li>Verify unique 50–60 character titles, 120–155 character descriptions, and matching canonical links in <strong>Meta Tag Auditor</strong>.</li>
+                          <li>Generate clean FAQPage, Article, or Product markup in <strong>Schema Rich Snippet Builder</strong>.</li>
+                          <li>Build a deduplicated <code>sitemap.xml</code> in <strong>Sitemap Generator</strong> containing only HTTP 200 canonical routes.</li>
+                        </ol>
+                        <p className="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-850 rounded-lg p-3">
+                          <strong>Example:</strong> Checking <code>curl -I https://yourdomain.com/sitemap.xml</code> ensures Cloudflare returns <code>application/xml</code> instead of an SPA HTML shell.
+                        </p>
+                      </article>
+
+                      <article className="bg-slate-950 border border-slate-850 rounded-2xl p-6 space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold">Network &amp; DNS Diagnostics</span>
+                          <button type="button" onClick={() => handleTabChange('network-tools')} className="text-xs font-mono text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                            Open Network Tools <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <h3 className="text-base font-bold text-white">Isolating Wi-Fi Bufferbloat vs. DNS Propagation Delays</h3>
+                        <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                          <li>Run <strong>Internet Speed Test</strong> and compare Idle Ping against Loaded Ping to spot upload queue bufferbloat.</li>
+                          <li>Use <strong>DNS Test &amp; Benchmark</strong> to query live TXT, MX, A, and AAAA records after registrar updates.</li>
+                          <li>Verify public IPv4/IPv6 exposure with <strong>What Is My IP</strong> when testing VPNs or firewall allowlists.</li>
+                        </ol>
+                        <p className="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-850 rounded-lg p-3">
+                          <strong>Example:</strong> A DNS TXT update with a 300-second TTL resolves globally within 5 minutes, while a 3600-second record caches for up to an hour.
+                        </p>
+                      </article>
+                    </div>
+
+                    <div className="bg-slate-950 border border-slate-850 rounded-2xl p-6 space-y-4">
+                      <h3 className="text-base font-bold text-white">Guides &amp; Usage FAQs</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-400 leading-relaxed">
+                        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-850 space-y-1.5">
+                          <h4 className="font-semibold text-slate-200">Why focus on fewer, deeper guides instead of dozens of short posts?</h4>
+                          <p>Single comprehensive guides with real configuration snippets and troubleshooting steps avoid thin or repetitive content and help both users and search crawlers find accurate answers faster.</p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-850 space-y-1.5">
+                          <h4 className="font-semibold text-slate-200">Do file tools upload my PDFs or images to complete these steps?</h4>
+                          <p>No. PDF, image, formatting, and cryptography utilities run locally in browser memory. Only live network diagnostics and explicit AI prompts communicate with external endpoints.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
                 </div>
 
                 {/* Article Read Modal portal overlay */}
