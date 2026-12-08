@@ -309,9 +309,10 @@ export function resolveRouteSeo(
       articleSection: matchedArticle.category,
       url: canonicalUrl,
       author: {
-        '@type': 'Organization',
-        name: BUSINESS_DETAILS.brandName,
-        url: PRIMARY_CANONICAL_ORIGIN,
+        '@type': 'Person',
+        name: matchedArticle.authorName || BUSINESS_DETAILS.maintainerName,
+        jobTitle: matchedArticle.authorRole || BUSINESS_DETAILS.maintainerRole,
+        url: `${PRIMARY_CANONICAL_ORIGIN}/about-us`,
       },
       publisher: {
         '@type': 'Organization',
@@ -602,6 +603,44 @@ export function resolveRouteSeo(
   };
 }
 
+function renderInlineMarkdownHtml(raw: string): string {
+  const tokenPattern = /(\[[^\]]+\]\(\/[^)\s]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
+  let result = '';
+  let lastIndex = 0;
+
+  for (const match of raw.matchAll(tokenPattern)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      result += escapeHtml(raw.slice(lastIndex, idx));
+    }
+
+    const token = match[0];
+    if (token.startsWith('[')) {
+      const linkMatch = token.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
+      if (linkMatch) {
+        const [, label, href] = linkMatch;
+        result += `<a href="${escapeHtml(href)}" style="color:#38bdf8;text-decoration:underline;">${escapeHtml(label)}</a>`;
+      } else {
+        result += escapeHtml(token);
+      }
+    } else if (token.startsWith('`')) {
+      result += `<code style="background:#18181b;border:1px solid #27272a;border-radius:4px;padding:1px 5px;font-size:0.86em;color:#fda4af;">${escapeHtml(token.slice(1, -1))}</code>`;
+    } else if (token.startsWith('**')) {
+      result += `<strong style="color:#ffffff;">${escapeHtml(token.slice(2, -2))}</strong>`;
+    } else {
+      result += escapeHtml(token);
+    }
+
+    lastIndex = idx + token.length;
+  }
+
+  if (lastIndex < raw.length) {
+    result += escapeHtml(raw.slice(lastIndex));
+  }
+
+  return result;
+}
+
 function renderSharedHeaderAndFooter(innerHtml: string): string {
   return `
 <div style="min-height:100vh;background:#09090b;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.65;">
@@ -651,33 +690,57 @@ export function renderStaticRouteHtml(
       .map((para) => {
         const trimmed = para.trim();
         if (trimmed.startsWith('### ')) {
-          return `<h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:28px;margin-bottom:10px;">${escapeHtml(trimmed.slice(4))}</h2>`;
+          return `<h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:28px;margin-bottom:10px;">${renderInlineMarkdownHtml(trimmed.slice(4))}</h2>`;
         }
         if (trimmed.startsWith('## ')) {
-          return `<h2 style="font-size:1.5rem;font-weight:700;color:#ffffff;margin-top:32px;margin-bottom:12px;">${escapeHtml(trimmed.slice(3))}</h2>`;
+          return `<h2 style="font-size:1.5rem;font-weight:700;color:#ffffff;margin-top:32px;margin-bottom:12px;">${renderInlineMarkdownHtml(trimmed.slice(3))}</h2>`;
         }
         if (trimmed.startsWith('```')) {
           const code = trimmed.replace(/^```[a-zA-Z0-9]*\n?/, '').replace(/\n?```$/, '');
           return `<pre style="background:#18181b;border:1px solid #27272a;border-radius:8px;padding:14px;overflow-x:auto;font-size:0.85rem;color:#e4e4e7;margin:16px 0;"><code>${escapeHtml(code)}</code></pre>`;
         }
-        return `<p style="color:#d4d4d8;margin-bottom:14px;">${escapeHtml(trimmed)}</p>`;
+        if (/^\d+\./.test(trimmed)) {
+          return `<p style="color:#e4e4e7;margin-bottom:12px;padding-left:14px;">${renderInlineMarkdownHtml(trimmed)}</p>`;
+        }
+        return `<p style="color:#d4d4d8;margin-bottom:14px;">${renderInlineMarkdownHtml(trimmed)}</p>`;
       })
       .join('\n');
+
+    const relatedLinks =
+      matchedArticle.relatedTools && matchedArticle.relatedTools.length > 0
+        ? matchedArticle.relatedTools
+        : [
+            { slug: 'sitemap-generator' as ActiveTab, label: 'XML Sitemap Generator' },
+            { slug: 'meta-tag-auditor' as ActiveTab, label: 'Meta Tag Auditor' },
+          ];
+
+    const relatedToolsHtml = relatedLinks
+      .map(
+        (tool) =>
+          `<a href="/${escapeHtml(tool.slug)}" style="color:#38bdf8;text-decoration:underline;">${escapeHtml(tool.label)}</a>`
+      )
+      .join('\n            ');
+
+    const authorName = matchedArticle.authorName || BUSINESS_DETAILS.maintainerName;
+    const authorRole = matchedArticle.authorRole || BUSINESS_DETAILS.maintainerRole;
 
     return renderSharedHeaderAndFooter(`
       <article>
         <p style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:#fb7185;font-weight:700;margin-bottom:8px;">${escapeHtml(matchedArticle.category)}</p>
         <h1 style="font-size:2.1rem;font-weight:800;color:#ffffff;line-height:1.2;margin-bottom:14px;">${escapeHtml(matchedArticle.title)}</h1>
-        <p style="color:#a1a1aa;font-size:0.9rem;margin-bottom:16px;">Published: ${escapeHtml(matchedArticle.publishDate)} &bull; ${escapeHtml(matchedArticle.readTime)} &bull; ${matchedArticle.wordCount} words</p>
+        <p style="color:#a1a1aa;font-size:0.9rem;margin-bottom:16px;">By <a href="/about-us" style="color:#ffffff;text-decoration:underline;font-weight:600;">${escapeHtml(authorName)}</a> (${escapeHtml(authorRole)}) &bull; Published: ${escapeHtml(matchedArticle.publishDate)} &bull; ${escapeHtml(matchedArticle.readTime)} &bull; ${matchedArticle.wordCount} words</p>
         <p style="font-size:1.1rem;color:#e4e4e7;margin-bottom:24px;border-left:3px solid #fb7185;padding-left:14px;">${escapeHtml(matchedArticle.summary)}</p>
         <section>${blocks}</section>
-        <section style="margin-top:36px;padding-top:24px;border-top:1px solid #27272a;">
+        <aside style="margin-top:32px;padding:18px;background:#18181b;border:1px solid #27272a;border-radius:10px;">
+          <h2 style="font-size:1.05rem;font-weight:700;color:#ffffff;margin-bottom:6px;">About the Author: ${escapeHtml(authorName)}</h2>
+          <p style="color:#d4d4d8;font-size:0.92rem;margin-bottom:10px;">${escapeHtml(BUSINESS_DETAILS.authorBio)}</p>
+          <a href="/about-us" style="color:#38bdf8;text-decoration:underline;font-size:0.9rem;font-weight:600;">About ${escapeHtml(BUSINESS_DETAILS.brandName)} &amp; Maintainer Profile &rarr;</a>
+        </aside>
+        <section style="margin-top:32px;padding-top:24px;border-top:1px solid #27272a;">
           <h2 style="font-size:1.25rem;font-weight:700;color:#ffffff;margin-bottom:12px;">Related Tools &amp; Resources</h2>
-          <p style="color:#a1a1aa;margin-bottom:12px;">Apply this guide directly using our browser-based SEO and inspection tools:</p>
+          <p style="color:#a1a1aa;margin-bottom:12px;">Apply this guide directly using our browser-based utilities:</p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;">
-            <a href="/sitemap-generator" style="color:#38bdf8;text-decoration:underline;">XML Sitemap Generator</a>
-            <a href="/meta-tag-auditor" style="color:#38bdf8;text-decoration:underline;">Meta Tag Auditor</a>
-            <a href="/schema-rich-snippet-builder" style="color:#38bdf8;text-decoration:underline;">Schema Rich Snippet Builder</a>
+            ${relatedToolsHtml}
             <a href="/guides" style="color:#38bdf8;text-decoration:underline;">All Technical Guides</a>
           </div>
         </section>
@@ -738,7 +801,7 @@ export function renderStaticRouteHtml(
         <p style="font-size:0.75rem;text-transform:uppercase;color:#fb7185;font-weight:700;margin-bottom:6px;">${escapeHtml(art.category)}</p>
         <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:8px;"><a href="/${escapeHtml(art.id)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(art.title)}</a></h2>
         <p style="color:#a1a1aa;font-size:0.95rem;margin-bottom:10px;">${escapeHtml(art.summary)}</p>
-        <span style="font-size:0.8rem;color:#71717a;">${escapeHtml(art.publishDate)} &bull; ${escapeHtml(art.readTime)}</span>
+        <span style="font-size:0.8rem;color:#a1a1aa;">By <a href="/about-us" style="color:#d4d4d8;text-decoration:underline;">${escapeHtml(art.authorName || BUSINESS_DETAILS.maintainerName)}</a> &bull; ${escapeHtml(art.publishDate)} &bull; ${escapeHtml(art.readTime)}</span>
       </div>`
     ).join('\n');
 
@@ -767,33 +830,36 @@ export function renderStaticRouteHtml(
     let extraBody = '';
     if (cleanSlug === 'about-us') {
       extraBody = `
-        <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Engineering Mission &amp; Tool Architecture</h2>
-        <p style="color:#d4d4d8;margin-bottom:14px;">${escapeHtml(BUSINESS_DETAILS.brandName)} builds 73 free browser utilities spanning PDF processing, image optimization, technical SEO auditing, developer formatting, and network diagnostics without forced sign-ups.</p>
-        <p style="color:#d4d4d8;margin-bottom:14px;">Standard document and image tools operate inside your browser tab memory. Network tests query edge CDN and DNS-over-HTTPS endpoints on demand, and optional AI utilities run only when explicitly requested.</p>
-        <p style="color:#a1a1aa;">Publisher Support &amp; Privacy Contact: <strong style="color:#ffffff;">${escapeHtml(BUSINESS_DETAILS.contactEmail)}</strong></p>
+        <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Why ${escapeHtml(BUSINESS_DETAILS.brandName)} Was Built</h2>
+        <p style="color:#d4d4d8;margin-bottom:14px;">${escapeHtml(BUSINESS_DETAILS.brandName)} (${escapeHtml(BUSINESS_DETAILS.legalEntity)}) was created to replace slow, login-gated, upload-first utility sites with fast, accessible browser tools for PDF compression, image conversion, JSON formatting, technical SEO checks, and network troubleshooting.</p>
+        <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">How Browser-Based Local Processing Protects Privacy</h2>
+        <p style="color:#d4d4d8;margin-bottom:14px;">Standard file, PDF, image, EXIF stripping, and developer formatting utilities execute directly inside your browser tab memory using HTML5 Canvas, pdf-lib, fflate, and local JavaScript APIs so your source documents never upload to remote file storage. Network diagnostics and optional AI helpers transmit only the explicit query or prompt you initiate.</p>
+        <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Who Maintains This Site</h2>
+        <p style="color:#d4d4d8;margin-bottom:14px;">Operated in the ${escapeHtml(BUSINESS_DETAILS.country)} on ${escapeHtml(BUSINESS_DETAILS.hostingProvider)} and maintained by <strong style="color:#ffffff;">${escapeHtml(BUSINESS_DETAILS.maintainerName)}</strong> (${escapeHtml(BUSINESS_DETAILS.maintainerRole)}). ${escapeHtml(BUSINESS_DETAILS.authorBio)}</p>
+        <p style="color:#a1a1aa;">Publisher Support &amp; Privacy Contact: <strong style="color:#ffffff;">${escapeHtml(BUSINESS_DETAILS.contactEmail)}</strong> &bull; <a href="/contact" style="color:#38bdf8;text-decoration:underline;">Contact Page</a> &bull; <a href="/privacy-policy" style="color:#38bdf8;text-decoration:underline;">Privacy Policy</a></p>
       `;
     } else if (cleanSlug === 'contact') {
       extraBody = `
-        <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Verified Publisher Support Channels</h2>
+        <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Verified Publisher &amp; Maintainer Support Channels</h2>
         <ul style="padding-left:20px;color:#d4d4d8;margin-bottom:16px;">
+          <li style="margin-bottom:8px;">Maintainer &amp; Legal Entity: <strong>${escapeHtml(BUSINESS_DETAILS.maintainerName)}</strong> (${escapeHtml(BUSINESS_DETAILS.maintainerRole)}) &middot; <strong>${escapeHtml(BUSINESS_DETAILS.legalEntity)}</strong> (${escapeHtml(BUSINESS_DETAILS.country)})</li>
           <li style="margin-bottom:8px;">Technical Support, Bug Reports &amp; Privacy Requests: <strong>${escapeHtml(BUSINESS_DETAILS.contactEmail)}</strong></li>
-          <li style="margin-bottom:8px;">Legal Entity: <strong>${escapeHtml(BUSINESS_DETAILS.legalEntity)}</strong> (${escapeHtml(BUSINESS_DETAILS.country)})</li>
-          <li style="margin-bottom:8px;">Typical Response Time: Within 1–2 business days</li>
+          <li style="margin-bottom:8px;">Typical Response Time: Within 1–2 business days (Monday – Friday)</li>
         </ul>
-        <p style="color:#a1a1aa;">When reporting an issue, include the tool URL, browser version, and non-sensitive steps to reproduce. Please do not attach private documents or credentials.</p>
+        <p style="color:#a1a1aa;">When reporting an issue, include the tool URL, browser version, and non-sensitive steps to reproduce. Please do not attach private documents or credentials. Learn more about our architecture on <a href="/about-us" style="color:#38bdf8;text-decoration:underline;">About Us</a>.</p>
       `;
     } else if (cleanSlug === 'privacy-policy') {
       extraBody = `
         <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Data Handling, Google AdSense &amp; Consent Mode v2</h2>
         <p style="color:#d4d4d8;margin-bottom:14px;">Client-side file, PDF, image, and formatting utilities run directly inside your browser tab memory without server uploads. Network diagnostics and optional AI prompts transmit only the target query or prompt you initiate.</p>
-        <p style="color:#d4d4d8;margin-bottom:14px;">Advertising via Google AdSense and privacy-configured analytics respect Google Consent Mode v2 (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>, and <code>analytics_storage</code> default to denied until granted). You can update preferences anytime via Cookie Settings or review our <a href="/cookie-policy" style="color:#38bdf8;text-decoration:underline;">Cookie Policy</a>.</p>
-        <p style="color:#a1a1aa;">Last Updated: ${escapeHtml(BUSINESS_DETAILS.lastUpdatedDate)} &bull; Privacy Contact: ${escapeHtml(BUSINESS_DETAILS.contactEmail)}</p>
+        <p style="color:#d4d4d8;margin-bottom:14px;">Advertising via Google AdSense and privacy-configured analytics respect Google Consent Mode v2 (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>, and <code>analytics_storage</code> default to denied until granted). You can update preferences anytime via Cookie Settings or review our <a href="/cookie-policy" style="color:#38bdf8;text-decoration:underline;">Cookie Policy</a> and <a href="/about-us" style="color:#38bdf8;text-decoration:underline;">About Us</a>.</p>
+        <p style="color:#a1a1aa;">Publisher &amp; Data Controller: ${escapeHtml(BUSINESS_DETAILS.maintainerName)} &middot; ${escapeHtml(BUSINESS_DETAILS.legalEntity)} &bull; Last Updated: ${escapeHtml(BUSINESS_DETAILS.lastUpdatedDate)} &bull; Privacy Contact: ${escapeHtml(BUSINESS_DETAILS.contactEmail)}</p>
       `;
     } else if (cleanSlug === 'terms-of-service') {
       extraBody = `
         <h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:24px;margin-bottom:10px;">Acceptable Use, AS-IS Warranty &amp; Advertising</h2>
-        <p style="color:#d4d4d8;margin-bottom:14px;">All 73 browser utilities on ${escapeHtml(BUSINESS_DETAILS.brandName)} are provided on an AS-IS and AS-AVAILABLE basis. Always retain backups of important documents before transforming files or applying AI/financial outputs.</p>
-        <p style="color:#d4d4d8;margin-bottom:14px;">Automated scraping, abuse of AI or network diagnostic endpoints, and bypassing rate limits are prohibited. Advertising delivery honors Consent Mode v2 preferences described in our Privacy Policy.</p>
+        <p style="color:#d4d4d8;margin-bottom:14px;">All 73 browser utilities on ${escapeHtml(BUSINESS_DETAILS.brandName)} (operated by ${escapeHtml(BUSINESS_DETAILS.legalEntity)}) are provided on an AS-IS and AS-AVAILABLE basis. Always retain backups of important documents before transforming files or applying AI/financial outputs.</p>
+        <p style="color:#d4d4d8;margin-bottom:14px;">Automated scraping, abuse of AI or network diagnostic endpoints, and bypassing rate limits are prohibited. Advertising delivery honors Consent Mode v2 preferences described in our <a href="/privacy-policy" style="color:#38bdf8;text-decoration:underline;">Privacy Policy</a>.</p>
         <p style="color:#a1a1aa;">Last Updated: ${escapeHtml(BUSINESS_DETAILS.lastUpdatedDate)} &bull; Legal Contact: ${escapeHtml(BUSINESS_DETAILS.contactEmail)}</p>
       `;
     } else if (cleanSlug === 'cookie-policy') {

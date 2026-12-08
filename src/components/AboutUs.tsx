@@ -94,13 +94,16 @@ export default function AboutUs({ onNavigateTab }: AboutUsProps) {
             </h1>
 
             <p className="font-sans text-sm text-zinc-300 leading-relaxed max-w-xl">
-              {BUSINESS_DETAILS.brandName} ({BUSINESS_DETAILS.legalEntity}) builds fast, browser-based utilities for PDF handling, image optimization, technical SEO audits, network diagnostics, and developer formatting. Hosted on {BUSINESS_DETAILS.hostingProvider}, our suite emphasizes local file execution and straightforward documentation without registration gates.
+              {BUSINESS_DETAILS.brandName} ({BUSINESS_DETAILS.legalEntity}) was built to solve a practical everyday frustration: simple file, image, JSON, and SEO tasks should not require creating accounts, dodging fake download buttons, or uploading sensitive PDFs and photos to opaque third-party servers.
+            </p>
+            <p className="font-sans text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-xl">
+              Maintained independently by <span className="text-white font-semibold">{BUSINESS_DETAILS.maintainerName}</span> ({BUSINESS_DETAILS.maintainerRole}) in the {BUSINESS_DETAILS.country} and delivered via {BUSINESS_DETAILS.hostingProvider}, our suite executes document, media, and formatting tools inside your browser tab memory while documenting every workflow transparently.
             </p>
 
             <div className="pt-2 flex flex-wrap gap-4 text-xs font-mono text-zinc-400">
               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> No Account Required</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> Local File Processing</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> US-Operated Publisher</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> Local Browser Execution</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-brand" /> Maintained by {BUSINESS_DETAILS.maintainerName}</span>
             </div>
           </div>
 
@@ -113,6 +116,33 @@ export default function AboutUs({ onNavigateTab }: AboutUsProps) {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Why We Built It & How Local Privacy Works */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+        <div className="p-6 bg-[#09090d]/90 border border-zinc-900 rounded-2xl space-y-3">
+          <h2 className="font-heading text-base font-black text-white uppercase tracking-wider">
+            Why {BUSINESS_DETAILS.brandName} Was Built
+          </h2>
+          <p className="font-sans text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            Most free online utility sites rely on slow server upload queues, strict two-file daily caps, watermarks, or forced sign-ups just to compress a PDF resume, strip GPS tags from a photograph, convert screenshots to WebP, or validate a JSON payload.
+          </p>
+          <p className="font-sans text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            We built {BUSINESS_DETAILS.domain} as a unified browser workspace where developers, writers, students, and small business owners can complete technical and document workflows in seconds alongside practical, tested documentation.
+          </p>
+        </div>
+
+        <div className="p-6 bg-[#09090d]/90 border border-zinc-900 rounded-2xl space-y-3">
+          <h2 className="font-heading text-base font-black text-white uppercase tracking-wider">
+            How Local Processing Protects Your Privacy
+          </h2>
+          <p className="font-sans text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            When you open a file in our PDF compressor, merger, redactor, WebP converter, EXIF stripper, or JSON formatter, standard HTML5 Canvas, <span className="font-mono text-zinc-200">pdf-lib</span>, <span className="font-mono text-zinc-200">fflate</span>, and JavaScript engines process every byte inside your browser tab RAM—nothing is uploaded to our hosting storage.
+          </p>
+          <p className="font-sans text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Tools that inherently require the public network (DNS-over-HTTPS checks, speed/ping tests, IP lookup) or optional AI generation communicate only the query or prompt you explicitly submit.
+          </p>
         </div>
       </div>
 
@@ -176,12 +206,14 @@ export default function AboutUs({ onNavigateTab }: AboutUsProps) {
         {/* Publisher Bio card with honest mailto / copy inquiry composer */}
         <div className="beveled-panel bg-[#09090d]/95 p-6 border-brand-border/40 space-y-4">
           <div className="flex items-center gap-3 border-b border-zinc-900 pb-3 mb-1">
-            <div className="w-10 h-10 rounded-full bg-brand/15 border border-brand/30 flex items-center justify-center text-brand font-heading font-black text-base uppercase shrink-0">
-              AU
+            <div className="w-10 h-10 rounded-full bg-brand/15 border border-brand/30 flex items-center justify-center text-brand font-heading font-black text-sm uppercase shrink-0">
+              YA
             </div>
             <div>
-              <div className="font-heading text-xs font-black text-white uppercase tracking-wider">PUBLISHER &amp; COMPLIANCE CONTACT</div>
-              <h3 className="font-sans text-base font-bold text-brand mt-0.5 font-heading">{BUSINESS_DETAILS.legalEntity}</h3>
+              <div className="font-heading text-xs font-black text-white uppercase tracking-wider">SITE MAINTAINER &amp; PUBLISHER</div>
+              <h3 className="font-sans text-base font-bold text-brand mt-0.5 font-heading">
+                {BUSINESS_DETAILS.maintainerName} &middot; {BUSINESS_DETAILS.legalEntity}
+              </h3>
               <a href={`mailto:${BUSINESS_DETAILS.contactEmail}`} className="text-[11px] font-mono text-zinc-400 hover:text-brand underline">
                 {BUSINESS_DETAILS.contactEmail}
               </a>
@@ -189,7 +221,7 @@ export default function AboutUs({ onNavigateTab }: AboutUsProps) {
           </div>
 
           <p className="font-sans text-xs text-zinc-300 leading-relaxed mb-4">
-            Operated in the {BUSINESS_DETAILS.country} for <span className="text-white font-semibold">{BUSINESS_DETAILS.domain}</span>. Use the inquiry composer below to open a pre-filled email in your default mail client or copy a formatted draft to send directly.
+            {BUSINESS_DETAILS.authorBio} Use the inquiry composer below to open a pre-filled email to <span className="text-white font-semibold">{BUSINESS_DETAILS.contactEmail}</span> or copy a formatted draft directly.
           </p>
 
           <form onSubmit={handleComposeEmail} className="space-y-3 pt-2">

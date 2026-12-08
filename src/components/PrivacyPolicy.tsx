@@ -148,8 +148,10 @@ export default function PrivacyPolicy({ onNavigateTab }: PrivacyPolicyProps) {
           </p>
           <div className="p-4 rounded-xl bg-gradient-to-r from-brand/10 to-transparent border border-brand/20 my-2">
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-zinc-400 font-mono">PUBLISHER &amp; DATA CONTROLLER:</span>
-              <span className="text-sm font-bold text-white uppercase tracking-wide">{BUSINESS_DETAILS.legalEntity} ({BUSINESS_DETAILS.country})</span>
+              <span className="text-xs text-zinc-400 font-mono">PUBLISHER, MAINTAINER &amp; DATA CONTROLLER:</span>
+              <span className="text-sm font-bold text-white uppercase tracking-wide">
+                {BUSINESS_DETAILS.maintainerName} &middot; {BUSINESS_DETAILS.legalEntity} ({BUSINESS_DETAILS.country})
+              </span>
               <span className="text-xs text-zinc-400 font-mono mt-1">PRIVACY CONTACT EMAIL:</span>
               <a href={`mailto:${BUSINESS_DETAILS.contactEmail}`} className="text-brand hover:underline font-mono text-sm">
                 {BUSINESS_DETAILS.contactEmail}
@@ -160,6 +162,10 @@ export default function PrivacyPolicy({ onNavigateTab }: PrivacyPolicyProps) {
           </div>
           {onNavigateTab && (
             <div className="flex flex-wrap gap-3 text-xs font-mono pt-1">
+              <button type="button" onClick={() => onNavigateTab('about-us')} className="text-brand hover:underline cursor-pointer">
+                About &amp; Maintainer
+              </button>
+              <span className="text-zinc-600">&bull;</span>
               <button type="button" onClick={() => onNavigateTab('cookie-policy')} className="text-brand hover:underline cursor-pointer">
                 View Cookie Policy
               </button>

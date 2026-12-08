@@ -356,8 +356,10 @@ export function ContactPage({ onNavigateTab }: ContactPageProps) {
                 <Building2 className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">Publisher Information</h2>
-                <p className="text-xs text-zinc-400">{BUSINESS_DETAILS.legalEntity}</p>
+                <h2 className="text-base font-bold text-white">Publisher &amp; Maintainer Information</h2>
+                <p className="text-xs text-zinc-400">
+                  {BUSINESS_DETAILS.maintainerName} ({BUSINESS_DETAILS.maintainerRole}) &middot; {BUSINESS_DETAILS.legalEntity}
+                </p>
               </div>
             </div>
 

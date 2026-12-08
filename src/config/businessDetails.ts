@@ -11,6 +11,9 @@ export interface BusinessDetails {
   domain: string;
   fullDomainUrl: string;
   contactEmail: string;
+  maintainerName: string;
+  maintainerRole: string;
+  authorBio: string;
   effectiveDate: string;
   lastUpdatedDate: string;
   country: string;
@@ -28,8 +31,12 @@ export const BUSINESS_DETAILS: BusinessDetails = {
   domain: 'apexutility.live',
   fullDomainUrl: 'https://apexutility.live',
   contactEmail: 'Yasinalam67@gmail.com',
+  maintainerName: 'Yasin Alam',
+  maintainerRole: 'Founder & Lead Maintainer',
+  authorBio:
+    'Yasin Alam is the Founder and Lead Maintainer of Apex Utility Labs LLC. Every tool guide on apexutility.live is written and tested directly against our browser-side utilities to keep instructions accurate, practical, and free of filler.',
   effectiveDate: 'January 1, 2026',
-  lastUpdatedDate: 'December 4, 2026',
+  lastUpdatedDate: 'December 7, 2026',
   country: 'United States',
   hostingProvider: 'Cloudflare Pages & Edge Infrastructure',
   adNetwork: 'Google AdSense',

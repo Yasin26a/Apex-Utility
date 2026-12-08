@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense, Fragment, type ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   ShieldCheck, 
@@ -1189,19 +1189,25 @@ export default function App() {
     const iframeDoc = iframe.contentWindow?.document || iframe.contentDocument;
     if (!iframeDoc) return;
 
+    const stripMarkdown = (text: string) =>
+      text
+        .replace(/\[([^\]]+)\]\(\/[^)\s]+\)/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1');
+
     // Compile dynamic formatted HTML nodes matching headings and codes
     const renderedContent = art.content.map((paragraph) => {
       if (paragraph.startsWith('###')) {
-        return `<h2 style="font-size: 18px; font-weight: bold; color: #111; margin-top: 24px; margin-bottom: 12px; border-bottom: 1px solid #ddd; padding-bottom: 6px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${paragraph.replace('###', '').trim()}</h2>`;
+        return `<h2 style="font-size: 18px; font-weight: bold; color: #111; margin-top: 24px; margin-bottom: 12px; border-bottom: 1px solid #ddd; padding-bottom: 6px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${stripMarkdown(paragraph.replace('###', '').trim())}</h2>`;
       }
-      if (paragraph.match(/^[0-9]\./)) {
-        return `<p style="font-size: 14px; color: #222; font-weight: 500; margin-left: 16px; margin-top: 10px; margin-bottom: 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${paragraph}</p>`;
+      if (paragraph.match(/^\d+\./)) {
+        return `<p style="font-size: 14px; color: #222; font-weight: 500; margin-left: 16px; margin-top: 10px; margin-bottom: 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">${stripMarkdown(paragraph)}</p>`;
       }
       if (paragraph.startsWith('```')) {
         const cleanCode = paragraph.replace(/```[a-z]*/g, '').trim();
         return `<pre style="background: #f4f6f8; border: 1px solid #e1e4e6; padding: 12px; border-radius: 6px; font-family: 'Courier New', Courier, monospace; font-size: 12px; color: #cf1544; overflow-x: auto; margin-top: 14px; margin-bottom: 14px; line-height: 1.4; white-space: pre-wrap; word-break: break-all;"><code>${cleanCode}</code></pre>`;
       }
-      return `<p style="font-size: 14px; line-height: 1.6; color: #333; margin-top: 12px; margin-bottom: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: justify; text-justify: inter-word;">${paragraph}</p>`;
+      return `<p style="font-size: 14px; line-height: 1.6; color: #333; margin-top: 12px; margin-bottom: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: justify; text-justify: inter-word;">${stripMarkdown(paragraph)}</p>`;
     }).join('');
 
     const htmlContent = `
@@ -1302,6 +1308,7 @@ export default function App() {
           <h1 class="article-title">${art.title}</h1>
           <div class="meta-container">
             <div>
+              <span class="meta-item"><strong>By:</strong> ${art.authorName || BUSINESS_DETAILS.maintainerName}</span>
               <span class="meta-item"><strong>Category:</strong> ${art.category}</span>
               <span class="meta-item"><strong>Date:</strong> ${art.publishDate}</span>
             </div>
@@ -1413,7 +1420,10 @@ export default function App() {
     const contentText = readingArticle.content.map(p => {
       if (p.startsWith('###')) return p.replace('###', '').trim() + '.';
       if (p.startsWith('```')) return 'A technical code sample is provided in the document.';
-      return p;
+      return p
+        .replace(/\[([^\]]+)\]\(\/[^)\s]+\)/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1');
     }).join(' ');
 
     const fullNarration = `${titleText}. ${categoryText} ${summaryText} ${contentText}`;
@@ -1582,8 +1592,8 @@ export default function App() {
     doc.setFont('Helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(85, 85, 85);
-    doc.text(`Category: ${art.category}   |   Date: ${art.publishDate}`, margin + 12, y + 19);
-    doc.text(`Read Time: ${art.readTime}   |   Length: ${art.wordCount} words`, margin + 280, y + 19);
+    doc.text(`By: ${art.authorName || BUSINESS_DETAILS.maintainerName}   |   ${art.category}   |   ${art.publishDate}`, margin + 12, y + 19);
+    doc.text(`Read Time: ${art.readTime}   |   Length: ${art.wordCount} words`, margin + 310, y + 19);
     
     y += 44;
 
@@ -1608,9 +1618,13 @@ export default function App() {
     y += summaryHeight + 20;
 
     // Render each article content paragraph sequentially
-    art.content.forEach((paragraph) => {
+    art.content.forEach((rawParagraph) => {
+      const paragraph = rawParagraph
+        .replace(/\[([^\]]+)\]\(\/[^)\s]+\)/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1');
       // 1. Heading 2 (e.g. starting with ###)
-      if (paragraph.startsWith('###')) {
+      if (rawParagraph.startsWith('###')) {
         const h2Text = paragraph.replace('###', '').trim();
         const hLines = doc.splitTextToSize(h2Text, maxW);
         const headingHeight = hLines.length * 16 + 12;
@@ -1639,7 +1653,7 @@ export default function App() {
         y += 6;
       }
       // 2. Numbered Listing item
-      else if (paragraph.match(/^[0-9]\./)) {
+      else if (rawParagraph.match(/^\d+\./)) {
         const listLines = doc.splitTextToSize(paragraph, maxW - 16);
         const listHeight = listLines.length * 14 + 10;
         
@@ -1659,8 +1673,8 @@ export default function App() {
         y += 4;
       }
       // 3. Monospace Code Snippet
-      else if (paragraph.startsWith('```')) {
-        const cleanCode = paragraph.replace(/```[a-z]*/g, '').trim();
+      else if (rawParagraph.startsWith('```')) {
+        const cleanCode = rawParagraph.replace(/```[a-z]*/g, '').trim();
         const codeLines = doc.splitTextToSize(cleanCode, maxW - 24);
         
         // Loop through code lines to render page by page
@@ -1787,6 +1801,7 @@ export default function App() {
   }, [activeTab]);
 
   const handleTabChange = (tab: ActiveTab) => {
+    setReadingArticle(null);
     setActiveTab(tab);
     navigate(tab === 'dashboard' ? '/' : `/${tab}`);
     setIsMobileSidebarOpen(false);
@@ -5404,13 +5419,13 @@ export default function App() {
                               </div>
                               
                               <div className="flex items-center justify-between border-t border-slate-900/60 pt-3 mt-4 shrink-0 font-sans">
-                                <div className="flex items-center gap-1.5 text-slate-500 font-mono text-[10px]">
-                                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                <div className="flex items-center gap-1.5 text-slate-400 font-mono text-[10px] truncate">
+                                  <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                                   <span>{art.readTime}</span>
                                   <span>•</span>
-                                  <span>{art.wordCount} words</span>
+                                  <span className="truncate">By {art.authorName || BUSINESS_DETAILS.maintainerName}</span>
                                 </div>
-                                <span className="text-[11px] font-bold text-rose-400 group-hover:text-rose-300 inline-flex items-center gap-0.5 font-mono select-none">
+                                <span className="text-[11px] font-bold text-rose-400 group-hover:text-rose-300 inline-flex items-center gap-0.5 font-mono select-none shrink-0 ml-2">
                                   Read Guide <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                                 </span>
                               </div>
@@ -5810,6 +5825,32 @@ export default function App() {
                           }`}>
                             {readingArticle.title}
                           </h1>
+
+                          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono ${
+                            readTheme === 'parchment' ? 'text-stone-700' : 'text-slate-400'
+                          }`}>
+                            <span className="inline-flex items-center gap-1.5">
+                              <Users className="w-3.5 h-3.5 text-rose-400" />
+                              <span>By</span>
+                              <a
+                                href="/about-us"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleTabChange('about-us');
+                                }}
+                                className={`underline font-bold transition-colors ${
+                                  readTheme === 'parchment'
+                                    ? 'text-rose-700 hover:text-rose-900'
+                                    : 'text-slate-200 hover:text-rose-400'
+                                }`}
+                              >
+                                {readingArticle.authorName || BUSINESS_DETAILS.maintainerName}
+                              </a>
+                              <span>&middot; {readingArticle.authorRole || BUSINESS_DETAILS.maintainerRole}</span>
+                            </span>
+                            <span>&bull;</span>
+                            <span>Published: {readingArticle.publishDate}</span>
+                          </div>
                         </div>
 
                         {/* Keyboard Shortcut Hints Info Bar */}
@@ -6267,6 +6308,57 @@ export default function App() {
                                 : 'bg-rose-500/10 border-rose-500 text-white ring-1 ring-rose-500/20 px-3 py-1.5 rounded-lg border-l-4 transition-all duration-300 shadow-sm'
                               : 'border-l-4 border-transparent pl-3';
 
+                            const renderInlineTokens = (text: string): ReactNode => {
+                              const tokenPattern = /(\[[^\]]+\]\(\/[^)\s]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
+                              const parts = text.split(tokenPattern);
+                              return parts.map((part, idx) => {
+                                if (!part) return null;
+                                if (part.startsWith('[')) {
+                                  const match = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
+                                  if (match) {
+                                    const [, label, href] = match;
+                                    const targetTab = href.replace(/^\/+/, '') as ActiveTab;
+                                    return (
+                                      <a
+                                        key={idx}
+                                        href={href}
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          setReadingArticle(null);
+                                          handleTabChange(targetTab);
+                                        }}
+                                        className={`underline font-semibold transition-colors ${
+                                          readTheme === 'parchment'
+                                            ? 'text-rose-700 hover:text-rose-900'
+                                            : 'text-sky-400 hover:text-sky-300'
+                                        }`}
+                                      >
+                                        {label}
+                                      </a>
+                                    );
+                                  }
+                                }
+                                if (part.startsWith('`') && part.endsWith('`')) {
+                                  return (
+                                    <code
+                                      key={idx}
+                                      className={`px-1.5 py-0.5 rounded font-mono text-[0.88em] ${
+                                        readTheme === 'parchment'
+                                          ? 'bg-stone-200/80 text-rose-800'
+                                          : 'bg-slate-900 text-rose-300 border border-slate-800'
+                                      }`}
+                                    >
+                                      {part.slice(1, -1)}
+                                    </code>
+                                  );
+                                }
+                                if (part.startsWith('**') && part.endsWith('**')) {
+                                  return <strong key={idx}>{part.slice(2, -2)}</strong>;
+                                }
+                                return <Fragment key={idx}>{part}</Fragment>;
+                              });
+                            };
+
                             const renderContent = () => {
                               if (paragraph.startsWith('###')) {
                                 return (
@@ -6279,23 +6371,23 @@ export default function App() {
                                   >
                                     <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                                     <span className={`${readFontSize === 'sm' ? 'text-sm sm:text-base' : readFontSize === 'lg' ? 'text-lg sm:text-xl' : readFontSize === 'xl' ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}>
-                                      {paragraph.replace('###', '').trim()}
+                                      {renderInlineTokens(paragraph.replace('###', '').trim())}
                                     </span>
                                   </h4>
                                 );
                               }
-                              if (paragraph.match(/^[0-9]\./)) {
+                              if (paragraph.match(/^\d+\./)) {
                                 return (
                                   <div className="pl-5 mt-2.5">
-                                    <p className={`font-semibold ${
+                                    <p className={`font-medium ${
                                       readTheme === 'parchment' ? 'text-stone-900' : 'text-slate-200'
-                                    }`}>{paragraph}</p>
+                                    }`}>{renderInlineTokens(paragraph)}</p>
                                   </div>
                                 );
                               }
                               if (paragraph.startsWith('```')) {
                                 // Extract code representation
-                                const cleanCode = paragraph.replace(/```[a-z]*/g, '').trim();
+                                const cleanCode = paragraph.replace(/^```[a-zA-Z0-9]*\n?/, '').replace(/\n?```$/, '').trim();
                                 return (
                                   <pre className="p-4 bg-[#09090d] rounded-xl border border-slate-850 overflow-x-auto text-xs sm:text-sm font-mono text-rose-300 leading-normal my-4 shadow-inner">
                                     <code>{cleanCode}</code>
@@ -6304,7 +6396,7 @@ export default function App() {
                               }
                               return (
                                 <p className="leading-relaxed whitespace-pre-line font-normal text-justify">
-                                  {paragraph}
+                                  {renderInlineTokens(paragraph)}
                                 </p>
                               );
                             };
@@ -6340,6 +6432,54 @@ export default function App() {
                             );
                           })}
                         </div>
+
+                        {/* Author Bio & Editorial Transparency Block */}
+                        <aside className={`mt-8 p-5 rounded-xl border transition-colors ${
+                          readTheme === 'sepia'
+                            ? 'bg-[#1a1412] border-[#ece4db]/15 text-[#ece4db]'
+                            : readTheme === 'parchment'
+                            ? 'bg-stone-100 border-stone-200 text-stone-900'
+                            : 'bg-slate-900/50 border-slate-800 text-slate-200'
+                        }`}>
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono font-black text-xs flex items-center justify-center shrink-0">
+                                YA
+                              </div>
+                              <div>
+                                <div className={`text-sm font-bold ${
+                                  readTheme === 'parchment' ? 'text-stone-900' : 'text-white'
+                                }`}>
+                                  {readingArticle.authorName || BUSINESS_DETAILS.maintainerName}
+                                </div>
+                                <div className={`text-xs font-mono ${
+                                  readTheme === 'parchment' ? 'text-stone-600' : 'text-slate-400'
+                                }`}>
+                                  {readingArticle.authorRole || BUSINESS_DETAILS.maintainerRole} &middot; {BUSINESS_DETAILS.legalEntity}
+                                </div>
+                              </div>
+                            </div>
+                            <a
+                              href="/about-us"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleTabChange('about-us');
+                              }}
+                              className={`inline-flex items-center gap-1.5 text-xs font-semibold underline shrink-0 ${
+                                readTheme === 'parchment'
+                                  ? 'text-rose-700 hover:text-rose-900'
+                                  : 'text-sky-400 hover:text-sky-300'
+                              }`}
+                            >
+                              About &amp; Editorial Standards <ArrowRight className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                          <p className={`mt-3 text-xs leading-relaxed ${
+                            readTheme === 'parchment' ? 'text-stone-700' : 'text-slate-300'
+                          }`}>
+                            {BUSINESS_DETAILS.authorBio}
+                          </p>
+                        </aside>
 
                         {/* Interactive Key Topics Search Tags */}
                         <div className={`mt-8 pt-6 border-t transition-colors ${
@@ -6593,14 +6733,15 @@ export default function App() {
                             Published: {readingArticle.publishDate} • Complete Reading Guide
                           </div>
                           <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                            {readingArticle.id.includes('pdf') && (
+                            {readingArticle.relatedTools && readingArticle.relatedTools.slice(0, 3).map((tool) => (
                               <button
-                                onClick={() => { setReadingArticle(null); handleTabChange('compress-pdf'); }}
-                                className="flex-1 md:flex-initial py-2.5 px-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-lg text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5"
+                                key={tool.slug}
+                                onClick={() => { setReadingArticle(null); handleTabChange(tool.slug); }}
+                                className="flex-1 md:flex-initial py-2.5 px-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-lg text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                <FileText className="w-3.5 h-3.5" /> Launch PDF Tool
+                                <ArrowRight className="w-3.5 h-3.5" /> Open {tool.label}
                               </button>
-                            )}
+                            ))}
                              <button
                               onClick={() => handleDownloadPDF(readingArticle)}
                               className="flex-1 md:flex-initial py-2.5 px-4 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 rounded-lg text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5"
@@ -7123,19 +7264,19 @@ export default function App() {
                   <span>Whop Clipper</span>
                 </button>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('about-us')} className="hover:text-slate-300 transition-colors cursor-pointer">About Us</button>
+                <a href="/about-us" onClick={(e) => { e.preventDefault(); handleTabChange('about-us'); }} className="hover:text-slate-300 transition-colors cursor-pointer">About Us</a>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('contact')} className="hover:text-rose-400 text-rose-300 font-semibold transition-colors cursor-pointer">Contact Us</button>
+                <a href="/contact" onClick={(e) => { e.preventDefault(); handleTabChange('contact'); }} className="hover:text-rose-400 text-rose-300 font-semibold transition-colors cursor-pointer">Contact Us</a>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('guides')} className="hover:text-slate-300 transition-colors cursor-pointer">Guides &amp; Tutorials</button>
+                <a href="/guides" onClick={(e) => { e.preventDefault(); handleTabChange('guides'); }} className="hover:text-slate-300 transition-colors cursor-pointer">Guides &amp; Tutorials</a>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('privacy-policy')} className="hover:text-slate-300 transition-colors cursor-pointer">Privacy Policy</button>
+                <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); handleTabChange('privacy-policy'); }} className="hover:text-slate-300 transition-colors cursor-pointer">Privacy Policy</a>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('terms-of-service')} className="hover:text-slate-300 transition-colors cursor-pointer">Terms of Service</button>
+                <a href="/terms-of-service" onClick={(e) => { e.preventDefault(); handleTabChange('terms-of-service'); }} className="hover:text-slate-300 transition-colors cursor-pointer">Terms of Service</a>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('cookie-policy')} className="hover:text-slate-300 transition-colors cursor-pointer">Cookie Policy</button>
+                <a href="/cookie-policy" onClick={(e) => { e.preventDefault(); handleTabChange('cookie-policy'); }} className="hover:text-slate-300 transition-colors cursor-pointer">Cookie Policy</a>
                 <span className="text-slate-800">|</span>
-                <button onClick={() => handleTabChange('affiliate-disclosure')} className="hover:text-slate-300 transition-colors cursor-pointer">Affiliate Disclosure</button>
+                <a href="/affiliate-disclosure" onClick={(e) => { e.preventDefault(); handleTabChange('affiliate-disclosure'); }} className="hover:text-slate-300 transition-colors cursor-pointer">Affiliate Disclosure</a>
                 <span className="text-slate-800">|</span>
                 <button 
                   onClick={openCookieSettings} 
