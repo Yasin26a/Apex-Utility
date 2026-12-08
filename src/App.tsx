@@ -126,6 +126,130 @@ const VALID_TABS = new Set<ActiveTab>(
   (Object.keys(SEO_H1_MAPPING) as ActiveTab[]).filter((tab) => tab !== 'not-found')
 );
 
+const SUBDOMAIN_ROUTES: Record<string, ActiveTab> = {
+  'transcribe': 'ai-transcriber',
+  'ai-transcribe': 'ai-transcriber',
+  'seo': 'seo-optimizer',
+  'trimmer': 'audio-trimmer',
+  'base64': 'base64-converter',
+  'snapshot': 'code-snapshot',
+  'colors': 'color-palette',
+  'shrinkpdf': 'compress-pdf',
+  'pdf-compressor': 'compress-pdf',
+  'record': 'video-recorder',
+  'whop': 'whop-video-clipping-tool',
+  'clipper': 'whop-video-clipping-tool',
+  'speedtest': 'internet-speed-test',
+  'speed-test': 'internet-speed-test',
+  'free-internet-speed-test': 'internet-speed-test',
+  'news': 'guides',
+  'blog': 'guides',
+  'dashboard': 'dashboard',
+};
+
+const LEGACY_ROUTE_ALIASES: Record<string, ActiveTab> = {
+  'sitemap-seo': 'meta-tag-auditor',
+  'seo-inspect': 'meta-tag-auditor',
+  'robots-txt': 'sitemap-generator',
+  'user-agent': 'what-is-my-ip',
+  'screen-recorder': 'video-recorder',
+  'webcam-recorder': 'video-recorder',
+  'dns-lookup': 'dns-test',
+  'meta-tags': 'meta-tag-auditor',
+  'schema-generator': 'schema-rich-snippet-builder',
+  'quick-image-optimizer': 'image-compressor',
+  'batch-processor': 'image-compressor',
+  'image-upscaler': 'image-compressor',
+  'meme-generator': 'image-cropper',
+  'mockup-generator': 'code-snapshot',
+  'uuid-generator': 'password-generator',
+  'unit-converter': 'date-calculator',
+  'bmi-calculator': 'dashboard',
+  'digital-signature': 'pdf-signer',
+  'svg-wave': 'svg-pattern-architect',
+  'glass-brutalist': 'css-generator',
+  'box-shadow': 'css-generator',
+  'video-compressor': 'whop-video-clipping-tool',
+  'video-resizer': 'whop-video-clipping-tool',
+  'video-cutter': 'whop-video-clipping-tool',
+  'mute-video': 'whop-video-clipping-tool',
+  'video-speed': 'whop-video-clipping-tool',
+  'video-rotator': 'whop-video-clipping-tool',
+  'video-merger': 'whop-video-clipping-tool',
+  'video-converter': 'whop-video-clipping-tool',
+  'video-to-gif': 'whop-video-clipping-tool',
+  'video-to-mp3': 'audio-trimmer',
+  'audio-converter': 'audio-trimmer',
+  'subtitle-converter': 'ai-transcriber',
+  'tone-analyzer': 'seo-optimizer',
+  'google-serp': 'seo-optimizer',
+  'resume-optimizer': 'ai-writer',
+  'text-summarizer': 'ai-writer',
+  'keyword-difficulty': 'keyword-cluster',
+  'pdf-converter': 'pdf-analyst',
+  'pattern-blob': 'svg-pattern-architect',
+  'gradient-generator': 'css-generator',
+  'checksum-verifier': 'secure-hash',
+  'age-calculator': 'date-calculator',
+  'loan-calculator': 'mortgage-refinance-visualizer',
+  'ai-content-brief': 'content-planner',
+  'regex-flowchart': 'regex-tester',
+  'html-markdown': 'markdown-compiler',
+  'voice-recorder': 'microphone-tester',
+  'pdf-metadata-stripper': 'guides',
+  'psychology-dark-patterns': 'guides',
+  'v8-sandbox-browser-security': 'guides',
+  'advanced-css-frame-rates': 'guides',
+  'webassembly-image-processing': 'guides',
+  'exif-metadata-privacy': 'guides',
+  'audio-waveform-rendering': 'guides',
+  'client-side-word-embeddings': 'guides',
+  'css-container-queries-layouts': 'guides',
+  'local-storage-quota-limits': 'guides',
+  'canvas-image-processing-pipelines': 'guides',
+  'lighthouse-performance-optimization': 'guides',
+  'client-side-qr-encoding-algorithms': 'guides',
+  'http3-quic-protocol-transmission': 'guides',
+  'webgpu-webgl-graphics-wasm': 'guides',
+  'glassmorphism-accessibility-wcag-aaa-standards': 'guides',
+};
+
+function resolveInitialArticle(): Article | null {
+  if (typeof window === 'undefined') return null;
+  const rawPath = window.location.pathname;
+  const normalizedPath = rawPath.replace(/^\/+|\/+$/g, '');
+  const searchParams = new URLSearchParams(window.location.search);
+  const queryArt =
+    searchParams.get('art') || searchParams.get('article') || searchParams.get('id');
+  const candidate = rawPath.startsWith('/guides/')
+    ? rawPath.substring(8)
+    : normalizedPath || queryArt || '';
+  if (!candidate) return null;
+  return (
+    AT_LEAST_20_ARTICLES.find((art) => art.id.toLowerCase() === candidate.toLowerCase()) || null
+  );
+}
+
+function resolveInitialTab(): ActiveTab {
+  if (typeof window === 'undefined') return 'dashboard';
+  const rawPath = window.location.pathname;
+  const normalizedPath = rawPath.replace(/^\/+|\/+$/g, '');
+  const subdomain = window.location.hostname.split('.')[0].toLowerCase();
+  if (rawPath.startsWith('/guides/') || rawPath === '/guides' || resolveInitialArticle()) {
+    return 'guides';
+  }
+  if (normalizedPath) {
+    if (LEGACY_ROUTE_ALIASES[normalizedPath]) {
+      return LEGACY_ROUTE_ALIASES[normalizedPath];
+    }
+    if (VALID_TABS.has(normalizedPath as ActiveTab)) {
+      return normalizedPath as ActiveTab;
+    }
+    return 'not-found';
+  }
+  return SUBDOMAIN_ROUTES[subdomain] || 'dashboard';
+}
+
 if (typeof window !== 'undefined') {
   pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 }
@@ -366,7 +490,7 @@ export default function App() {
   }, [selectedVoiceName]);
 
   // Navigation and sidebar states
-  const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => resolveInitialTab());
   const [cssZenMode, setCssZenMode] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isCopied, setIsCopied] = useState<string | null>(null);
@@ -555,7 +679,7 @@ export default function App() {
   }, [articleSearch]);
 
   const [selectedArticleCategory, setSelectedArticleCategory] = useState<string>('All');
-  const [readingArticle, setReadingArticle] = useState<Article | null>(null);
+  const [readingArticle, setReadingArticle] = useState<Article | null>(() => resolveInitialArticle());
   const [readTheme, setReadTheme] = useState<'slate' | 'sepia' | 'parchment'>('slate');
   const [readFontFamily, setReadFontFamily] = useState<'sans' | 'serif' | 'mono'>('sans');
   const [readFontSize, setReadFontSize] = useState<'sm' | 'base' | 'lg' | 'xl'>('base');
@@ -1631,95 +1755,9 @@ export default function App() {
     const normalizedPath = rawPath.replace(/^\/+|\/+$/g, '');
     const hostname = window.location.hostname;
     const subdomain = hostname.split('.')[0].toLowerCase();
-    const subdomainRoutes: Record<string, ActiveTab> = {
-      'transcribe': 'ai-transcriber',
-      'ai-transcribe': 'ai-transcriber',
-      'seo': 'seo-optimizer',
-      'trimmer': 'audio-trimmer',
-      'base64': 'base64-converter',
-      'snapshot': 'code-snapshot',
-      'colors': 'color-palette',
-      'shrinkpdf': 'compress-pdf',
-      'pdf-compressor': 'compress-pdf',
-      'record': 'video-recorder',
-      'whop': 'whop-video-clipping-tool',
-      'clipper': 'whop-video-clipping-tool',
-      'speedtest': 'internet-speed-test',
-      'speed-test': 'internet-speed-test',
-      'free-internet-speed-test': 'internet-speed-test',
-      'news': 'guides',
-      'blog': 'guides',
-      'dashboard': 'dashboard'
-    };
-
-    const LEGACY_ROUTE_ALIASES: Record<string, ActiveTab> = {
-      'sitemap-seo': 'meta-tag-auditor',
-      'seo-inspect': 'meta-tag-auditor',
-      'robots-txt': 'sitemap-generator',
-      'user-agent': 'what-is-my-ip',
-      'screen-recorder': 'video-recorder',
-      'webcam-recorder': 'video-recorder',
-      'dns-lookup': 'dns-test',
-      'meta-tags': 'meta-tag-auditor',
-      'schema-generator': 'schema-rich-snippet-builder',
-      'quick-image-optimizer': 'image-compressor',
-      'batch-processor': 'image-compressor',
-      'image-upscaler': 'image-compressor',
-      'meme-generator': 'image-cropper',
-      'mockup-generator': 'code-snapshot',
-      'uuid-generator': 'password-generator',
-      'unit-converter': 'date-calculator',
-      'bmi-calculator': 'dashboard',
-      'digital-signature': 'pdf-signer',
-      'svg-wave': 'svg-pattern-architect',
-      'glass-brutalist': 'css-generator',
-      'box-shadow': 'css-generator',
-      'video-compressor': 'whop-video-clipping-tool',
-      'video-resizer': 'whop-video-clipping-tool',
-      'video-cutter': 'whop-video-clipping-tool',
-      'mute-video': 'whop-video-clipping-tool',
-      'video-speed': 'whop-video-clipping-tool',
-      'video-rotator': 'whop-video-clipping-tool',
-      'video-merger': 'whop-video-clipping-tool',
-      'video-converter': 'whop-video-clipping-tool',
-      'video-to-gif': 'whop-video-clipping-tool',
-      'video-to-mp3': 'audio-trimmer',
-      'audio-converter': 'audio-trimmer',
-      'subtitle-converter': 'ai-transcriber',
-      'tone-analyzer': 'seo-optimizer',
-      'google-serp': 'seo-optimizer',
-      'resume-optimizer': 'ai-writer',
-      'text-summarizer': 'ai-writer',
-      'keyword-difficulty': 'keyword-cluster',
-      'pdf-converter': 'pdf-analyst',
-      'pattern-blob': 'svg-pattern-architect',
-      'gradient-generator': 'css-generator',
-      'checksum-verifier': 'secure-hash',
-      'age-calculator': 'date-calculator',
-      'loan-calculator': 'mortgage-refinance-visualizer',
-      'ai-content-brief': 'content-planner',
-      'regex-flowchart': 'regex-tester',
-      'html-markdown': 'markdown-compiler',
-      'voice-recorder': 'microphone-tester',
-      'pdf-metadata-stripper': 'guides',
-      'psychology-dark-patterns': 'guides',
-      'v8-sandbox-browser-security': 'guides',
-      'advanced-css-frame-rates': 'guides',
-      'webassembly-image-processing': 'guides',
-      'exif-metadata-privacy': 'guides',
-      'audio-waveform-rendering': 'guides',
-      'client-side-word-embeddings': 'guides',
-      'css-container-queries-layouts': 'guides',
-      'local-storage-quota-limits': 'guides',
-      'canvas-image-processing-pipelines': 'guides',
-      'lighthouse-performance-optimization': 'guides',
-      'client-side-qr-encoding-algorithms': 'guides',
-      'http3-quic-protocol-transmission': 'guides',
-      'webgpu-webgl-graphics-wasm': 'guides',
-      'glassmorphism-accessibility-wcag-aaa-standards': 'guides',
-    };
-
-    const isArticle = AT_LEAST_20_ARTICLES.some(art => art.id.toLowerCase() === normalizedPath.toLowerCase());
+    const isArticle = AT_LEAST_20_ARTICLES.some(
+      (art) => art.id.toLowerCase() === normalizedPath.toLowerCase()
+    );
     if (rawPath.startsWith('/guides/') || rawPath === '/guides' || isArticle) {
       setActiveTab('guides');
     } else if (normalizedPath) {
@@ -1732,8 +1770,8 @@ export default function App() {
       } else {
         setActiveTab('not-found');
       }
-    } else if (subdomainRoutes[subdomain]) {
-      setActiveTab(subdomainRoutes[subdomain]);
+    } else if (SUBDOMAIN_ROUTES[subdomain]) {
+      setActiveTab(SUBDOMAIN_ROUTES[subdomain]);
     } else {
       setActiveTab('dashboard');
     }

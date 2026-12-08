@@ -4,7 +4,8 @@ import fs from 'fs';
 import { GoogleGenAI, Type } from '@google/genai';
 import { AT_LEAST_20_ARTICLES } from './src/data/articles';
 import { SEO_H1_MAPPING, SEO_DESC_MAPPING } from './src/seo-mapping';
-import { generateSitemapXml, generateRobotsTxt } from './src/utils/sitemapService';
+import { generateSitemapXml } from './src/utils/sitemapService';
+import { escapeHtml, renderStaticRouteHtml, resolveRouteSeo } from './src/utils/routeSeo';
 
 async function generateContentWithFallback(
   ai: GoogleGenAI,
@@ -3119,207 +3120,81 @@ Draft guidelines:
     });
     app.use(vite.middlewares);
   } else {
-    // Serve static assets in production, but disable index.html auto-serving so we can dynamically parse the / path
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath, { index: false }));
-    
+
     app.get('*', (req, res) => {
       try {
+        const cleanPath = req.path.replace(/^\/+|\/+$/g, '').toLowerCase();
+        const queryArtId = (req.query.id || req.query.art || req.query.article) as string | undefined;
+
+        // Serve exact pre-rendered HTML directly when present on disk
+        if (!queryArtId) {
+          const preRenderedPath = cleanPath
+            ? path.join(distPath, `${cleanPath}.html`)
+            : path.join(distPath, 'index.html');
+          if (fs.existsSync(preRenderedPath)) {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            return res.sendFile(preRenderedPath);
+          }
+        }
+
         const indexPath = path.join(distPath, 'index.html');
         if (!fs.existsSync(indexPath)) {
           return res.status(404).send('Index template not found');
         }
-        
+
         let html = fs.readFileSync(indexPath, 'utf-8');
-        
-        // Resolve path segments to extract matching tools or articles
-        const rawPath = req.path;
-        const cleanPath = rawPath.replace(/^\/|\/$/g, '').toLowerCase();
-        
-        // Match deep article queries to resolve duplicate page layouts
-        const queryArtId = (req.query.id || req.query.art || req.query.article) as string;
-        let matchedArt = null;
-        if (queryArtId) {
-          matchedArt = AT_LEAST_20_ARTICLES.find(art => art && art.id && art.id.toLowerCase() === queryArtId.toLowerCase());
-        }
-        if (!matchedArt && Array.isArray(AT_LEAST_20_ARTICLES) && AT_LEAST_20_ARTICLES.some(art => art && art.id && art.id.toLowerCase() === cleanPath)) {
-          matchedArt = AT_LEAST_20_ARTICLES.find(art => art && art.id && art.id.toLowerCase() === cleanPath);
-        }
+        const matchedArt = queryArtId
+          ? AT_LEAST_20_ARTICLES.find((art) => art.id.toLowerCase() === queryArtId.toLowerCase()) || null
+          : AT_LEAST_20_ARTICLES.find((art) => art.id.toLowerCase() === cleanPath) || null;
 
-        let title = "Apex Processing Labs | Best Free PDF Converter, PDF Size Reducer & AI Tools";
-        let desc = "Compress PDF online free to 100kb, convert JPG to PDF, merge PDF files offline, draw digital signatures, and convert WebP to JPG safely in your browser. 100% private & secure.";
-        let ogImage = "https://apexutility.live/favicon.svg";
-        let seoBody = "";
-        
-        // 1. Article route (either via query parameters or direct path segment)
-        if (matchedArt) {
-          title = `${matchedArt.title} | Apex Processing Labs`;
-          desc = matchedArt.summary.substring(0, 155);
-          seoBody = getArticleSEOBody(matchedArt);
-        }
-        // 2. Root / Home route or Dashboard
-        else if (cleanPath === "" || cleanPath === "dashboard") {
-          title = "Apex Processing Labs | Ultimate Free Client-Side PDF, WebP & Developer Tools";
-          desc = "The ultimate collection of 100% offline, privacy-first browser tools. Compress PDF to 100kb, convert WebP to JPG, write articles with AI, and generate XML sitemaps safely.";
-          seoBody = `
-            <div id="seo-home" style="max-width: 900px; margin: 0 auto; padding: 45px 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #f4f4f5; line-height: 1.7; background-color: #09090b;">
-              <span style="text-transform: uppercase; font-size: 0.85rem; font-weight: 700; color: #ef4444; letter-spacing: 0.05em;">Apex Processing Labs</span>
-              <h1 style="font-size: 2.75rem; font-weight: 800; margin-top: 10px; margin-bottom: 25px; color: #ffffff; letter-spacing: -0.02em; line-height: 1.2;">Ultimate 100% Secure Client-Side Web Utilities</h1>
-              
-              <p style="font-size: 1.2rem; color: #a1a1aa; margin-bottom: 30px; font-weight: 400;">Welcome to the premier, enterprise-grade directory for high-performance client-side browser utilities. Our next-generation platform leverages advanced browser-native technologies including WebAssembly (WASM), HTML5 Canvas, and the native Web Cryptography API to execute 100% of all computations, media optimizations, and data parsing operations completely locally on your personal device. By bypassing the cloud entirely, we ensure that absolutely zero bytes of your sensitive files, credentials, or inputs ever transit or reside on external third-party database servers, providing complete and ironclad data privacy compliance.</p>
-              
-              <h2 style="font-size: 1.75rem; font-weight: 700; margin-top: 45px; margin-bottom: 20px; color: #ffffff;">The Paradigm of Browser-Side Processing (Offline-First)</h2>
-              <p style="color: #d4d4d8; margin-bottom: 20px;">For over a decade, traditional web tools have forced users to upload confidential documents, high-resolution media, and raw code segments to remote servers. This conventional server-centric architecture introduces severe cybersecurity vulnerabilities, including the threat of data leakage during transit, unauthorized model-training harvesting, and compliance breaches under global regulatory frameworks. Apex Processing Labs was established to dismantle this paradigm by proving that high-density data operations can be handled with superior speed and total safety right inside your client window.</p>
-              <p style="color: #d4d4d8; margin-bottom: 20px;">By executing calculations in memory buffers, our utilities achieve instantaneous execution times that are entirely independent of network bandwidth caps, server queue latencies, or API subscription fees. Whether you are dealing with massive enterprise tables, highly sensitive commercial contracts, or large raster graphics, our client-side platform gives you immediate, desktop-grade results with absolute confidence.</p>
-              
-              <h2 style="font-size: 1.75rem; font-weight: 700; margin-top: 45px; margin-bottom: 20px; color: #ffffff;">Deep Architectural Foundations & Local Technologies</h2>
-              <p style="color: #d4d4d8; margin-bottom: 15px;">To enable professional processing at scale without relying on a back-end compute cluster, our software engineers have integrated multiple browser runtime subsystems:</p>
-              <ul style="padding-left: 20px; margin-bottom: 30px; color: #d4d4d8;">
-                <li style="margin-bottom: 15px;"><strong style="color: #ffffff;">WebAssembly (WASM) Binary Compilation:</strong> By compiling low-level C++, Rust, and Go codebases directly into WASM bytecode, we run high-performance algorithms (such as lossless image compressors and PDF structure decoders) at near-native execution speeds.</li>
-                <li style="margin-bottom: 15px;"><strong style="color: #ffffff;">HTML5 Canvas & Rasterization Hardware Acceleration:</strong> Our image processing pipelines utilize the local graphics processing unit (GPU) through accelerated Canvas rendering matrices, allowing developers and designers to crop, resize, and vectorize complex layers at 60 frames per second without stutter.</li>
-                <li style="margin-bottom: 15px;"><strong style="color: #ffffff;">Low-Level Web Cryptography API:</strong> Rather than relying on insecure third-party packages, we use the browser's native cryptographic module linked to your hardware's entropy pools to generate cryptographically-secure random values, passwords, and multi-threaded checksum values (SHA-256/MD5).</li>
-                <li style="margin-bottom: 15px;"><strong style="color: #ffffff;">Local Sandbox Isolation:</strong> Our system is completely containerized inside a hardened iframe sandbox. This architecture completely prevents external scripts from accessing your memory buffers, safeguarding your workspace from cross-site scripting (XSS) and clickjacking attacks.</li>
-              </ul>
+        const routeKey = cleanPath || 'dashboard';
+        const seo = resolveRouteSeo(routeKey, matchedArt);
+        const bodyHtml = renderStaticRouteHtml(routeKey, matchedArt);
 
-              <h2 style="font-size: 1.75rem; font-weight: 700; margin-top: 45px; margin-bottom: 20px; color: #ffffff;">Our Premium Web Tools Directories</h2>
-              <ul style="list-style-type: none; padding-left: 0; margin-bottom: 40px;">
-                <li style="margin-bottom: 20px; padding: 20px; background-color: #18181b; border-radius: 8px; border: 1px solid #27272a;"><strong style="color: #ffffff; font-size: 1.15rem; display: block; margin-bottom: 8px;">Document & PDF Optimization Labs:</strong> Reduce PDF size to 100kb/2mb natively, merge separate image portfolios into single document bindings, arrange page orders visually, or sign contracts with dynamic digital signatures.</li>
-                <li style="margin-bottom: 20px; padding: 20px; background-color: #18181b; border-radius: 8px; border: 1px solid #27272a;"><strong style="color: #ffffff; font-size: 1.15rem; display: block; margin-bottom: 8px;">Media & Graphic Laboratories:</strong> Convert JPG/PNG formats to highly compressed next-gen WebP or AVIF images, trace pixel layers into clean scalable vector paths (SVG), crop profiles, or completely scrub camera geolocation and EXIF metadata tags to protect your identity.</li>
-                <li style="margin-bottom: 20px; padding: 20px; background-color: #18181b; border-radius: 8px; border: 1px solid #27272a;"><strong style="color: #ffffff; font-size: 1.15rem; display: block; margin-bottom: 8px;">Developer Operations & Data Tools:</strong> Instantly format and beautify complex JSON, parse structural differences with dynamic side-by-side diffing, audit redirect chains, analyze subnet configurations, formulate XML sitemaps, and convert bulk CSV files into structured JSON.</li>
-                <li style="margin-bottom: 20px; padding: 20px; background-color: #18181b; border-radius: 8px; border: 1px solid #27272a;"><strong style="color: #ffffff; font-size: 1.15rem; display: block; margin-bottom: 8px;">Privacy, SEO & Writing Hubs:</strong> Leverage local natural language models to humanize or summarize text blocks, analyze readability scores, test complex regular expressions, and optimize your page metadata with interactive Google SERP simulators.</li>
-              </ul>
+        html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seo.title)}</title>`);
+        html = html.replace(
+          /<meta\s+name=["']description["']\s+content=["'][^]*?["']\s*\/?>/i,
+          `<meta name="description" content="${escapeHtml(seo.description)}" />`
+        );
+        html = html.replace(
+          /<link\s+rel=["']canonical["']\s+href=["'][^]*?["']\s*\/?>/i,
+          `<link rel="canonical" href="${escapeHtml(seo.canonicalUrl)}" />`
+        );
+        html = html.replace(
+          /<meta\s+property=["']og:title["']\s+content=["'][^]*?["']\s*\/?>/i,
+          `<meta property="og:title" content="${escapeHtml(seo.ogTitle)}" />`
+        );
+        html = html.replace(
+          /<meta\s+property=["']og:description["']\s+content=["'][^]*?["']\s*\/?>/i,
+          `<meta property="og:description" content="${escapeHtml(seo.ogDescription)}" />`
+        );
+        html = html.replace(
+          /<meta\s+property=["']og:url["']\s+content=["'][^]*?["']\s*\/?>/i,
+          `<meta property="og:url" content="${escapeHtml(seo.canonicalUrl)}" />`
+        );
 
-              <h2 style="font-size: 1.75rem; font-weight: 700; margin-top: 45px; margin-bottom: 20px; color: #ffffff;">Zero-Upload Security Compliance Standards</h2>
-              <p style="color: #d4d4d8; margin-bottom: 20px;">For modern enterprises, maintaining compliance with global standards such as GDPR, HIPAA, and CCPA is a paramount operational requirement. Traditional online utility services often constitute a severe compliance liability because the transmission of personal data to an external processor requires explicit data processing agreements (DPAs) and security audits. Apex Processing Labs removes this entire hurdle. Since our software executes 100% within the user's browser, there is no transmission of personal data or files. Your data sovereignty remains entirely within your local security perimeter, making our platform the perfect companion for sensitive administrative tasks, financial audits, and proprietary software development pipelines.</p>
-
-              <h2 style="font-size: 1.75rem; font-weight: 700; margin-top: 45px; margin-bottom: 20px; color: #ffffff;">Frequently Asked Questions (FAQ)</h2>
-              <div style="margin-bottom: 40px; border-bottom: 1px solid #27272a; padding-bottom: 10px;">
-                <p style="font-weight: 600; color: #ffffff; margin-top: 20px;">Q: Are my files or inputs uploaded to any server or cloud database?</p>
-                <p style="color: #a1a1aa; margin-bottom: 15px;">A: Absolutely not. This platform employs a strict serverless, client-side execution blueprint. All operations are handled in local memory buffers. Once you close the tab, the buffer is purged, ensuring absolute data security.</p>
-                
-                <p style="font-weight: 600; color: #ffffff; margin-top: 20px;">Q: Does this platform function without an active internet connection?</p>
-                <p style="color: #a1a1aa; margin-bottom: 15px;">A: Yes! Our advanced Service Worker integration pre-caches the client bundle, so once you visit the dashboard, you can disconnect your network completely and use all core functions in full offline mode.</p>
-
-                <p style="font-weight: 600; color: #ffffff; margin-top: 20px;">Q: Is there any size limitation on files I can process?</p>
-                <p style="color: #a1a1aa; margin-bottom: 15px;">A: The file limits on our platform are governed strictly by your personal computer's system memory (RAM) and the browser's allocated memory boundaries, rather than a restrictive subscription limit.</p>
-
-                <p style="font-weight: 600; color: #ffffff; margin-top: 20px;">Q: How do your WebAssembly tools compare to command-line utilities?</p>
-                <p style="color: #a1a1aa; margin-bottom: 15px;">A: Our compiled WASM modules run at near-native speed, typically within 90-95% of native CLI execution velocities, while providing a beautiful, interactive user interface directly inside your browser.</p>
-
-                <p style="font-weight: 600; color: #ffffff; margin-top: 20px;">Q: Are these utilities free to use for commercial and enterprise purposes?</p>
-                <p style="color: #a1a1aa; margin-bottom: 15px;">A: Yes, our suite is entirely unmetered and free, engineered to support developers, designers, and system administrators worldwide who require high-performance, private workspaces.</p>
-              </div>
-              
-              <h2 style="font-size: 1.75rem; font-weight: 700; color: #ffffff; margin-bottom: 20px;">Explore Our Fully Indexable Suite of Client Utilities:</h2>
-              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-top: 20px;">
-                <a href="/compress-pdf" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Smart PDF Compressor</a>
-                <a href="/webp-converter" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">WebP Image Converter</a>
-                <a href="/json-beautifier" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">JSON Parser & Beautifier</a>
-                <a href="/sitemap-generator" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">XML Sitemap Generator</a>
-                <a href="/seo-optimizer" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">SEO Tag Optimizer</a>
-                <a href="/password-generator" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Shield Vault Generator</a>
-                <a href="/image-to-pdf" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Image to PDF Builder</a>
-                <a href="/join-pdf" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Visual PDF Joiner</a>
-                <a href="/ai-writer" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Local AI Text Writer</a>
-                <a href="/qr-generator" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Interactive QR Encoder</a>
-                <a href="/json-diff" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">JSON Diff Calculator</a>
-                <a href="/secure-hash" style="text-decoration: none; color: #38bdf8; font-weight: 600; padding: 12px; border: 1px solid #27272a; background-color: #18181b; text-align: center; display: block; border-radius: 8px;">Hash Checksum Builder</a>
-              </div>
-            </div>
-          `;
-
-        }
-        // 3. Contact route
-        else if (cleanPath === 'contact') {
-          title = "Contact Us - Apex Utility Labs Support & Operations";
-          desc = "Contact Apex Utility Labs developers and support engineers. Send inquiries, bug reports, feature suggestions, or privacy requests directly.";
-          seoBody = `
-            <article style="max-width: 800px; margin: 0 auto; padding: 45px 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #f4f4f5; line-height: 1.7; background-color: #09090b;">
-              <header style="margin-bottom: 30px; border-bottom: 1px solid #27272a; padding-bottom: 20px;">
-                <span style="text-transform: uppercase; font-size: 0.85rem; font-weight: 700; color: #ef4444; letter-spacing: 0.05em;">Official Support Channel</span>
-                <h1 style="font-size: 2.5rem; font-weight: 800; margin-top: 10px; margin-bottom: 15px; color: #ffffff;">Contact Apex Utility Labs</h1>
-                <p style="font-size: 1.15rem; color: #a1a1aa;">Have a question, feedback, or enterprise inquiry? Reach out directly to our engineering and support team.</p>
-              </header>
-              <section style="margin-bottom: 30px;">
-                <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 12px; color: #ffffff;">Support & Contact Channels</h2>
-                <p style="color: #d4d4d8; margin-bottom: 10px;">For general inquiries, developer feedback, and bug reports: <strong style="color: #38bdf8;">team@apexutility.live</strong></p>
-                <p style="color: #d4d4d8; margin-bottom: 10px;">For security, DMCA, and data privacy rights requests: <strong style="color: #38bdf8;">privacy@apexutility.live</strong></p>
-                <p style="color: #a1a1aa; font-size: 0.95rem;">Typical response timeframe: 24 to 48 business hours.</p>
-              </section>
-              <section style="margin-bottom: 30px; border-top: 1px solid #27272a; padding-top: 25px;">
-                <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 12px; color: #ffffff;">Publisher Attribution</h2>
-                <p style="color: #d4d4d8; margin-bottom: 10px;">Apex Utility Labs is an independent digital tools and webmaster utilities platform providing fast, browser-native, offline-first tools.</p>
-                <p style="color: #a1a1aa; font-size: 0.95rem;">Visit our <a href="/privacy-policy" style="color: #ef4444; text-decoration: underline;">Privacy Policy</a> and <a href="/terms-of-service" style="color: #ef4444; text-decoration: underline;">Terms of Service</a> for complete compliance information.</p>
-              </section>
-            </article>
-          `;
-        }
-        // 4. Tool route
-        else {
-          const toolMeta = getToolMetadata(cleanPath);
-          if (toolMeta) {
-            title = `${toolMeta.title} - Free & Secure | Apex Processing Labs`;
-            desc = toolMeta.desc.substring(0, 155);
-            seoBody = getToolSEOBody(cleanPath, toolMeta.title, toolMeta.desc, toolMeta.tagline, toolMeta.category);
-          }
-        }
-        
-        // Construct canonical tag link URL
-        let canonicalUrl = 'https://apexutility.live';
-        if (matchedArt) {
-          canonicalUrl = `https://apexutility.live/${matchedArt.id}`;
-        } else if (cleanPath && cleanPath !== 'dashboard') {
-          canonicalUrl = `https://apexutility.live/${cleanPath}`;
-        }
-        
-        // Enforce strict stripping of trailing slashes to eliminate duplicate page penalties
-        if (canonicalUrl.endsWith('/') && canonicalUrl !== 'https://apexutility.live') {
-          canonicalUrl = canonicalUrl.slice(0, -1);
-        }
-        
-        const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`;
-        
-        // Dynamically replace head metadata in static index.html
-        html = html.replace(/<title>[^]*?<\/title>/, `<title>${title}</title>`);
-        
-        // Try replacing description
-        if (html.includes('name="description"')) {
-          html = html.replace(/<meta\s+name="description"\s+content="[^]*?"\s*\/?>/, `<meta name="description" content="${desc}" />`);
+        const json = JSON.stringify(seo.schema, null, 2).replace(/<\//g, '<\\/');
+        const schemaTag = `<script id="apex-jsonld-schema" type="application/ld+json">\n${json}\n</script>`;
+        if (/<script\s+[^>]*id=["']apex-jsonld-schema["'][^>]*>[\s\S]*?<\/script>/i.test(html)) {
+          html = html.replace(
+            /<script\s+[^>]*id=["']apex-jsonld-schema["'][^>]*>[\s\S]*?<\/script>/i,
+            schemaTag
+          );
         } else {
-          html = html.replace('</head>', `<meta name="description" content="${desc}" />\n</head>`);
+          html = html.replace('</head>', `${schemaTag}\n</head>`);
         }
-        
-        // Handle Canonical tag injection
-        if (html.includes('rel="canonical"')) {
-          html = html.replace(/<link\s+rel="canonical"\s+href="[^]*?"\s*\/?>/, canonicalTag);
-        } else {
-          html = html.replace('</head>', `${canonicalTag}\n</head>`);
+
+        const markedRootRegex = /<div\s+id=["']root["'][^>]*><!--apex-prerender-start-->[\s\S]*?<!--apex-prerender-end--><\/div>/i;
+        const emptyRootRegex = /<div\s+id=["']root["'][^>]*>\s*<\/div>/i;
+        const replacementRoot = `<div id="root"><!--apex-prerender-start-->${bodyHtml}<!--apex-prerender-end--></div>`;
+        if (markedRootRegex.test(html)) {
+          html = html.replace(markedRootRegex, replacementRoot);
+        } else if (emptyRootRegex.test(html)) {
+          html = html.replace(emptyRootRegex, replacementRoot);
         }
-        
-        // Inject / replace OpenGraph & Twitter title, description, and url properties
-        if (html.includes('property="og:title"')) {
-          html = html.replace(/<meta\s+property="og:title"\s+content="[^]*?"\s*\/?>/, `<meta property="og:title" content="${title}" />`);
-        } else {
-          html = html.replace('</head>', `<meta property="og:title" content="${title}" />\n</head>`);
-        }
-        
-        if (html.includes('property="og:description"')) {
-          html = html.replace(/<meta\s+property="og:description"\s+content="[^]*?"\s*\/?>/, `<meta property="og:description" content="${desc}" />`);
-        } else {
-          html = html.replace('</head>', `<meta property="og:description" content="${desc}" />\n</head>`);
-        }
-        
-        if (html.includes('property="og:url"')) {
-          html = html.replace(/<meta\s+property="og:url"\s+content="[^]*?"\s*\/?>/, `<meta property="og:url" content="${canonicalUrl}" />`);
-        } else {
-          html = html.replace('</head>', `<meta property="og:url" content="${canonicalUrl}" />\n</head>`);
-        }
-        
-        // Dynamically inject body fallback HTML inside <div id="root">
-        if (seoBody) {
-          html = html.replace('<div id="root"></div>', `<div id="root">\n${seoBody}\n</div>`);
-        }
-        
+
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         return res.send(html);
       } catch (err: any) {
