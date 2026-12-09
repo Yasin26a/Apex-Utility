@@ -3,8 +3,8 @@
 
 # (a)  If a Content-Signal = yes, you may collect content for the corresponding
 #      use.
-# (b)  If a Content-Signal = no, you may not collect content for the
-#      corresponding use.
+# (b)  If a Content-Signal = no, you may not collect content for the corresponding
+#      use.
 # (c)  If the website operator does not include a Content-Signal for a
 #      corresponding use, the website operator neither grants nor restricts
 #      permission via Content-Signal with respect to the corresponding use.
@@ -26,11 +26,224 @@
 # BEGIN Cloudflare Managed content
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Disallow: /api/
 Disallow: /debug
 Disallow: /.well-known/
 Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
 Allow: /whop-video-clipping-tool
+Allow: /
+
+# Explicit access for AI search, grounding, assistant fetchers, and model crawlers
+User-agent: GPTBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Claude-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: anthropic-ai
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Claude-Web
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Perplexity-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Googlebot
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Applebot-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: DuckAssistBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Amazonbot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: YouBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: MistralAI-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /
+
+User-agent: cohere-ai
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /api/
+Disallow: /debug
+Disallow: /.well-known/
+Allow: /.well-known/security.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
 Allow: /
 
 Sitemap: https://apexutility.live/sitemap.xml

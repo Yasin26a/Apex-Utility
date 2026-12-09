@@ -1,0 +1,120 @@
+# Apex Utility Labs
+
+> Apex Utility Labs (https://apexutility.live) is a free, zero-login suite of 73 browser-based productivity, PDF, image, developer, SEO, and network diagnostic tools maintained by Yasin Alam (Apex Utility Labs LLC). Core file conversion, PDF compression, EXIF stripping, and code formatting tools execute locally in browser memory without remote file uploads; network tests query public edge/DoH endpoints on demand, and optional AI utilities invoke generation only when explicitly triggered by the user.
+
+- **Website:** https://apexutility.live
+- **Maintainer:** Yasin Alam (Founder & Lead Maintainer)
+- **Legal Entity:** Apex Utility Labs LLC (United States)
+- **Support & Inquiries:** Yasinalam67@gmail.com
+- **Full Documentation Corpus:** [llms-full.txt](https://apexutility.live/llms-full.txt)
+
+## Technical Guides & Documentation
+
+- [Technical Guides & Tutorials Hub](https://apexutility.live/guides): Index of in-depth tutorials and practical workflow playbooks.
+- [Practical Guide to XML Sitemaps, Canonical Alignment & Search Console Verification](https://apexutility.live/xml-sitemaps-2026): Step-by-step instructions for structuring clean XML sitemaps, preventing SPA fallback HTML errors, aligning canonical URLs, and verifying indexing in Google Search Console. (7 min read)
+- [WebP Conversion, Lossy vs. Lossless Compression & EXIF Metadata Stripping](https://apexutility.live/webp-demystified): Learn how client-side HTML5 Canvas WebP encoding shrinks page weight by 26–80%, protects Largest Contentful Paint (LCP), and strips hidden GPS EXIF tags before publishing. (7 min read)
+- [JSON Beautification, Ajv Schema Validation & Structural Diff Workflows](https://apexutility.live/json-ast-diff): Master browser-based JSON formatting, Draft-07 Ajv JSON Schema error debugging, side-by-side staging vs. production diffing, and RFC 4180 CSV conversions. (7 min read)
+- [Diagnosing DNS Propagation, DNSSEC & Bufferbloat Latency in the Browser](https://apexutility.live/dns-latency-diagnostics): Step-by-step troubleshooting for verifying live DNS-over-HTTPS (DoH) records, checking DNSSEC AD validation, benchmarking resolvers, and spotting Wi-Fi bufferbloat. (7 min read)
+
+## PDF & Document Utilities
+
+- [Free Online PDF Compressor - Reduce PDF Size](https://apexutility.live/compress-pdf): Use our free, professional Online PDF Compressor - Reduce PDF Size tool. Everything runs inside your local browser memory to guarantee absolute security.
+- [Free Date Calculator - Add/Subtract Days & Calculate Duration](https://apexutility.live/date-calculator): Use our free, professional Date Calculator - Add/Subtract Days & Calculate Duration tool. 100% private, browser-native development tool with zero data tracking.
+- [Free Image to PDF Converter Online - JPG/PNG to PDF](https://apexutility.live/image-to-pdf): Use our free, professional Image to PDF Converter Online - JPG/PNG to PDF tool. Everything runs inside your local browser memory to guarantee absolute security.
+- [Free PDF Merger Online - Combine PDF Files](https://apexutility.live/join-pdf): Use our free, professional PDF Merger Online - Combine PDF Files tool. All files are processed locally inside your browser with 100% privacy and zero trackers.
+- [Free Passport Photo Maker - Crop & Print Passport Photos](https://apexutility.live/passport-photo): Free Passport Photo Maker - Crop & Print Passport Photos. Create properly sized printable ID assets locally with zero server uploads.
+- [Free PDF Analyst & Document Inspector Online](https://apexutility.live/pdf-analyst): Use our free, professional PDF Analyst & Document Inspector Online tool. Everything runs inside your local browser memory to guarantee absolute security.
+- [Free PDF Form Filler - Fill out PDF Forms Online](https://apexutility.live/pdf-form-filler): Use our free, professional PDF Form Filler - Fill out PDF Forms Online tool. Everything runs inside your local browser memory to guarantee security.
+- [Free Client-Side PDF PII Redactor & Masker - Blackout Sensitive PDF Data](https://apexutility.live/pdf-redactor): Automatically detect and blackout sensitive PII data like SSNs, credit cards, emails, and phone numbers in PDFs 100% client-side with zero server uploads.
+- [Free PDF Signer Online - Draw & Place Electronic Signatures](https://apexutility.live/pdf-signer): Free PDF Signer Online - Draw & Place Electronic Signatures. All files are processed locally inside your browser for document privacy and security.
+- [Unlock Locked PDFs Instantly - 100% Free PDF Password Remover & Decryptor](https://apexutility.live/pdf-unlocker): Unlock password-protected PDFs when you hold the valid password locally in your browser without uploading files.
+- [Free Visual PDF Page Organizer - Reorder, Rotate & Delete Pages](https://apexutility.live/visual-pdf-organizer): Organize PDF pages visually with an interactive thumbnail grid. Reorder, rotate, and export documents locally inside your browser.
+
+## Image, Vector, Audio & Video Utilities
+
+- [Free AI Audio Transcriber - Speech to Text Online](https://apexutility.live/ai-transcriber): Upload audio recordings and leverage modern Speech Recognition and AI models to generate time-coded transcripts directly from your browser workspace.
+- [Free Online Audio Trimmer - Cut & Edit Audio Files](https://apexutility.live/audio-trimmer): Visually edit, crop, and convert audio clips locally. Record and convert video files completely offline inside your browser with absolute user privacy.
+- [Free EXIF Metadata Stripper - Remove Image Metadata](https://apexutility.live/exif-stripper): Use our free, professional EXIF Metadata Stripper - Remove Image Metadata tool. Fast, secure, offline-first processing with zero server uploads.
+- [Free Real-time Favicon & Web Manifest App Generator](https://apexutility.live/favicon-generator): Generate standard cross-platform favicons (16x16, 32x32, 192x192, 512x512) and configure complete web application manifests locally.
+- [Free Online Image Compressor - Compress JPEG, PNG & WebP](https://apexutility.live/image-compressor): Compress JPEG, PNG, and WebP images offline instantly. Enjoy responsive visual previews and export high-fidelity web graphics with zero server uploads.
+- [Free Image Cropper Online - Crop JPG, PNG, GIF, WebP](https://apexutility.live/image-cropper): Crop pictures, lock aspect ratios (16:9, 4:3, 1:1, etc.), scale output pixel dimensions, and fit balanced expansion padding with blurred backgrounds securely.
+- [Free Image Vectorizer - PNG/JPG to SVG Converter](https://apexutility.live/image-vectorizer): Convert PNG, JPEG, and WebP raster images into high-quality scalable SVG vectors offline. Generate stunning visual designs completely offline in your browser.
+- [Free Online Microphone Tester - Live Input & Decibel Check](https://apexutility.live/microphone-tester): Free online microphone tester with live decibel meter and browser loopback playback. High-speed client-side processing guarantees recordings never leave your device.
+- [Free Speaker Test Online - Stereo Balance & Frequency Sweep](https://apexutility.live/speaker-tester): Free online speaker tester for left/right stereo balance and audible frequency sweeps, running completely locally inside your browser.
+- [Free SVG Pattern & Wave Architect - Custom SVG Waves, Mesh Gradients & Geometric UI Backgrounds](https://apexutility.live/svg-pattern-architect): Generate customizable multi-layered SVG waves, vibrant mesh gradients, isometric grids, dot matrices, and seamless geometric UI background patterns.
+- [Free SVG to PNG/JPEG Rasterizer - High-Res SVG Converter](https://apexutility.live/svg-rasterizer): Render or paste raw SVG XML vectors, modify in real-time, scale up to 8x for high-resolution PNG, JPG, or WebP downloads. Drag, preview, and export instantly.
+- [Free Online Video Recorder & Screen Capturer](https://apexutility.live/video-recorder): Record high-definition screen captures and instantly export them into high-quality looping GIFs or WebM video. High-bitrate sound exports with zero watermark.
+- [Free Webcam Check Online](https://apexutility.live/webcam-check): Check your webcam, resolution, aspect ratio, and camera lighting online with zero watermark. Process audio and video feeds locally with zero tracking.
+- [Free WebP Converter Online - Convert WebP to JPG/PNG](https://apexutility.live/webp-converter): Free online WebP converter and PNG image converter. Fine-tune color schemes, design layouts, and export vector graphics with real-time responsive previews.
+- [Free Whop Video Clipping Tool – Clip Videos Online (No Watermark)](https://apexutility.live/whop-video-clipping-tool): Free Whop video clipping tool. Cut videos into vertical 9:16 shorts for TikTok & Reels with auto-crop & captions. Export free with zero watermark.
+
+## Developer, JSON, Security & Formatting Utilities
+
+- [Free Base64 Encoder & Decoder Online - String to Base64](https://apexutility.live/base64-converter): Use our free, professional Base64 Encoder & Decoder Online - String to Base64 tool. 100% private, browser-native development tool with zero data tracking.
+- [Free Case Converter Online - UPPERCASE, lowercase, Title Case](https://apexutility.live/case-converter): Use our free, professional Case Converter Online - UPPERCASE, lowercase, Title Case tool. 100% private, browser-native development tool with zero data tracking.
+- [Free AI Code Explainer & Language Translator - Advanced Syntax Architect](https://apexutility.live/code-explainer): Explain legacy scripts line-by-line, run Big O time/space analyses, or translate code blocks across programming languages locally.
+- [Free Code Snapshot Maker - Create Elegant Code Screenshots](https://apexutility.live/code-snapshot): Generate beautiful, shareable code snapshots inside customizable layouts 100% offline. 100% private, browser-native development tool with zero data tracking.
+- [Free Cron Expression Builder & Cronjob Generator](https://apexutility.live/cron-builder): Free Cron Expression Builder & Cronjob Generator. Build and validate Unix cron schedules directly in your browser.
+- [Free CSV to JSON Converter Online - CSV & JSON Formatting](https://apexutility.live/csv-json-converter): Use our free, professional CSV to JSON Converter Online - CSV & JSON Formatting tool. 100% private, browser-native development tool with zero data tracking.
+- [Free Online JSON Beautifier & Schema Validator](https://apexutility.live/json-beautifier): Seamless online workspace to format unreadable JSON data, debug structural arrays, check code validation and format raw nested structures instantly in your browser.
+- [Free JSON Diff Checker Online - Compare Two JSON Files](https://apexutility.live/json-diff): Use our free, professional JSON Diff Checker Online - Compare Two JSON Files tool. 100% private, browser-native development tool with zero data tracking.
+- [Free Spatial JSON Node Map & Interactive Visual Canvas](https://apexutility.live/json-node-map): Visualize complex JSON objects as interactive 2D node networks. Verify code integrity and format structural data locally with browser-native security.
+- [Free JWT Decoder Online - Parse and Inspect JSON Web Tokens](https://apexutility.live/jwt-decoder): Free JWT Decoder Online - Parse and Inspect JSON Web Tokens. Format, validate, and inspect tokens locally without sending credentials over the network.
+- [Free Lorem Ipsum Generator - Placeholder Text Creator](https://apexutility.live/lorem-generator): Use our free, professional Lorem Ipsum Generator - Placeholder Text Creator tool. 100% private, browser-native development tool with zero data tracking.
+- [Free Markdown & LaTeX Live WYSIWYG Editor & Real-Time Compiler](https://apexutility.live/markdown-compiler): Interactive split-pane WYSIWYG editor that compiles standard Markdown, GitHub-Flavored Markdown (GFM), and LaTeX math equations into HTML.
+- [Free Secure Password Generator - Generate Safe Passwords](https://apexutility.live/password-generator): Use our free, professional Secure Password Generator - Generate Safe Passwords tool. 100% private, browser-native development tool with zero data tracking.
+- [Free QR Code Generator Online - Create High-Res QR Codes](https://apexutility.live/qr-generator): Convert URLs, plain text, email messages, phone numbers, or Wi-Fi security keys into customizable high-resolution QR codes offline. Fast, secure, and offline.
+- [Free Online Regex Tester & Regular Expression Debugger](https://apexutility.live/regex-tester): Use our free, professional Online Regex Tester & Regular Expression Debugger tool. 100% private, browser-native development tool with zero data tracking.
+- [Free REST API Playpen & Client-Side API Testing Client](https://apexutility.live/rest-playpen): Test API endpoints, configure headers, edit payloads, and inspect structured HTTP response data directly in your browser.
+- [Free Rich Text Statistics Tool - Word & Character Counter](https://apexutility.live/rich-text-stats): Analyze characters, words, sentences, reading and speaking metrics with Flesch-Kincaid scale index testing. 100% private, browser-native offline utility.
+- [Free Secure Hash Generator Online - MD5, SHA-256, SHA-512](https://apexutility.live/secure-hash): Use our free, professional Secure Hash Generator Online - MD5, SHA-256, SHA-512 tool. 100% private, browser-native development tool with zero data tracking.
+- [Free SQL Query Formatter & Minifier Online](https://apexutility.live/sql-formatter): Format raw SQL statements (PostgreSQL, MySQL, SQLite, T-SQL, PL/SQL) with custom indentations and syntax highlighting locally.
+
+## SEO, Content & Schema Utilities
+
+- [Free AI Writer Online - Premium AI Copywriting Assistant](https://apexutility.live/ai-writer): Draft high-fidelity articles, professional business emails, or markdown posts. Fast, secure, offline-capable tools with zero document uploads.
+- [Free AI Image Alt-Text Generator - SEO & Accessibility Optimizer](https://apexutility.live/alt-text-generator): Audit and describe visual media to generate descriptive, WCAG 2.2 compliant, search-friendly alternative text (alt text) locally.
+- [Free SEO Competitor Gap Analyzer - Keyword Gap Finder](https://apexutility.live/content-gap): Identify search intents, uncover high-priority missing semantic keywords, analyze head-to-head topical gaps and formulate complete revision playbooks.
+- [Free Content Planner & Editorial Calendar Tool](https://apexutility.live/content-planner): Maximize organic traffic and audit user search intent. Elevate search visibility, optimize web vitals, and audit schema layouts with professional tools.
+- [Free AI Keyword Cluster Tool - Group Keywords for SEO](https://apexutility.live/keyword-cluster): Cluster raw search phrases into precise semantic authority hubs, classify funnel lifecycle intents, and draft ready-to-write article heading frameworks.
+- [Free SEO Meta Tag Auditor & Rich Social Card Previewer](https://apexutility.live/meta-tag-auditor): Paste raw HTML code blocks or test URL structures to audit missing OpenGraph meta tags, mobile viewport settings, and canonical link rules.
+- [Free Redirect Chain & HTTP Header Auditor Online](https://apexutility.live/redirect-auditor): Track URL redirect paths (301, 302, JS, Meta), response headers, latency times, and security headers (HSTS, CSP, X-Frame-Options).
+- [Free Schema.org Structured Data & Google Rich Snippet Builder - FAQ, Article, Product & Local Business JSON-LD](https://apexutility.live/schema-rich-snippet-builder): Build Google-compliant Schema.org structured data JSON-LD for FAQ, Article, Product, HowTo, Local Business, Organization, Recipe, and Event.
+- [Free SEO Analyzer & Page Speed Optimizer Tool](https://apexutility.live/seo-optimizer): Analyze and optimize your copywriting in real-time. Structure your web pages perfectly for search crawlers, index spiders, and social media platforms.
+- [Free XML Sitemap Generator Online - Create Sitemap for Google](https://apexutility.live/sitemap-generator): Create fully customizable, search-compliant XML sitemaps. Elevate search visibility, optimize web vitals, and audit schema layouts with professional tools.
+- [Free AI Social Media Hook Generator - Viral Hook Optimizer](https://apexutility.live/social-hooks): Generate engaging social media hooks for threads, LinkedIn posts, or YouTube scripts based on custom topics and audience angles.
+- [Free SEO URL Slugifier & Link Permalinks Architect](https://apexutility.live/url-slugifier): Convert raw post and page titles into clean, keyword-focused, search-optimized URL slugs. Strip stop words and format permalinks cleanly.
+
+## Network & Speed Diagnostics
+
+- [Free DNS Test & Benchmark - Lookup & Server Speed](https://apexutility.live/dns-test): Free online DNS lookup and DNS-over-HTTPS speed benchmark. Query A, AAAA, MX, NS, TXT and SOA records and compare resolver speed.
+- [Free Internet Speed Test - Download, Upload & Ping](https://apexutility.live/internet-speed-test): Test your internet speed in seconds. Measure download and upload speeds, idle and loaded latency (ping), and jitter locally in your browser.
+- [Free IP Location Lookup - Trace Any IP Address](https://apexutility.live/ip-location): Look up any public IP address or website to find its approximate country, city, ISP, ASN and coordinates with an interactive map.
+- [Free Network Tools Online - Speed, Ping, IP & DNS](https://apexutility.live/network-tools): Fast, private network diagnostics in your browser. Free internet speed test, ping test, what is my IP, DNS lookup and benchmark, and IP geolocation.
+- [Free Ping Test Online - Check Latency & Jitter](https://apexutility.live/ping-test): Measure your network latency (ping) and jitter to edge servers. Fast, live HTTPS round-trip test with min, avg, max and loss tracking.
+- [Free Interactive Subnet CIDR Calculator & Network Planner](https://apexutility.live/subnet-cidr): Calculate IP subnet address ranges, network masks, host limits, broadcast IPs, wildcard masks, and plan CIDR segments visually.
+- [What Is My IP Address? - IPv4, IPv6 & Location](https://apexutility.live/what-is-my-ip): Instantly check your public IPv4 and IPv6 address, ISP, location, ASN and browser info directly from your browser.
+
+## CSS, Design & Financial Utilities
+
+- [Free Modern Bento Grid Composer & Layout Builder](https://apexutility.live/bento-grid): Build and preview modern Bento Grid portfolio layout options, customize column and row spans, backgrounds, borders, and copy responsive code.
+- [Free Bézier Spline Playground & SVG Path Illustrator](https://apexutility.live/bezier-spline): Interactive vector sandbox where you click to place control anchors, manipulating cubic and quadratic Bézier splines directly on a live canvas.
+- [Free Interactive CSS Clip-Path Polygon Architect](https://apexutility.live/clip-path): A visual canvas allowing designers to drag vertices and build custom CSS clip-path shapes (triangles, trapezoids, polygons) with live code export.
+- [Free Color Palette Generator - Hex Code Color Schemes](https://apexutility.live/color-palette): Use our free, professional Color Palette Generator - Hex Code Color Schemes tool. Generate stunning visual designs completely offline in your browser.
+- [Free CSS Glassmorphism & Box Shadow Generator](https://apexutility.live/css-generator): Free CSS Glassmorphism & Box Shadow Generator. Streamline your daily styling workflows with private, client-side design tools.
+- [Free Freelance Billable Rate & Tax Retention Estimator - Calculate Rates & Self-Employment Taxes](https://apexutility.live/freelance-rate-estimator): Calculate target billable hourly rates, day rates, and retainers based on annual expenses, desired profit margins, and self-employment tax structures.
+- [Free Mortgage Refinance & Amortization Schedule Visualizer - Principal vs. Interest & Tax Savings](https://apexutility.live/mortgage-refinance-visualizer): Calculate mortgage refinancing savings, compare current vs new loan terms, analyze full monthly amortization schedules, and break-even timelines.
+- [Free Online Sketchpad & Vector Drawing Board](https://apexutility.live/private-sketchpad): Create diagrams, mockups, flowcharts, and hand-drawn sketches 100% locally and privately. Generate stunning visual designs completely offline in your browser.
+- [Free Interactive Tailwind Grid & Layout Visualizer Sandbox](https://apexutility.live/tailwind-grid): An interactive CSS Grid visualizer where developers can configure rows, columns, gaps, item positions, and responsive breakpoints, generating clean code.
+
+## Trust, Policies & Machine-Readable Discovery
+
+- [About Apex Utility Labs](https://apexutility.live/about-us): Publisher background, local browser privacy architecture, and maintainer profile.
+- [Contact Support](https://apexutility.live/contact): Direct maintainer contact details and issue reporting guidelines.
+- [Privacy Policy](https://apexutility.live/privacy-policy): Client-side execution model, Consent Mode v2, GDPR/CCPA disclosures, and analytics boundaries.
+- [Terms of Service](https://apexutility.live/terms-of-service): Acceptable use rules and AS-IS software terms.
+- [Cookie Policy](https://apexutility.live/cookie-policy): Consent Mode v2 storage categories and ad preferences.
+- [Affiliate Disclosure](https://apexutility.live/affiliate-disclosure): FTC disclosure and editorial independence.
+- [XML Sitemap](https://apexutility.live/sitemap.xml): Canonical URL inventory for search engines and crawlers.
+- [Robots Rules](https://apexutility.live/robots.txt): Crawler directives and Content-Signal permissions.
+- [Full LLMs Reference](https://apexutility.live/llms-full.txt): Detailed capabilities, steps, FAQs, and complete guide text for AI assistants.

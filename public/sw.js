@@ -7,8 +7,8 @@ const PRECACHE_ASSETS = [
   '/index.html'
 ];
 
-// Paths that should always bypass service worker caching (crawlers & ads compliance)
-const BYPASS_PATHS = ['/sitemap.xml', '/robots.txt', '/ads.txt'];
+// Paths that should always bypass service worker caching (crawlers, AI docs & ads compliance)
+const BYPASS_PATHS = ['/sitemap.xml', '/robots.txt', '/ads.txt', '/llms.txt', '/llms-full.txt'];
 
 // Helper to check if a request can be cached by inspecting its URL and protocol
 function isCacheable(request) {

@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "llms": "tsx scripts/generate_llms_txt.ts",
     "prerender": "tsx scripts/prerender_static_pages.ts",
-    "build": "vite build && tsx scripts/prerender_static_pages.ts && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build": "tsx scripts/generate_llms_txt.ts && vite build && tsx scripts/prerender_static_pages.ts && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "lint": "tsc --noEmit"
   },
