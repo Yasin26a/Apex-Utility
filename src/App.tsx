@@ -6317,15 +6317,24 @@ export default function App() {
                                   const match = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
                                   if (match) {
                                     const [, label, href] = match;
-                                    const targetTab = href.replace(/^\/+/, '') as ActiveTab;
+                                    const cleanSlug = href.replace(/^\/+|\/+$/g, '');
+                                    const linkedArticle = AT_LEAST_20_ARTICLES.find(
+                                      (art) => art.id.toLowerCase() === cleanSlug.toLowerCase()
+                                    );
                                     return (
                                       <a
                                         key={idx}
                                         href={href}
                                         onClick={(e) => {
                                           e.preventDefault();
-                                          setReadingArticle(null);
-                                          handleTabChange(targetTab);
+                                          if (linkedArticle) {
+                                            setActiveTab('guides');
+                                            setReadingArticle(linkedArticle);
+                                            navigate(`/${linkedArticle.id}`);
+                                          } else {
+                                            setReadingArticle(null);
+                                            handleTabChange(cleanSlug as ActiveTab);
+                                          }
                                         }}
                                         className={`underline font-semibold transition-colors ${
                                           readTheme === 'parchment'
