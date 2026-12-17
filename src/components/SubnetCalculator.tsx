@@ -265,10 +265,10 @@ export default function SubnetCalculator() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-500 uppercase">Network Engineer Toolbox</span>
-          <h2 className="text-2xl font-extrabold text-white tracking-tight font-sans flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans flex items-center gap-2">
             <Network className="w-6 h-6 text-emerald-400" />
             Subnet CIDR Calculator
-          </h2>
+          </h1>
           <p className="text-zinc-400 text-xs sm:text-sm">
             Interactive visual IPv4 subnet calculations, binary bit dissection, wildcard masks, and hierarchical subnet planners.
           </p>

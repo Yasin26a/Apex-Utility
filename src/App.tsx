@@ -2414,9 +2414,9 @@ export default function App() {
           >
             <BrandingLogo size={42} className="shrink-0 drop-shadow-[0_0_12px_rgba(239,68,68,0.4)]" />
             <div>
-              <h1 className="font-bold text-lg leading-tight tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+              <span className="block font-bold text-lg leading-tight tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
                 Apex Utility Labs
-              </h1>
+              </span>
               <span className="text-[10px] font-mono font-medium text-red-500/80 block tracking-wider uppercase">
                 Pro Webmaster Tools
               </span>
@@ -5064,15 +5064,24 @@ export default function App() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <span className="text-[10px] font-mono font-bold tracking-widest text-[#cf1544] uppercase">Editorial Documentation &amp; Workflows</span>
-                    <motion.h1
-                      id="compliance-directory-header"
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.6, ease: "easeOut" }}
-                      className="text-2xl font-extrabold text-white tracking-tight"
-                    >
-                      Apex Technical Guides &amp; Playbooks
-                    </motion.h1>
+                    {readingArticle ? (
+                      <h2
+                        id="compliance-directory-header"
+                        className="text-2xl font-extrabold text-white tracking-tight"
+                      >
+                        Apex Technical Guides &amp; Playbooks
+                      </h2>
+                    ) : (
+                      <motion.h1
+                        id="compliance-directory-header"
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, ease: "easeOut" }}
+                        className="text-2xl font-extrabold text-white tracking-tight"
+                      >
+                        Apex Technical Guides &amp; Playbooks
+                      </motion.h1>
+                    )}
                     <p className="text-slate-400 text-xs sm:text-sm">
                       Step-by-step documentation, real configuration examples, and FAQs for XML sitemaps, PDF compression, image optimization, and network diagnostics.
                     </p>
@@ -6742,14 +6751,19 @@ export default function App() {
                             Published: {readingArticle.publishDate} • Complete Reading Guide
                           </div>
                           <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                            {readingArticle.relatedTools && readingArticle.relatedTools.slice(0, 3).map((tool) => (
-                              <button
+                            {readingArticle.relatedTools && readingArticle.relatedTools.map((tool) => (
+                              <a
                                 key={tool.slug}
-                                onClick={() => { setReadingArticle(null); handleTabChange(tool.slug); }}
+                                href={`/${tool.slug}`}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setReadingArticle(null);
+                                  handleTabChange(tool.slug);
+                                }}
                                 className="flex-1 md:flex-initial py-2.5 px-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-lg text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                <ArrowRight className="w-3.5 h-3.5" /> Open {tool.label}
-                              </button>
+                                <ArrowRight className="w-3.5 h-3.5" /> Open {tool.label} Tool
+                              </a>
                             ))}
                              <button
                               onClick={() => handleDownloadPDF(readingArticle)}
@@ -7201,7 +7215,18 @@ export default function App() {
 
           {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && (
             <>
-              <ToolLandingIsland toolId={activeTab} onTabChange={handleTabChange} />
+              <ToolLandingIsland
+                toolId={activeTab}
+                onTabChange={handleTabChange}
+                onOpenGuide={(guideId) => {
+                  const matched = AT_LEAST_20_ARTICLES.find((a) => a.id === guideId);
+                  if (matched) {
+                    setActiveTab('guides');
+                    setReadingArticle(matched);
+                    navigate(`/${matched.id}`);
+                  }
+                }}
+              />
               <ContextualSEOSection activeTab={activeTab} />
             </>
           )}

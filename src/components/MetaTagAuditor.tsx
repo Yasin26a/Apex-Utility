@@ -292,10 +292,10 @@ export default function MetaTagAuditor() {
               </span>
               <span className="text-[11px] text-slate-500 font-mono">v1.1</span>
             </div>
-            <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
               <Layers className="w-5 h-5 text-indigo-400" />
               Meta Tag Auditor
-            </h1>
+            </h2>
           </div>
 
           {/* Toggle Scan Mode */}

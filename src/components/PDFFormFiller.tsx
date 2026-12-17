@@ -253,7 +253,7 @@ export default function PDFFormFiller() {
                 {/* Visual template indicators for a generic form layout to make it look highly intuitive */}
                 <div className="absolute inset-0 p-8 flex flex-col justify-between opacity-15 pointer-events-none select-none text-zinc-800 text-left">
                   <div className="space-y-4">
-                    <h1 className="text-xl font-bold">W-9 DEPARTMENT OF TREASURY</h1>
+                    <h2 className="text-xl font-bold">W-9 DEPARTMENT OF TREASURY</h2>
                     <div className="border border-zinc-400 p-3 h-10">1. LEGAL NAME OR BUSINESS ENTITY</div>
                     <div className="border border-zinc-400 p-3 h-10">2. FEDERAL CLASSIFICATION (CHECK ONE)</div>
                     <div className="border border-zinc-400 p-3 h-10">3. ADRESS STATE AND POSTAL CODE</div>

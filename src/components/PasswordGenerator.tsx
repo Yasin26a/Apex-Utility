@@ -496,9 +496,9 @@ export default function PasswordGenerator() {
             <Key className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <h1 className="font-heading text-xl sm:text-2xl font-black text-white uppercase tracking-wider">
+            <h2 className="font-heading text-xl sm:text-2xl font-black text-white uppercase tracking-wider">
               Shield Vault Compiler
-            </h1>
+            </h2>
             <p className="font-mono text-[10px] text-zinc-500">
               SECURE ENVELOPE OPERATIONAL SYSTEM / PASSWORD & PASSPHRASE GENERATION
             </p>

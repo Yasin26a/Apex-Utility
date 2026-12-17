@@ -807,10 +807,10 @@ export default function PrivateSketchpad() {
               </span>
             )}
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
             <PenTool className="w-5 h-5 text-amber-400" />
             {t.navigation.privateSketchpad}
-          </h1>
+          </h2>
           <p className="text-xs text-zinc-400">
             {t.navigation.privateSketchpadDesc}. Fully sandboxed vector editor for flowcharts, UI mockups, and hand-drawn architecture sketches.
           </p>

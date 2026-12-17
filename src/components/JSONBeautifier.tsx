@@ -311,9 +311,9 @@ export default function JSONBeautifier() {
           <Cpu className="w-3.5 h-3.5" />
           <span>Structural Validator & Ajv Core Active</span>
         </div>
-        <h1 className="font-heading text-3xl font-black text-white tracking-tight">
+        <h2 className="font-heading text-3xl font-black text-white tracking-tight">
           Format Unreadable JSON Data & Schema Validator
-        </h1>
+        </h2>
         <p className="font-sans text-sm text-[#94a3b8] max-w-3xl leading-relaxed">
           The premium Swiss developer workstation. Beautify raw nested database packets, run instant structural validations, and enforce strict, fully-offline constraints using modern draft schemas backed by <code className="bg-zinc-900 px-1.5 py-0.5 rounded text-rose-450 font-mono text-xs">ajv</code> compiler engines.
         </p>

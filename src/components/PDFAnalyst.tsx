@@ -399,9 +399,9 @@ export default function PDFAnalyst() {
       }
       if (trimmed.startsWith('# ')) {
         elements.push(
-          <h1 key={`h1-${idx}`} className="text-base font-heading font-black text-white mt-6 mb-2.5 first:mt-0">
+          <h2 key={`h1-${idx}`} className="text-base font-heading font-black text-white mt-6 mb-2.5 first:mt-0">
             {formatLineInline(trimmed.replace('# ', ''))}
-          </h1>
+          </h2>
         );
         return;
       }
@@ -499,9 +499,9 @@ export default function PDFAnalyst() {
             </span>
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           </div>
-          <h1 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-2">
             AI Document & PDF Q&A Analyst
-          </h1>
+          </h2>
           <p className="font-sans text-xs text-[#94a3b8] max-w-2xl leading-relaxed">
             Upload enterprise PDFs, datasheets, reports, or formatted raw texts to perform semantic audits. Access real-time conversational Q&A backed by the high token capacity of Gemini 3.5.
           </p>

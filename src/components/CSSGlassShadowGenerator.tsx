@@ -187,10 +187,10 @@ box-shadow: ${insetStr}${shadowOffsetX}px ${shadowOffsetY}px ${shadowBlur}px ${s
       {!clearInterface && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 beveled-panel bg-neutral-950/40 border border-neutral-900 rounded-2xl">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
               <Layers className="w-6 h-6 text-brand" />
               CSS Glassmorphism &amp; Shadow Generator
-            </h2>
+            </h1>
             <p className="text-xs sm:text-sm text-neutral-400 mt-1">
               Design highly responsive CSS depth parameters, preview live interactive variations offline, and copy production-ready code blocks.
             </p>

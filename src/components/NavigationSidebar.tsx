@@ -323,9 +323,9 @@ export default function NavigationSidebar({ activeTab, onTabChange, isMobileOpen
               <img src="/favicon.svg" alt="APEX Logo" className="w-full h-full p-0.5 object-contain transition-transform duration-500 group-hover:scale-110" referrerPolicy="no-referrer" />
             </div>
             <div className="flex items-center relative">
-              <h1 className="font-heading font-black text-base tracking-wider uppercase color-shift-text-3d select-none">
+              <span className="block font-heading font-black text-base tracking-wider uppercase color-shift-text-3d select-none">
                 {secretDevMode ? '🌌 APEX MATRIX' : 'APEX UTILITY'}
-              </h1>
+              </span>
               {/* Invisible Secret Toggle Overlay */}
               <button
                 type="button"

@@ -254,7 +254,7 @@ export default function Base64Converter() {
             </div>
             <div>
               <span className="text-xs font-mono text-cyan-400 tracking-widest block uppercase">Apex Utilities Studio</span>
-              <h1 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{t.navigation.base64Converter}</h1>
+              <h2 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{t.navigation.base64Converter}</h2>
             </div>
           </div>
           <p className="text-sm text-gray-400 mt-2 max-w-xl">

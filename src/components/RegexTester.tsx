@@ -462,7 +462,7 @@ func main() {
             </div>
             <div>
               <span className="text-xs font-mono text-rose-400 tracking-widest block uppercase">Apex Signals Studio</span>
-              <h1 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{t.navigation.regexTester}</h1>
+              <h2 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{t.navigation.regexTester}</h2>
             </div>
           </div>
           <p className="text-sm text-gray-400 mt-2 max-w-xl">

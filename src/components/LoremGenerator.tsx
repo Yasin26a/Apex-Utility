@@ -360,10 +360,10 @@ export default function LoremGenerator() {
               MOCKUP ENGINE
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
             <AlignLeft className="w-6 h-6 text-sky-400" />
             {t.navigation.loremGenerator}
-          </h1>
+          </h2>
           <p className="text-xs text-slate-400 mt-1 max-w-xl">
             {t.navigation.loremGeneratorDesc}
           </p>

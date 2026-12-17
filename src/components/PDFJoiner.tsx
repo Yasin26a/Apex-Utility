@@ -639,9 +639,9 @@ export default function PDFJoiner() {
             <span className="w-2 h-2 rounded-full bg-brand led-active animate-pulse" />
             <h2 className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">Workspace Terminal B-4</h2>
           </div>
-          <h1 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-3">
+          <h2 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-3">
             <Layers className="w-8 h-8 text-brand" /> PDF JOINER DECK
-          </h1>
+          </h2>
           <p className="text-zinc-400 text-xs mt-1 max-w-xl">
             Synthesize, rearrange, rotate, duplicate, and merge multiple standalone PDF documents into a single integrated output with absolute offline client-side safety.
           </p>

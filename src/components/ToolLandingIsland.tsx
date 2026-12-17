@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { ActiveTab } from '../types';
 import { getLandingPageConfig } from '../utils/seoLandingPages';
 import { getToolDeepDive } from '../utils/toolDescriptions';
+import { getRelatedGuideForTool } from '../utils/guideMapping';
 import AdSlot from './AdSlot';
-import { HelpCircle, ChevronRight, BookOpen, Layers, Sparkles, ExternalLink } from 'lucide-react';
+import { HelpCircle, ChevronRight, BookOpen, Layers, Sparkles, ExternalLink, ArrowRight } from 'lucide-react';
 
 interface ToolLandingIslandProps {
   toolId: ActiveTab;
   onTabChange?: (tab: ActiveTab) => void;
+  onOpenGuide?: (guideId: string) => void;
 }
 
 const NETWORK_TOOL_IDS = new Set<ActiveTab>([
@@ -32,9 +34,10 @@ const AI_TOOL_IDS = new Set<ActiveTab>([
   'alt-text-generator'
 ]);
 
-export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIslandProps) {
+export default function ToolLandingIsland({ toolId, onTabChange, onOpenGuide }: ToolLandingIslandProps) {
   const config = getLandingPageConfig(toolId);
   const deepDive = getToolDeepDive(toolId, config);
+  const relatedGuide = getRelatedGuideForTool(toolId);
   const [openFaqs, setOpenFaqs] = useState<Record<number, boolean>>({ 0: true });
 
   const toggleFaq = (index: number) => {
@@ -200,6 +203,35 @@ export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIs
         </div>
       </div>
 
+      {/* Related Guide Cross-Link */}
+      <div className="p-5 rounded-xl border border-brand/25 bg-zinc-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-brand font-bold">
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Related Guide &middot; {relatedGuide.readTime}</span>
+          </div>
+          <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+            {relatedGuide.title}
+          </h3>
+          <p className="text-xs text-zinc-400 leading-relaxed max-w-2xl">
+            {relatedGuide.summary}
+          </p>
+        </div>
+        <a
+          href={`/${relatedGuide.id}`}
+          onClick={(e) => {
+            if (onOpenGuide) {
+              e.preventDefault();
+              onOpenGuide(relatedGuide.id);
+            }
+          }}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-brand/15 hover:bg-brand/25 border border-brand/30 text-white text-xs font-bold shrink-0 transition-colors"
+        >
+          <span>Related Guide</span>
+          <ArrowRight className="w-3.5 h-3.5 text-brand" />
+        </a>
+      </div>
+
       {/* Related Tools Navigation */}
       {onTabChange && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded border border-zinc-900/40 bg-zinc-950/10">
@@ -208,15 +240,18 @@ export default function ToolLandingIsland({ toolId, onTabChange }: ToolLandingIs
           </span>
           <div className="flex flex-wrap gap-2 justify-center">
             {config.relatedTools.map((related, idx) => (
-              <button
+              <a
                 key={idx}
-                type="button"
-                onClick={() => onTabChange(related.tab)}
+                href={`/${related.tab}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onTabChange(related.tab);
+                }}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-mono border border-zinc-800 text-zinc-400 hover:text-brand hover:border-brand/40 bg-zinc-950 transition-all cursor-pointer"
               >
                 <span>{related.label}</span>
                 <ExternalLink className="w-2.5 h-2.5" />
-              </button>
+              </a>
             ))}
           </div>
         </div>

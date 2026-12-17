@@ -234,9 +234,9 @@ export default function AIWriter() {
           <BookOpen className="w-3.5 h-3.5 text-indigo-400" />
           <span>Gemini AI Copywriting Engine Active</span>
         </div>
-        <h1 className="font-heading text-3xl font-black text-white tracking-tight">
+        <h2 className="font-heading text-3xl font-black text-white tracking-tight">
           Apex Professional AI Writer & Copywriter
-        </h1>
+        </h2>
         <p className="font-sans text-sm text-[#94a3b8] max-w-3xl leading-relaxed">
           The ultimate utility suite workspace for modern copycrafting. Instruct our sever-side engine to author brilliant content blocks, emails, or markdown posts. Paste background reference facts, switches tone profiles live, or refine outputs instantly with advanced, context-aware command prompts.
         </p>

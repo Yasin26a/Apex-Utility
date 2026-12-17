@@ -592,10 +592,10 @@ export default function ImageCropper() {
               GPU HARDENED
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
             <Crop className="w-6 h-6 text-violet-400" />
             {t.navigation.imageCropper}
-          </h1>
+          </h2>
           <p className="text-xs text-slate-400 mt-1 max-w-xl">
             {t.navigation.imageCropperDesc}
           </p>

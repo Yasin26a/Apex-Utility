@@ -338,7 +338,7 @@ export default function ImageCompressor() {
             </div>
             <div>
               <span className="text-xs font-mono text-emerald-400 tracking-widest block uppercase">Apex Optimizer Deck</span>
-              <h1 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">Image Compressor Studio</h1>
+              <h2 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">Image Compressor Studio</h2>
             </div>
           </div>
           <p className="text-sm text-gray-400 mt-2 max-w-xl">

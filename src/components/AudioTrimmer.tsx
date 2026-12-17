@@ -858,7 +858,7 @@ export default function AudioTrimmer() {
             </div>
             <div>
               <span className="text-xs font-mono text-indigo-400 tracking-widest block uppercase">Apex Media Tools</span>
-              <h1 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{l.title}</h1>
+              <h2 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{l.title}</h2>
             </div>
           </div>
           <p className="text-sm text-gray-400 mt-2 max-w-xl">

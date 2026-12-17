@@ -523,9 +523,9 @@ export default function ImageToPDF() {
           <span className="text-zinc-600 font-mono text-xs">/</span>
           <span className="text-zinc-400 font-mono text-xs font-bold uppercase">Merge Module</span>
         </div>
-        <h1 className="font-heading text-3xl font-black text-white tracking-tight">
+        <h2 className="font-heading text-3xl font-black text-white tracking-tight">
           Enterprise JPG/PNG to PDF Converter
-        </h1>
+        </h2>
         <p className="font-sans text-sm text-[#94a3b8] max-w-2xl leading-relaxed mt-1">
           Arrange, rotate, and merge multiple raster files (PNG, JPG, JPEG) into a singular, highly optimized PDF document. Full offline compliance — nothing uploads to any cloud servers.
         </p>

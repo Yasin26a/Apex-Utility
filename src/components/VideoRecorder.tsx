@@ -740,9 +740,9 @@ export default function VideoRecorder({ mode = 'all' }: { mode?: 'all' | 'screen
             </span>
             <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
           </div>
-          <h1 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-2">
             Loom-Style Screen & Camera Recorder
-          </h1>
+          </h2>
           <p className="font-sans text-xs text-[#94a3b8] max-w-2xl leading-relaxed">
             Record high-definition video assets directly and privately in your sandbox. Superimpose active webcam bubbles onto screen captures, mix multi-device hardware micro-tracks in real-time, and download lossless WebM reels instantly.
           </p>

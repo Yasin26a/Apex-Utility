@@ -455,7 +455,7 @@ export default function PDFSigner() {
                 {/* Simulated contract document lines */}
                 <div className="absolute inset-0 p-8 flex flex-col justify-between opacity-15 pointer-events-none select-none text-zinc-800 text-left">
                   <div className="space-y-4">
-                    <h1 className="text-xl font-bold">MUTUAL SERVICES AGREEMENT</h1>
+                    <h2 className="text-xl font-bold">MUTUAL SERVICES AGREEMENT</h2>
                     <p className="text-xs">The parties agree that security compliance rules are respected across all dynamic client pipelines, local encryption algorithms, and custom asset conversion modules.</p>
                     <div className="h-2 w-full bg-zinc-800 rounded"></div>
                     <div className="h-2 w-5/6 bg-zinc-800 rounded"></div>

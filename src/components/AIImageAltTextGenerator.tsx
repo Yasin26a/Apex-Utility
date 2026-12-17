@@ -201,9 +201,9 @@ export default function AIImageAltTextGenerator() {
           <Sparkles className="w-3.5 h-3.5" />
           Powered by Gemini 3.5 Flash Multimodal AI
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           AI Image Alt-Text Generator
-        </h1>
+        </h2>
         <p className="mt-2 text-md text-slate-600 max-w-2xl mx-auto">
           Audit your visual media on-the-fly. Upload any image to instantly generate descriptive, search-engine optimized (SEO) alternative text attributes, custom semantic filenames, and accessibility compliance diagnostics.
         </p>

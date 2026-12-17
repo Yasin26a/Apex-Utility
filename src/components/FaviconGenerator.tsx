@@ -417,9 +417,9 @@ export default function FaviconGenerator() {
             <Sparkles className="w-3.5 h-3.5 animate-pulse" />
             <span>Interactive Assets Suite</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-white mb-2">
+          <h2 className="text-3xl font-bold tracking-tight text-white mb-2">
             Real-time Favicon & Web Manifest App Generator
-          </h1>
+          </h2>
           <p className="text-zinc-400 max-w-2xl text-sm leading-relaxed">
             Generate pixel-perfect icons for responsive desktop browser tabs, Apple mobile devices, and Android Progressive Web Apps. Live preview layouts and download standard formats instantly.
           </p>

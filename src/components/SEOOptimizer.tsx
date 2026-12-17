@@ -1328,7 +1328,7 @@ export default function SEOOptimizer() {
             </div>
             <div>
               <span className="text-xs font-mono text-emerald-400 tracking-widest block uppercase">Apex Marketing Studio</span>
-              <h1 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{t.navigation.seoOptimizer}</h1>
+              <h2 className="text-3xl font-sans font-medium tracking-tight text-white mb-1">{t.navigation.seoOptimizer}</h2>
             </div>
           </div>
           <p className="text-sm text-gray-400 mt-2 max-w-xl">

@@ -331,9 +331,9 @@ export default function ExifMetadataStripper() {
             </span>
             <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
           </div>
-          <h1 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="font-heading text-3xl font-black text-white tracking-tight flex items-center gap-2">
             Privacy EXIF Inspector & Stripper
-          </h1>
+          </h2>
           <p className="font-sans text-xs text-[#94a3b8] max-w-2xl leading-relaxed">
             Protect your online footprint. Inspect hidden capture devices, coordinates, and system parameters inside image documents, then wipe metadata headers with canvas re-rendering before downloading.
           </p>

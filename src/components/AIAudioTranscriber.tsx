@@ -482,9 +482,9 @@ export default function AIAudioTranscriber() {
             <span className="p-2 rounded-xl bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400">
               <Mic className="h-5 w-5" />
             </span>
-            <h1 id="ai-audio-transcriber-title" className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            <h2 id="ai-audio-transcriber-title" className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
               AI Audio Transcriber
-            </h1>
+            </h2>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 flex items-center gap-1">
               <Sparkles className="h-3 w-3" /> Powered by Gemini
             </span>

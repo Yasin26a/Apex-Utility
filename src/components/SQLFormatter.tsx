@@ -283,10 +283,10 @@ export default function SQLFormatter() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-500 uppercase">Database Suite</span>
-          <h2 className="text-2xl font-extrabold text-white tracking-tight font-sans flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-white tracking-tight font-sans flex items-center gap-2">
             <Database className="w-6 h-6 text-emerald-400 animate-pulse" />
             SQL Query Formatter & Minifier
-          </h2>
+          </h1>
           <p className="text-zinc-400 text-xs sm:text-sm">
             Format unreadable SQL queries into structured, syntax-highlighted blocks or compress them instantly for efficient database query logging.
           </p>

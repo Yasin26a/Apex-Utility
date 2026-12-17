@@ -398,10 +398,10 @@ export default function CodeSnapshot() {
               PREMIUM DEVELOPER STUDIO
             </span>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
             <Laptop className="w-5 h-5 text-emerald-400" />
             Code Snapshot Canvas
-          </h1>
+          </h2>
           <p className="text-xs text-zinc-400">
             Design elegant, presentation-ready code tiles beautifully styled for social feeds, documentation, or presentations. 
           </p>
