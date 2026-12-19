@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useMotionTemplate, AnimatePresence } from 'motion/react';
 import { FileDown, Image, Sparkles, Braces, ArrowRight, ShieldCheck, Zap, Globe, Cpu, Clock, Download, CheckCircle, FileText, FileImage, Trash2, Camera, Loader2, Search, Copy, Check, Info, Activity, AlertCircle, Layers, ChevronLeft, ChevronRight, GripVertical, Minus, Plus, RotateCcw, Settings, ArrowLeft, Upload, Database, QrCode, Scale, FileCode, Sliders, GitPullRequest, LayoutGrid, List, Hash, Palette, Gauge, Binary, Regex, ArrowLeftRight, Shrink, Pin, Volume2, Mic, Eye, Video, PenTool, History, Type, Lock, ShieldAlert, TrendingUp, Heart, Network, Layout } from 'lucide-react';
 import { ActiveTab } from '../types';
-import { AlignLeft, Crop, Calendar, HelpCircle, ChevronDown, ChevronUp, X, Scissors } from 'lucide-react';
+import { AlignLeft, Crop, Calendar, HelpCircle, ChevronDown, ChevronUp, X, Scissors, MessageCircle } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import { getRecentOperations, getSessionDownloadUrl, RecentOperation } from '../utils/recentOperations';
 import DashboardCaptureModal from './DashboardCaptureModal';
@@ -1042,6 +1042,19 @@ export const DEFAULT_CARDS: DashboardCard[] = [
     buttonLabel: 'Test Speakers',
     colSpan: 1,
     heightLevel: 2
+  },
+  {
+    id: 'whatsapp-link-generator',
+    title: 'WhatsApp Direct Link & Message Generator',
+    desc: 'Create official wa.me direct chat links with optional pre-filled messages and scannable QR codes right in your browser.',
+    tagline: 'Generate click-to-chat links and downloadable QR codes locally.',
+    category: 'Everyday Utilities',
+    categoryIcon: 'MessageCircle',
+    cardIcon: 'MessageCircle',
+    textClass: 'text-emerald-400 font-bold',
+    buttonLabel: 'Open Link Generator',
+    colSpan: 1,
+    heightLevel: 2
   }
 ];
 
@@ -1084,7 +1097,8 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   Heart: Heart,
   Network: Network,
   Layout: Layout,
-  Zap: Zap
+  Zap: Zap,
+  MessageCircle: MessageCircle
 };
 
 const recentToolsLabels = {
@@ -2602,7 +2616,8 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                     glowColor: 'from-violet-500/5',
                     cards: claimCards(card =>
                       card.category === 'Design & Signals' ||
-                      card.category === 'Graphics & Design'
+                      card.category === 'Graphics & Design' ||
+                      card.category === 'Everyday Utilities'
                     )
                   },
                   {

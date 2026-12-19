@@ -82,6 +82,7 @@ export const SEO_H1_MAPPING: Record<ActiveTab, string> = {
   'what-is-my-ip': 'What Is My IP Address? - IPv4, IPv6 & Location',
   'dns-test': 'Free DNS Test & Benchmark - Lookup & Server Speed',
   'ip-location': 'Free IP Location Lookup - Trace Any IP Address',
+  'whatsapp-link-generator': 'WhatsApp Direct Link & Message Generator',
   'not-found': 'Page Not Found | Apex Utility Labs',
 };
 
@@ -165,5 +166,6 @@ export const SEO_DESC_MAPPING: Partial<Record<ActiveTab, string>> = {
   'what-is-my-ip': 'Instantly check your public IPv4 and IPv6 address, ISP, location, ASN and browser info directly from your browser.',
   'dns-test': 'Free online DNS lookup and DNS-over-HTTPS speed benchmark. Query A, AAAA, MX, NS, TXT and SOA records and compare resolver speed.',
   'ip-location': 'Look up any public IP address or website to find its approximate country, city, ISP, ASN and coordinates with an interactive map.',
+  'whatsapp-link-generator': 'Generate free official wa.me WhatsApp direct chat links and custom pre-filled message QR codes directly in your browser. No login or number storage required.',
   'not-found': 'The requested page could not be found on Apex Utility Labs. Browse our browser-based PDF, developer, media, and network tools or technical guides.',
 };

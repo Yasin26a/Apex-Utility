@@ -291,6 +291,7 @@ const PDFSigner = lazy(() => import('./components/PDFSigner'));
 const CronBuilder = lazy(() => import('./components/CronBuilder'));
 const JWTDecoder = lazy(() => import('./components/JWTDecoder'));
 const FaviconGenerator = lazy(() => import('./components/FaviconGenerator'));
+const WhatsAppLinkGenerator = lazy(() => import('./components/WhatsAppLinkGenerator'));
 const BentoGridComposer = lazy(() => import('./components/BentoGridComposer'));
 const TailwindGridVisualizer = lazy(() => import('./components/TailwindGridVisualizer'));
 const ClipPathArchitect = lazy(() => import('./components/ClipPathArchitect'));
@@ -3516,6 +3517,31 @@ export default function App() {
                 </div>
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading Favicon Generator...</div>}>
                   <FaviconGenerator />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'whatsapp-link-generator' && (
+              <motion.div key="whatsapp-link-generator" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-400 uppercase">Everyday Utilities</span>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-sans">WhatsApp Direct Link &amp; Message Generator</h1>
+                  <p className="text-slate-400 text-xs sm:text-sm max-w-2xl">Generate official click-to-chat links, pre-filled messages, and scannable PNG QR codes completely locally in your browser.</p>
+                </div>
+                <Suspense fallback={<div className="text-white font-mono text-xs">Loading WhatsApp Link Generator...</div>}>
+                  <WhatsAppLinkGenerator
+                    onOpenQrGenerator={() => handleTabChange('qr-generator')}
+                    onOpenGuide={() => {
+                      const matched = AT_LEAST_20_ARTICLES.find((a) => a.id === 'cryptographic-hashing-passwords-jwt');
+                      if (matched) {
+                        setActiveTab('guides');
+                        setReadingArticle(matched);
+                        navigate(`/${matched.id}`);
+                      } else {
+                        handleTabChange('guides');
+                      }
+                    }}
+                  />
                 </Suspense>
               </motion.div>
             )}
@@ -7181,7 +7207,7 @@ export default function App() {
 
           </AnimatePresence>
 
-          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && (
+          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && activeTab !== 'whatsapp-link-generator' && (
             <>
               <ToolLandingIsland
                 toolId={activeTab}

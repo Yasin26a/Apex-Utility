@@ -945,6 +945,45 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       { label: 'DNS Test & Benchmark', tab: 'dns-test' as const },
       { label: 'Subnet CIDR Calculator', tab: 'subnet-cidr' as const }
     ]
+  },
+  'whatsapp-link-generator': {
+    title: 'WhatsApp Direct Link & Message Generator | Apex Utility Labs',
+    headline: 'How to Format a WhatsApp Direct Link',
+    subheadline: 'Generate official wa.me click-to-chat URLs with optional pre-filled messages and downloadable PNG QR codes locally in your browser.',
+    introParagraph: 'Create official click-to-chat links using the https://wa.me/<countrycode><number> format with automatic digit sanitization, safe URL encoding via encodeURIComponent, and a scannable 512x512 QR code preview. Everything runs locally in your browser—phone numbers and messages are never stored or sent to our servers.',
+    benefits: [
+      'Small Business Order Links: Attach a pre-filled order message to product pages, invoices, or flyers so customers can reach out in one tap.',
+      'Social Media Bio Links: Place a clean wa.me link in Instagram bios, LinkedIn profiles, or email signatures without exposing messy formatting.',
+      'Quick One-Time Chats: Message delivery drivers, vendors, or marketplace sellers directly without cluttering your phone contacts.'
+    ],
+    howToSteps: [
+      'Choose a country calling code and enter the recipient phone number (spaces, +, dashes, parentheses, and leading zeros are stripped automatically).',
+      'Optionally type a starter message or click Customer Support, Product Order, or Meeting Follow-up to populate sample text.',
+      'Copy the generated wa.me link, tap Open Chat to test it, or click Download QR (PNG) to save a print-ready QR code.'
+    ],
+    faqs: [
+      {
+        question: 'Does this tool save or track my phone number?',
+        answer: 'No. All link formatting, URL encoding, and QR code rendering run locally in your browser memory. Phone numbers and pre-filled messages are never logged, saved, or transmitted to our servers.'
+      },
+      {
+        question: 'Can I use this link in an Instagram bio or email signature?',
+        answer: 'Yes. Because the output uses the official https://wa.me/ click-to-chat format, it works reliably in Instagram bios, Linktree profiles, email signatures, landing page buttons, PDF brochures, and printed flyers.'
+      },
+      {
+        question: "Why shouldn't I include a leading zero after the country code?",
+        answer: 'Leading zeros (trunk prefixes) are only used for domestic dialing inside a country. International click-to-chat links expect the country code followed immediately by the subscriber number—adding an extra zero can break routing or open a failed chat prompt.'
+      },
+      {
+        question: 'Can I create a scannable QR code for the link?',
+        answer: 'Yes. As soon as you enter a valid phone number, a high-contrast QR code preview updates automatically right beside the output link. Click Download QR (PNG) to save a print-ready image for receipts, business cards, or storefront signs.'
+      }
+    ],
+    relatedTools: [
+      { label: 'QR Code Generator', tab: 'qr-generator' as const },
+      { label: 'URL Slugifier', tab: 'url-slugifier' as const },
+      { label: 'Free Internet Speed Test', tab: 'internet-speed-test' as const }
+    ]
   }
 };
 

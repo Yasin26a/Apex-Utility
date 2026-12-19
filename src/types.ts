@@ -80,6 +80,7 @@ export type ActiveTab =
   | 'what-is-my-ip'
   | 'dns-test'
   | 'ip-location'
+  | 'whatsapp-link-generator'
   | 'not-found';
 
 export interface JSONBeautifierState {

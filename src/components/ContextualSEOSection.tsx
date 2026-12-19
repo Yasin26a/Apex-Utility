@@ -167,6 +167,7 @@ const TAB_TO_CATEGORY_MAP: Record<ActiveTab, string> = {
   'redirect-auditor': 'seo',
   'sql-formatter': 'dev',
   'subnet-cidr': 'dev',
+  'whatsapp-link-generator': 'dev',
   'social-hooks': 'ai',
   'code-explainer': 'ai',
   'alt-text-generator': 'ai',

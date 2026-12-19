@@ -615,6 +615,13 @@ const CUSTOM_HEAD_OVERRIDES: Record<string, CustomHeadOverride> = {
     keywords: 'ip location lookup, trace ip address, ip geolocation asn finder',
     applicationCategory: 'UtilitiesApplication',
   },
+  'whatsapp-link-generator': {
+    title: 'WhatsApp Direct Link & Message Generator | Apex Utility Labs',
+    description:
+      'Generate free official wa.me WhatsApp direct chat links and custom pre-filled message QR codes directly in your browser. No login or number storage required.',
+    keywords: 'whatsapp link generator, wa.me link creator, whatsapp qr code generator, click to chat link',
+    applicationCategory: 'UtilitiesApplication',
+  },
   'about-us': {
     title: 'About Apex Utility Labs – Tools & Publisher Info',
     description:
