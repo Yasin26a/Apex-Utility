@@ -101,7 +101,7 @@ export const SEO_DESC_MAPPING: Partial<Record<ActiveTab, string>> = {
   'json-diff': 'Use our free, professional JSON Diff Checker Online - Compare Two JSON Files tool. 100% private, browser-native development tool with zero data tracking.',
   'secure-hash': 'Use our free, professional Secure Hash Generator Online - MD5, SHA-256, SHA-512 tool. 100% private, browser-native development tool with zero data tracking.',
   'color-palette': 'Use our free, professional Color Palette Generator - Hex Code Color Schemes tool. Generate stunning visual designs completely offline in your browser.',
-  'seo-optimizer': 'Analyze and optimize your copywriting in real-time. Structure your web pages perfectly for search crawlers, index spiders, and social media platforms.',
+  'seo-optimizer': 'Analyze and optimize your copywriting in real-time. Structure your web pages clearly for search engines, readers, and social media platforms.',
   'base64-converter': 'Use our free, professional Base64 Encoder & Decoder Online - String to Base64 tool. 100% private, browser-native development tool with zero data tracking.',
   'regex-tester': 'Use our free, professional Online Regex Tester & Regular Expression Debugger tool. 100% private, browser-native development tool with zero data tracking.',
   'csv-json-converter': 'Use our free, professional CSV to JSON Converter Online - CSV & JSON Formatting tool. 100% private, browser-native development tool with zero data tracking.',

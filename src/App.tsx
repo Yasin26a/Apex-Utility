@@ -142,7 +142,6 @@ const SUBDOMAIN_ROUTES: Record<string, ActiveTab> = {
   'speedtest': 'internet-speed-test',
   'speed-test': 'internet-speed-test',
   'free-internet-speed-test': 'internet-speed-test',
-  'news': 'guides',
   'blog': 'guides',
   'dashboard': 'dashboard',
 };
@@ -1116,7 +1115,6 @@ export default function App() {
       'shrinkpdf': 'compress-pdf',
       'pdf-compressor': 'compress-pdf',
       'record': 'video-recorder',
-      'news': 'guides',
       'blog': 'guides',
       'dashboard': 'dashboard'
     };
@@ -2443,7 +2441,7 @@ export default function App() {
                 ? 'bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.7)] border-red-400'
                 : 'bg-red-950/40 hover:bg-red-900/40 text-red-100 border-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] hover:shadow-[0_0_25px_rgba(239,68,68,0.9)]'
             }`}
-            title="Viral News and Articles Hub"
+            title="Guides Hub"
           >
             {/* Shimmer background effect */}
             <span className="absolute inset-0 bg-gradient-to-r from-transparent via-red-500/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
@@ -2456,10 +2454,7 @@ export default function App() {
 
             <span className="relative flex items-center gap-1 sm:gap-1.5">
               <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-red-400 animate-pulse group-hover:rotate-12 transition-transform opacity-95 group-hover:opacity-100" />
-              <span>
-                <span className="inline sm:hidden">Viral News</span>
-                <span className="hidden sm:inline">Viral News &amp; Articles</span>
-              </span>
+              <span>Guides</span>
             </span>
           </button>
 
@@ -2552,7 +2547,7 @@ export default function App() {
                   }`}
                 >
                   <FileCheck className="w-4 h-4" />
-                  <span>Viral News and Articles</span>
+                  <span>Guides</span>
                 </button>
 
                 <button
@@ -2719,23 +2714,6 @@ export default function App() {
               </nav>
             </div>
           </div>
-
-          <div className="bg-zinc-950 p-4 rounded-xl border border-red-950/45 text-xs">
-            <h4 className="font-semibold text-zinc-200 mb-1 flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-brand" />
-              SEO &amp; Index Ready
-            </h4>
-            <p className="text-zinc-400 leading-relaxed mb-2.5">
-              Approved layout elements customized for search spiders and robot validation checks.
-            </p>
-            <a 
-              href="/sitemap.xml" 
-              target="_blank" 
-              className="text-brand hover:text-brand-hover font-mono font-medium text-[11px] hover:underline flex items-center gap-1"
-            >
-              View XML Sitemap <ArrowRight className="w-3 h-3" />
-            </a>
-          </div>
         </aside>
 
         {/* Mobile Navigation Sidebar Drawer overlay */}
@@ -2833,7 +2811,7 @@ export default function App() {
                       }`}
                     >
                       <FileCheck className="w-4 h-4" />
-                      <span>Viral News and Articles</span>
+                      <span>Guides</span>
                     </button>
 
                     <button
@@ -3047,16 +3025,6 @@ export default function App() {
                       <span>Contact Us</span>
                     </button>
                   </nav>
-                </div>
-
-                <div className="bg-zinc-950 p-4 rounded-xl border border-red-950/45 text-xs">
-                  <h4 className="font-semibold text-zinc-200 mb-1 flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5 text-brand" />
-                    Robots &amp; Sitemap Compliant
-                  </h4>
-                  <p className="text-zinc-400 leading-relaxed">
-                    Layout complies with structural directory schemas for search engines and spider validations.
-                  </p>
                 </div>
               </motion.aside>
             </>
@@ -5014,7 +4982,7 @@ export default function App() {
                         Why Optimize PDFs for SEO?
                       </h4>
                       <p className="text-xs text-slate-400 leading-relaxed">
-                        Google search spiders index PDF files completely. However, large document payloads delay crawler loading, reducing crawl budget efficiency on your domain.
+                        Search engines index PDF files completely. However, large document payloads delay crawling and slow down downloads for mobile visitors.
                       </p>
                       
                       <hr className="border-slate-800" />

@@ -160,8 +160,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'internet-speed-test',
     title: 'Free Internet Speed Test',
-    desc: 'Measure real-time gigabit download, upload, ping latency, and jitter directly inside your browser. Zero telemetry, zero plugins, 100% private.',
-    tagline: '"free internet speed test, check download speed, wifi speed test, ping and jitter meter"',
+    desc: 'Measure real-time download, upload, ping latency, and jitter right in your browser with no plugins or tracking.',
+    tagline: 'Check your download, upload, ping, and jitter in seconds.',
     category: 'Network & Signals',
     categoryIcon: 'Network',
     cardIcon: 'Gauge',
@@ -174,8 +174,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'whop-video-clipping-tool',
     title: 'Free Whop Video Clipping Tool',
-    desc: 'Cut streams, podcasts, and videos into short vertical 9:16 clips for Whop Content Rewards campaigns, TikTok, Shorts, and Reels with auto-crop, captions, and zero watermark.',
-    tagline: '"free whop video clipping, whop clipping tool, whop video clipper, vertical video converter 9:16"',
+    desc: 'Turn streams, podcasts, and videos into vertical 9:16 clips with auto-crop, captions, and no watermark.',
+    tagline: 'Create watermark-free vertical clips for short-form platforms.',
     category: 'Media Lab',
     categoryIcon: 'Video',
     cardIcon: 'Scissors',
@@ -188,8 +188,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'css-generator',
     title: 'CSS Glass & Shadow Generator',
-    desc: 'Design backdrop filters, interactive glass surfaces, and complex organic box-shadow layers with production-ready CSS and Tailwind exporters.',
-    tagline: '"interactive glassmorphism builder and soft ambient shadow tester offline"',
+    desc: 'Design glassmorphism surfaces, backdrop filters, and layered box shadows with ready-to-copy CSS and Tailwind code.',
+    tagline: 'Build frosted glass effects and soft shadows with live CSS export.',
     category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Layers',
@@ -200,61 +200,61 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'webp-converter',
-    title: 'PNG/JPG to WebP Converter (Core Web Vitals)',
-    desc: 'Convert PNG and JPG images to high-compression WebP format to slash Largest Contentful Paint (LCP) delays and optimize Core Web Vitals with ready-to-use HTML picture snippets.',
-    tagline: '"convert png to webp, jpg to webp, core web vitals image optimizer, batch webp compressor"',
+    title: 'PNG/JPG to WebP Converter',
+    desc: 'Convert PNG and JPG images into smaller WebP files locally to speed up page loads and generate HTML picture markup.',
+    tagline: 'Compress PNG and JPG images into fast-loading WebP format.',
     category: 'Media Lab',
     categoryIcon: 'Image',
     cardIcon: 'Zap',
     textClass: 'text-amber-400 font-bold',
-    buttonLabel: 'Optimize WebP for LCP',
+    buttonLabel: 'Convert to WebP',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'compress-pdf',
     title: 'Smart PDF Compressor',
-    desc: 'Compress and structurally shrink document payload sizes without rasterization errors.',
-    tagline: '"compress pdf to 2mb for job application online free"',
+    desc: 'Shrink PDF file sizes directly in your browser while preserving crisp text and layout quality.',
+    tagline: 'Reduce PDF file size locally without uploading documents.',
     category: 'Document Optimization',
     categoryIcon: 'FileDown',
     cardIcon: 'FileDown',
     textClass: 'text-red-400',
-    buttonLabel: 'Deploy Compressor Forge',
+    buttonLabel: 'Open PDF Compressor',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'image-to-pdf',
     title: 'JPG/PNG to PDF Converter',
-    desc: 'Merge multiple JPG, JPEG, and PNG images into a single highly optimized PDF document locally.',
-    tagline: '"merge and compile raster designs into pdf portfolio"',
+    desc: 'Combine multiple JPG and PNG images into a single clean PDF document right inside your browser.',
+    tagline: 'Bundle images into a single shareable PDF file.',
     category: 'PDF Compilation',
     categoryIcon: 'FileImage',
     cardIcon: 'FileImage',
     textClass: 'text-emerald-400',
-    buttonLabel: 'Engage Compilation Forge',
+    buttonLabel: 'Convert Images to PDF',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'join-pdf',
     title: 'PDF Joiner & Reorder',
-    desc: 'Upload multiple existing PDF documents and merge them into a single file with page-by-page drag-and-drop reordering.',
-    tagline: '"combine multiple pdf documents and reorder pages free"',
+    desc: 'Merge multiple PDF files into one document and rearrange pages with drag-and-drop simplicity.',
+    tagline: 'Merge multiple PDFs and sort their pages effortlessly.',
     category: 'PDF Joiner',
     categoryIcon: 'Layers',
     cardIcon: 'Layers',
     textClass: 'text-teal-400',
-    buttonLabel: 'Engage Joining Forge',
+    buttonLabel: 'Merge PDFs',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'visual-pdf-organizer',
     title: 'Visual PDF Page Organizer',
-    desc: 'Upload any PDF, view individual page thumbnails in an interactive grid, drag and drop to reorder, click to rotate, and delete unwanted pages.',
-    tagline: '"reorder, rotate, and prune pdf pages visually"',
+    desc: 'Preview every page as a thumbnail so you can drag to reorder, rotate, or delete unwanted PDF pages.',
+    tagline: 'Reorder, rotate, and remove pages in a visual grid.',
     category: 'PDF Editor',
     categoryIcon: 'Layers',
     cardIcon: 'Layers',
@@ -266,8 +266,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'pdf-unlocker',
     title: 'Instant PDF Unlocker',
-    desc: 'Stuck with a restricted PDF? Instantly strip copy, print, and modification locks online for free. 100% private and offline decryption.',
-    tagline: '"unlock restricted pdf free instant"',
+    desc: 'Remove copy, print, and editing restrictions from PDFs you own directly in your browser with full privacy.',
+    tagline: 'Remove print and copy locks from restricted PDF files.',
     category: 'PDF Editor',
     categoryIcon: 'Layers',
     cardIcon: 'Unlock',
@@ -278,9 +278,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'pdf-redactor',
-    title: 'Client-Side PDF PII Redactor & Masker',
-    desc: 'Automatically detect and blackout sensitive SSNs, credit cards, emails, phone numbers, and custom secret keywords in PDFs 100% offline.',
-    tagline: '"blackout sensitive pdf data, client side pdf redactor, redact ssn and credit card in pdf free"',
+    title: 'Client-Side PDF PII Redactor',
+    desc: 'Automatically find and permanently mask sensitive details like SSNs, emails, phone numbers, and card numbers offline.',
+    tagline: 'Mask sensitive personal data inside PDFs locally.',
     category: 'PDF Editor',
     categoryIcon: 'Layers',
     cardIcon: 'ShieldCheck',
@@ -291,9 +291,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'freelance-rate-estimator',
-    title: 'Freelance Rate & Tax Retention Estimator',
-    desc: 'Calculates target billable hourly rates based on business expenses, desired profit margin, billable capacity, and Tier-1 self-employment tax structures.',
-    tagline: '"freelance hourly rate calculator, self employment tax estimator, tax retention rate freelancer, billable rate profit margin"',
+    title: 'Freelance Rate & Tax Estimator',
+    desc: 'Calculate your target billable hourly rate based on expenses, desired profit margin, hours worked, and self-employment taxes.',
+    tagline: 'Estimate sustainable freelance rates and after-tax take-home pay.',
     category: 'Calculators',
     categoryIcon: 'Scale',
     cardIcon: 'Calculator',
@@ -304,9 +304,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'mortgage-refinance-visualizer',
-    title: 'Mortgage Refinance & Amortization Visualizer',
-    desc: 'Compare loan refinancing savings, P&I schedules, tax deduction savings, points & closing costs, and interactive break-even payoff timelines.',
-    tagline: '"mortgage refinance calculator, amortization schedule visualizer, principal vs interest graph, mortgage tax deduction savings, refinance break even"',
+    title: 'Mortgage Refinance Visualizer',
+    desc: 'Compare loan refinancing scenarios, amortization schedules, closing costs, and break-even timelines side by side.',
+    tagline: 'Compare refinance savings and monthly payoff timelines.',
     category: 'Calculators',
     categoryIcon: 'Scale',
     cardIcon: 'Scale',
@@ -318,9 +318,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'svg-pattern-architect',
     title: 'SVG Pattern & Wave Architect',
-    desc: 'Architect fluid multi-layered SVG waves, mesh gradients, isometric grids, and tileable geometric UI background patterns with CSS & SVG exports.',
-    tagline: '"svg wave generator, mesh gradient generator, geometric pattern maker, tileable background patterns, css svg background"',
-    category: 'Graphics & Design',
+    desc: 'Create layered SVG waves, mesh gradients, isometric grids, and tileable background patterns with instant code export.',
+    tagline: 'Design responsive SVG waves and geometric background patterns.',
+    category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Palette',
     textClass: 'text-cyan-400 font-bold',
@@ -331,9 +331,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'schema-rich-snippet-builder',
     title: 'Schema.org Rich Snippet Builder',
-    desc: 'Visual Schema.org JSON-LD structured data generator for FAQ, Article, Product, HowTo, and Local Business with real-time Google Rich Results validation and SERP preview.',
-    tagline: '"schema markup generator, google rich snippet tester, json ld builder, structured data schema org, faq article product schema"',
-    category: 'SEO Suite',
+    desc: 'Generate valid JSON-LD structured data for articles, FAQs, products, how-tos, and local businesses with live validation.',
+    tagline: 'Build valid JSON-LD markup for rich search results.',
+    category: 'SEO Tools',
     categoryIcon: 'Globe',
     cardIcon: 'FileCode',
     textClass: 'text-amber-400 font-bold',
@@ -344,21 +344,21 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'json-beautifier',
     title: 'JSON Parser & Beautifier',
-    desc: 'Validate structural arrays and format complex unreadable telemetry blocks instantly with clean layouts.',
-    tagline: '"format unreadable json data tool"',
+    desc: 'Validate, format, and prettify raw or minified JSON payloads with clear syntax error reporting.',
+    tagline: 'Format and validate nested JSON data cleanly.',
     category: 'Developer Operations',
     categoryIcon: 'Braces',
     cardIcon: 'Braces',
     textClass: 'text-indigo-400',
-    buttonLabel: 'Boot Formatting Terminal',
+    buttonLabel: 'Format JSON',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'rest-playpen',
     title: 'REST API Playpen',
-    desc: 'Lightweight browser-based API client. Test endpoints, configure custom headers, configure JSON body or form payloads, use proxy bypass, and inspect responses.',
-    tagline: '"simplified browser postman, client side rest client, testing api endpoints online"',
+    desc: 'Test HTTP endpoints right in your browser with custom headers, JSON bodies, request timing, and formatted responses.',
+    tagline: 'Send HTTP requests and inspect API responses online.',
     category: 'Developer Operations',
     categoryIcon: 'Braces',
     cardIcon: 'Terminal',
@@ -370,9 +370,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'markdown-compiler',
     title: 'Markdown & LaTeX Live Compiler',
-    desc: 'An interactive split-pane WYSIWYG editor compiling standard Markdown, GFM elements, checklists, and complex LaTeX math equations with auto-save.',
-    tagline: '"real time markdown editor, online latex compiler, github flavored markdown sandbox"',
-    category: 'Document & Editing Utilities',
+    desc: 'Write GitHub-flavored Markdown, task lists, and LaTeX math equations in a split-pane editor with instant preview.',
+    tagline: 'Edit Markdown and LaTeX equations side by side.',
+    category: 'Content Operations',
     categoryIcon: 'FileText',
     cardIcon: 'FileText',
     textClass: 'text-emerald-400 font-bold',
@@ -383,8 +383,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'json-node-map',
     title: 'Spatial JSON Node Map & Canvas',
-    desc: 'Map complex JSON structures visually onto an interactive zoomable 2D mind map. Smoothly expand, collapse, and search nested node keys and array blocks.',
-    tagline: '"interactive json map, visual json schema explorer, json node link network"',
+    desc: 'Explore deeply nested JSON objects as an interactive, zoomable node graph with quick search and branch folding.',
+    tagline: 'Visualize complex JSON hierarchies as interactive maps.',
     category: 'Developer Operations',
     categoryIcon: 'Braces',
     cardIcon: 'Network',
@@ -396,10 +396,10 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'bezier-spline',
     title: 'Bézier Spline Playground',
-    desc: 'Interactive vector sandbox where you place control anchors to draw cubic and quadratic Bézier splines directly on a live canvas with instant SVG path code export.',
-    tagline: '"bezier spline playground, vector anchor pen tool, svg path exporter"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    desc: 'Place and drag control points on a live canvas to craft cubic and quadratic Bézier curves and export SVG path code.',
+    tagline: 'Draw smooth vector curves and copy their SVG path.',
+    category: 'Design & Signals',
+    categoryIcon: 'Palette',
     cardIcon: 'PenTool',
     textClass: 'text-amber-400',
     buttonLabel: 'Open Spline Sandbox',
@@ -409,99 +409,99 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'ai-writer',
     title: 'Apex AI Content Writer',
-    desc: 'Draft publications, articles, formal emails, or markdown instantly and refine their structure using Gemini.',
-    tagline: '"ai copywriter and professional editor"',
+    desc: 'Draft articles, emails, documentation, or markdown summaries and polish tone and clarity with AI assistance.',
+    tagline: 'Draft and refine clear written content faster.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'Sparkles',
     textClass: 'text-indigo-400 animate-pulse',
-    buttonLabel: 'Boot Writing Forge',
+    buttonLabel: 'Open AI Writer',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'password-generator',
     title: 'Shield Vault Generator',
-    desc: 'Generate strong random password keys or memorable multi-word passphrases locally offline.',
-    tagline: '"secure cryptographic key builder and entropy diagnostic offline"',
+    desc: 'Generate strong random passwords or memorable multi-word passphrases with strength checks directly on your device.',
+    tagline: 'Create high-entropy passwords locally in your browser.',
     category: 'Security Vault',
     categoryIcon: 'ShieldCheck',
     cardIcon: 'ShieldCheck',
     textClass: 'text-emerald-400',
-    buttonLabel: 'Engage Shield Vault',
+    buttonLabel: 'Generate Password',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'qr-generator',
     title: 'QR & Barcode Studio',
-    desc: 'Generate highly custom QR codes and multi-format linear barcodes offline. Personalize colors, margins, text sizes, and error levels.',
-    tagline: '"custom high-resolution client-side vector qr and linear barcode generator"',
+    desc: 'Generate high-resolution QR codes and linear barcodes with custom colors, margins, labels, and error correction.',
+    tagline: 'Create crisp QR codes and barcodes ready for print or web.',
     category: 'Design & Signals',
     categoryIcon: 'QrCode',
     cardIcon: 'QrCode',
     textClass: 'text-amber-400',
-    buttonLabel: 'Engage Code Studio',
+    buttonLabel: 'Open Code Studio',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'svg-rasterizer',
     title: 'Vector SVG Rasterizer',
-    desc: 'Load or paste raw SVG code, edit in real-time, scale up to 8x for high-resolution PNG, JPG, or WebP outputs natively.',
-    tagline: '"custom high-resolution client-side vector to raster image compiler"',
+    desc: 'Paste or upload SVG markup, preview edits live, and export sharp PNG, JPG, or WebP images at up to 8× scale.',
+    tagline: 'Export editable SVG graphics to high-resolution PNG or JPG.',
     category: 'Design & Signals',
     categoryIcon: 'FileCode',
     cardIcon: 'FileCode',
     textClass: 'text-sky-400',
-    buttonLabel: 'Engage Converter Engine',
+    buttonLabel: 'Convert SVG',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'image-vectorizer',
     title: 'Local Image Vectorizer',
-    desc: 'Convert PNG, JPEG, and WebP images into high-quality scalable SVG vectors offline with customizable tracing styles.',
-    tagline: '"free offline PNG/JPEG to scalable SVG vectorizer"',
+    desc: 'Trace PNG, JPEG, and WebP graphics into clean, scalable SVG vector paths entirely inside your browser.',
+    tagline: 'Trace raster logos and icons into scalable SVG vectors.',
     category: 'Media Lab',
     categoryIcon: 'Palette',
     cardIcon: 'Palette',
     textClass: 'text-fuchsia-400',
-    buttonLabel: 'Engage Vectorizer Engine',
+    buttonLabel: 'Vectorize Image',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'json-diff',
     title: 'JSON Object Diff Checker',
-    desc: 'Compare two JSON schemas, detect additions, deletions, slight drifts or value updates, side-by-side with color-coded highlights.',
-    tagline: '"accurate client-side structural diff compiler"',
-    category: 'Design & Signals',
+    desc: 'Compare two JSON payloads side by side to spot added, removed, and modified keys with clear visual highlights.',
+    tagline: 'Compare two JSON objects line by line.',
+    category: 'Developer Operations',
     categoryIcon: 'GitPullRequest',
     cardIcon: 'GitPullRequest',
     textClass: 'text-amber-400',
-    buttonLabel: 'Engage Diff Engine',
+    buttonLabel: 'Compare JSON',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'secure-hash',
     title: 'Cryptographic Hash Vault',
-    desc: 'Input text parameters to instantly compile multiple secure cryptographic hashes (MD5, SHA-1, SHA-256, SHA-512) completely offline.',
-    tagline: '"secure client-side password hash and cryptography machine"',
+    desc: 'Generate MD5, SHA-1, SHA-256, and SHA-512 checksums from text input offline to verify integrity and signatures.',
+    tagline: 'Compute cryptographic hashes safely on your device.',
     category: 'Security Vault',
     categoryIcon: 'Hash',
     cardIcon: 'Hash',
     textClass: 'text-indigo-400',
-    buttonLabel: 'Engage Hash Engine',
+    buttonLabel: 'Generate Hash',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'color-palette',
     title: 'Aesthetic Color Palette Suite',
-    desc: 'Generate perfect harmonious color schemes from hex base codes, extract dominant brand palettes from images, and compile exportable CSS/Tailwind variables 100% offline.',
-    tagline: '"premium offline color palette studio & brand extractor"',
+    desc: 'Build harmonious color palettes from any base hex code or image, then export CSS and Tailwind variables.',
+    tagline: 'Generate balanced brand color palettes with CSS export.',
     category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Palette',
@@ -513,9 +513,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'seo-optimizer',
     title: 'SEO Content Optimizer',
-    desc: 'Analyze text in real-time for keyword targets, Flesch-Kincaid readability ease, word counts, and metadata. Preview instant Google and social media snippets.',
-    tagline: '"ultra-premium search snippet builder & copy optimizer"',
-    category: 'Design & Signals',
+    desc: 'Check readability, word count, heading hierarchy, and search snippet previews as you edit your page copy.',
+    tagline: 'Review readability and preview search result snippets.',
+    category: 'SEO Tools',
     categoryIcon: 'Gauge',
     cardIcon: 'Gauge',
     textClass: 'text-emerald-400',
@@ -526,12 +526,12 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'content-planner',
     title: 'AI Content & Intent Planner',
-    desc: 'Analyze search goals, discover critical LSI keywords, and generate detailed article outlines with checklists instantly via Gemini AI.',
-    tagline: '"ai search intent engine & editorial planner"',
+    desc: 'Map reader search intent, uncover related subtopics, and organize structured editorial outlines with AI help.',
+    tagline: 'Plan structured outlines matched to reader intent.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'Sparkles',
-    textClass: 'text-rose-452 text-rose-400 font-bold',
+    textClass: 'text-rose-400 font-bold',
     buttonLabel: 'Launch Intent Planner',
     colSpan: 1,
     heightLevel: 2
@@ -539,8 +539,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'social-hooks',
     title: 'AI Social Media Hook Generator',
-    desc: 'Generate viral, high-engagement hooks for Twitter/X threads, LinkedIn posts, or YouTube scripts based on custom topic, audience, and emotional tone.',
-    tagline: '"viral social media algorithms, psychological trigger hooks, post mockups"',
+    desc: 'Draft engaging opening lines for X threads, LinkedIn posts, and video scripts tailored to your topic and tone.',
+    tagline: 'Brainstorm opening lines for social posts and video scripts.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'Sparkles',
@@ -552,8 +552,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'code-explainer',
     title: 'AI Code Explainer & Translator',
-    desc: 'Explain confusing legacy scripts line-by-line, run theoretical Big O time/space analyses, or translate code blocks across programming languages with direct structural mapping annotations.',
-    tagline: '"legacy scripts reverse-engineering, Big O algorithm complexites, logic compiler"',
+    desc: 'Break down unfamiliar code line by line, review time and space complexity, or translate snippets across languages.',
+    tagline: 'Understand legacy scripts and translate code between languages.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'Code2',
@@ -564,9 +564,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'alt-text-generator',
-    title: 'AI Image Alt-Text Generator & Audit Studio',
-    desc: 'Audit and deconstruct visual media to instantly generate descriptive, screen-reader optimized alt text attributes, custom semantic filenames, and accessibility compliance diagnostics.',
-    tagline: '"image alt text generator, accessibility compliance, seo filename optimizer"',
+    title: 'AI Image Alt-Text Studio',
+    desc: 'Generate clear, screen-reader-friendly alt text and descriptive image filenames to improve accessibility.',
+    tagline: 'Write accessible image descriptions and clean filenames.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'Sparkles',
@@ -578,9 +578,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'url-slugifier',
     title: 'SEO URL Slugifier & Link Architect',
-    desc: 'Convert raw post titles into clean, keyword-focused, search-optimized URL slugs in real-time or with neural AI analysis and technical structural report card.',
-    tagline: '"url slugifier, url builder, permalink creator"',
-    category: 'AI Copywriting',
+    desc: 'Turn raw headlines into clean, readable, lowercase URL slugs with instant length and character feedback.',
+    tagline: 'Create concise, readable URL slugs from page titles.',
+    category: 'SEO Tools',
     categoryIcon: 'Sparkles',
     cardIcon: 'Link',
     textClass: 'text-indigo-400 font-bold',
@@ -591,9 +591,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'meta-tag-auditor',
     title: 'Meta Tag Auditor & Card Architect',
-    desc: 'Audit webpages for missing OpenGraph tags, incorrect canonical links, and viewport specifications with comprehensive report card and visual sharing previews.',
-    tagline: '"meta tag auditor, opengraph checker, viewport validator, link auditor"',
-    category: 'AI Copywriting',
+    desc: 'Inspect page titles, descriptions, canonical links, OpenGraph tags, and viewport settings with live share previews.',
+    tagline: 'Check meta tags and preview social sharing cards.',
+    category: 'SEO Tools',
     categoryIcon: 'Sparkles',
     cardIcon: 'Layers',
     textClass: 'text-indigo-400 font-bold',
@@ -604,9 +604,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'redirect-auditor',
     title: 'Redirect Chain & HTTP Header Auditor',
-    desc: 'Audit complete URL redirection chains (301, 302, JS, Meta), response headers, latency times, and critical security headers (HSTS, CSP) instantly.',
-    tagline: '"track redirection path, security headers, and SEO redirect chains"',
-    category: 'AI Copywriting',
+    desc: 'Trace HTTP 301 and 302 redirect hops, response timings, and key security headers like HSTS and CSP.',
+    tagline: 'Inspect redirect chains and HTTP security headers.',
+    category: 'SEO Tools',
     categoryIcon: 'Sparkles',
     cardIcon: 'ShieldCheck',
     textClass: 'text-rose-400 font-bold',
@@ -617,8 +617,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'content-gap',
     title: 'Competitor Content-Gap Analyzer',
-    desc: 'Audit your contents directly against rivals side-by-side. Discover missing keywords, heading gap severities, and receive step-by-step optimization recommendations from AI.',
-    tagline: '"on-page optimization keyword and topical auditor"',
+    desc: 'Compare your draft side by side with another page to spot missing topics, thin sections, and structural gaps.',
+    tagline: 'Find missing topics and heading gaps between two drafts.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'ArrowLeftRight',
@@ -630,9 +630,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'sitemap-generator',
     title: 'Sitemap XML Generator',
-    desc: 'Enter custom URL domains, specify change frequency, structure page-by-page paths, and instantly compile standard-compliant XML sitemaps locally.',
-    tagline: '"custom in-browser xml sitemap builder and exporter"',
-    category: 'Design & Signals',
+    desc: 'Enter your site URLs, configure change frequencies and priorities, and download a valid XML sitemap locally.',
+    tagline: 'Build and download standard XML sitemaps in your browser.',
+    category: 'SEO Tools',
     categoryIcon: 'FileCode',
     cardIcon: 'FileCode',
     textClass: 'text-rose-400',
@@ -643,9 +643,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'base64-converter',
     title: 'Base64 Encoder/Decoder',
-    desc: 'Encode strings, convert files and asset blobs directly to Base64 data URLs. Generate raw data snippets or responsive image integrations offline.',
-    tagline: '"instant asset-to-URI compiler & base64 toolkit"',
-    category: 'Design & Signals',
+    desc: 'Encode text or local files into Base64 strings and data URIs, or decode Base64 payloads back into readable output.',
+    tagline: 'Convert text and files to or from Base64 offline.',
+    category: 'Developer Operations',
     categoryIcon: 'Binary',
     cardIcon: 'Binary',
     textClass: 'text-cyan-400',
@@ -656,9 +656,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'regex-tester',
     title: 'Regex Validator & Tester',
-    desc: 'Input regular expression patterns and test strings to analyze real-time search matching highlights, character diagnostics, and capture group tables.',
-    tagline: '"real-time pattern validation & capture group diagnostic suite"',
-    category: 'Design & Signals',
+    desc: 'Test regular expressions against sample text with live match highlighting, flags, and capture group breakdowns.',
+    tagline: 'Debug regular expressions and inspect capture groups live.',
+    category: 'Developer Operations',
     categoryIcon: 'Regex',
     cardIcon: 'Regex',
     textClass: 'text-rose-400',
@@ -669,9 +669,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'csv-json-converter',
     title: 'CSV ⇄ JSON Converter',
-    desc: 'Convert structured tabular CSV files list into JSON schemas or convert nested JSON objects into clean, downloadable CSV tables in real-time.',
-    tagline: '"instant structured data compiler & delimiter mapper"',
-    category: 'Design & Signals',
+    desc: 'Convert tabular CSV files into structured JSON arrays or flatten JSON datasets into clean downloadable CSV tables.',
+    tagline: 'Transform CSV spreadsheets and JSON data both ways.',
+    category: 'Developer Operations',
     categoryIcon: 'ArrowLeftRight',
     cardIcon: 'ArrowLeftRight',
     textClass: 'text-amber-400',
@@ -682,9 +682,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'sql-formatter',
     title: 'SQL Query Formatter & Minifier',
-    desc: 'Format raw, unreadable SQL queries (PostgreSQL, MySQL, SQLite, T-SQL, PL/SQL) into beautifully indented, syntax-highlighted blocks, or minify them for compact database logging.',
-    tagline: '"beautify SQL statements, custom indent casing dialects, optimize database query logs"',
-    category: 'Design & Signals',
+    desc: 'Format complex SQL queries across PostgreSQL, MySQL, SQLite, and T-SQL dialects or minify them for compact logs.',
+    tagline: 'Beautify or minify SQL queries with syntax highlighting.',
+    category: 'Developer Operations',
     categoryIcon: 'Database',
     cardIcon: 'Database',
     textClass: 'text-emerald-400 font-bold',
@@ -695,9 +695,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'subnet-cidr',
     title: 'Subnet CIDR Calculator',
-    desc: 'Input an IP address and a subnet mask to calculate network ranges, host limits, broadcast addresses, and wildcard masks instantly.',
-    tagline: '"calculate IPv4 subnet CIDR ranges, wildcard masks, plan network sub-allocations"',
-    category: 'Design & Signals',
+    desc: 'Calculate IPv4 network ranges, usable host counts, broadcast addresses, and wildcard masks from any CIDR block.',
+    tagline: 'Calculate IPv4 subnet ranges and host allocations instantly.',
+    category: 'Developer Operations',
     categoryIcon: 'Network',
     cardIcon: 'Network',
     textClass: 'text-emerald-400 font-bold',
@@ -708,9 +708,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'image-compressor',
     title: 'Image Compressor Studio',
-    desc: 'Reduce file size and dimensions for JPEG, PNG, and WebP images. Customize quality level and compare original vs compressed files side-by-side.',
-    tagline: '"high-fidelity image optimizer & dimension scale mapper"',
-    category: 'Design & Signals',
+    desc: 'Reduce file sizes and resize dimensions for JPEG, PNG, and WebP photos with a live side-by-side quality preview.',
+    tagline: 'Compress JPEG, PNG, and WebP images directly in your browser.',
+    category: 'Media Lab',
     categoryIcon: 'Shrink',
     cardIcon: 'Shrink',
     textClass: 'text-emerald-400',
@@ -721,8 +721,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'rich-text-stats',
     title: 'Rich Text Statistics',
-    desc: 'Detail character, word, sentence, and readability metrics for custom text inputs in real-time.',
-    tagline: '"real-time characters and reading speed analyst with readability index charts"',
+    desc: 'Measure word count, character length, sentence totals, reading time, and readability scores as you type or paste.',
+    tagline: 'Inspect word counts, reading time, and readability scores.',
     category: 'Content Operations',
     categoryIcon: 'FileText',
     cardIcon: 'FileText',
@@ -734,8 +734,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'audio-trimmer',
     title: 'Audio Trimmer Studio',
-    desc: 'Visually select, preview, and extract specific regions of your audio files securely with lossless client-side conversion.',
-    tagline: '"trim local audio files instantly with interactive visual preview handles"',
+    desc: 'Select, preview, and cut exact sections of local audio files with lossless in-browser processing.',
+    tagline: 'Trim audio clips visually without uploading files.',
     category: 'Media Lab',
     categoryIcon: 'Volume2',
     cardIcon: 'Volume2',
@@ -747,8 +747,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'ai-transcriber',
     title: 'AI Audio Transcriber',
-    desc: 'Upload files and leverage Gemini AI to transcribe speech and conversations into time-coded SRT or TXT paragraphs.',
-    tagline: '"accurate speech to text captions generated by expert gemini models"',
+    desc: 'Transcribe speech from audio files into clean paragraphs or time-coded SRT captions ready to export.',
+    tagline: 'Convert spoken audio into readable text or SRT captions.',
     category: 'Media Lab',
     categoryIcon: 'Mic',
     cardIcon: 'Mic',
@@ -760,9 +760,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'pdf-analyst',
     title: 'AI Document & PDF Analyst',
-    desc: 'Upload files (PDF, TXT, JSON, CSV) and engage in deep conversational research, semantic searches, and strategic summaries.',
-    tagline: '"converse with papers, reports, schemas, and technical audits securely in real-time"',
-    category: 'Media Lab',
+    desc: 'Ask questions, search passages, and summarize uploaded PDF, TXT, JSON, or CSV documents interactively.',
+    tagline: 'Summarize and query documents directly inside your workspace.',
+    category: 'PDF Editor',
     categoryIcon: 'FileText',
     cardIcon: 'FileText',
     textClass: 'text-indigo-400',
@@ -772,22 +772,22 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'exif-stripper',
-    title: 'Remove EXIF Data from Photo Online Free',
-    desc: 'Load image uploads, analyze hidden EXIF binary streams, detect exact location details, and purge data tags instantly to strip online fingerprint tracks.',
-    tagline: '"remove exif data online"',
+    title: 'EXIF Metadata Stripper',
+    desc: 'Inspect hidden camera details and GPS coordinates in photos, then strip metadata before sharing them online.',
+    tagline: 'Inspect and remove hidden photo metadata locally.',
     category: 'Media Lab',
     categoryIcon: 'Eye',
     cardIcon: 'Eye',
     textClass: 'text-rose-400',
-    buttonLabel: 'Launch EXIF Purge',
+    buttonLabel: 'Launch EXIF Stripper',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'video-recorder',
     title: 'Screen Recorder & GIF Exporter',
-    desc: 'Record screen feeds, windows, microphone inputs, and export instantly to High-Quality looping GIFs or fluid WebM presentations 100% locally with offline dithering and quantization controls.',
-    tagline: '"instant capture, high-fidelity custom FPS looping GIFs, and offline-secure HD record reels"',
+    desc: 'Record your screen or window with optional mic audio and export to looping GIFs or WebM video locally.',
+    tagline: 'Capture screen recordings and export clean GIF or WebM files.',
     category: 'Media Lab',
     categoryIcon: 'Video',
     cardIcon: 'Video',
@@ -799,8 +799,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'code-snapshot',
     title: 'Code Snapshot Canvas',
-    desc: 'Generate beautiful, presentation-ready code snapshots (like Carbon and Ray.so) with customized neon gradients, padding, line numbers, macOS frames, shadow depth, font families, and instant PNG downloads.',
-    tagline: '"turn raw source scripts into stunning presentation-ready cards 100% locally with offline precision"',
+    desc: 'Style source code snippets with custom themes, padding, line numbers, and window frames, then download as PNG.',
+    tagline: 'Turn code snippets into clean, shareable PNG cards.',
     category: 'Developer Operations',
     categoryIcon: 'Braces',
     cardIcon: 'FileCode',
@@ -812,36 +812,36 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'case-converter',
     title: 'Case Converter & Duplicate Remover',
-    desc: 'Free online case converter, text formatter, and duplicate text remover. Convert sentence case online, remove duplicate lines or duplicate words, remove commas, convert word to text, and clean text online instantly.',
-    tagline: '"duplicate checker online, online duplicate remover, case converter online, sentence case online free"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    desc: 'Change text casing, trim extra spaces, and strip duplicate lines or words in one fast browser workspace.',
+    tagline: 'Switch letter casing and clean duplicate lines effortlessly.',
+    category: 'Content Operations',
+    categoryIcon: 'Type',
     cardIcon: 'Type',
     textClass: 'text-sky-400',
-    buttonLabel: 'Boot Case Converter',
+    buttonLabel: 'Open Case Converter',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'lorem-generator',
-    title: 'Lorem Ipsum Generator – Fake/Dummy Data Tool',
-    desc: 'Generate customizable classical Latin paragraphs, lists or HTML wraps, and construct beautifully styled multi-gradient vector placeholder image layers instantly.',
-    tagline: '"lorem ipsum generator, fake data generator"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    title: 'Lorem Ipsum Generator',
+    desc: 'Generate customizable placeholder paragraphs, lists, or HTML blocks along with quick SVG mockup rectangles.',
+    tagline: 'Create placeholder text and simple wireframe images quickly.',
+    category: 'Content Operations',
+    categoryIcon: 'AlignLeft',
     cardIcon: 'AlignLeft',
     textClass: 'text-indigo-400',
-    buttonLabel: 'Open Mockup Generator',
+    buttonLabel: 'Open Generator',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'image-cropper',
     title: 'Image Cropper & Resizer',
-    desc: 'Crop screenshots, adjust aspect ratios (16:9, 4:3, 1:1, etc.), resize target pixel dimensions, and balance canvases with solid or blurred backdrops fully offline.',
-    tagline: '"secure visual cropper, image resizer, aspect ratio lock, canvas expanded pads offline"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    desc: 'Crop photos to preset aspect ratios, resize exact pixel dimensions, and add solid or blurred padding locally.',
+    tagline: 'Crop, resize, and pad images to exact dimensions offline.',
+    category: 'Media Lab',
+    categoryIcon: 'Crop',
     cardIcon: 'Crop',
     textClass: 'text-violet-400',
     buttonLabel: 'Launch Ratio Balancer',
@@ -851,34 +851,34 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'date-calculator',
     title: 'Time & Date Calculator',
-    desc: 'Find intervals, count business workdays, simulate milestones, add/subtract custom periods, and convert UTC/local timezone offsets fully offline.',
-    tagline: '"secure timeline planner, date difference, count business days, timezone converter offline"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    desc: 'Calculate days between dates, count business workdays, add or subtract intervals, and compare time zones offline.',
+    tagline: 'Find date differences, workdays, and time zone offsets.',
+    category: 'Calculators',
+    categoryIcon: 'Calendar',
     cardIcon: 'Calendar',
     textClass: 'text-sky-400',
-    buttonLabel: 'Boot Date Calculator',
+    buttonLabel: 'Open Date Calculator',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'private-sketchpad',
     title: 'Private Vector Sketchpad',
-    desc: 'Draft vector graphics, write notes, design wireframes, and draw prototypes with pen pressure simulator and custom grids, fully client-side and offline.',
-    tagline: '"interactive vector sketching, client-side sketchpad, pen and pressure canvas fully sandbox protected"',
+    desc: 'Sketch diagrams, wireframes, and quick notes on an offline canvas with grid guides and smooth stroke rendering.',
+    tagline: 'Draw wireframes and vector sketches privately in your browser.',
     category: 'Design & Signals',
     categoryIcon: 'Cpu',
     cardIcon: 'PenTool',
     textClass: 'text-amber-400',
-    buttonLabel: 'Launch Free Sketchpad',
+    buttonLabel: 'Launch Sketchpad',
     colSpan: 1,
     heightLevel: 2
   },
   {
     id: 'keyword-cluster',
     title: 'AI Keyword Clustering Engine',
-    desc: 'Group raw search terms into high-intent thematic query hubs, design layout hubs, and map parent semantical topics using Gemini AI power.',
-    tagline: '"intent keyword mapping, cluster groups, search engine semantical clustering with Gemini"',
+    desc: 'Organize raw lists of search terms into clear topical groups and sub-themes to plan your content structure.',
+    tagline: 'Group related search terms into organized topic clusters.',
     category: 'AI Copywriting',
     categoryIcon: 'Sparkles',
     cardIcon: 'Sparkles',
@@ -889,9 +889,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'passport-photo',
-    title: 'Passport Photo Maker – Free Online (US/UK/India/Canada)',
-    desc: 'Structure and upscale standard photographs to match official passport, biometric ID, and visa size constraints natively in your browser.',
-    tagline: '"passport photo size online free"',
+    title: 'Passport Photo Maker',
+    desc: 'Crop and resize headshots to official passport, ID, and visa dimensions for the US, UK, India, and Canada.',
+    tagline: 'Format ID and passport photos to standard official sizes.',
     category: 'Media Lab',
     categoryIcon: 'Image',
     cardIcon: 'Camera',
@@ -902,9 +902,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'pdf-form-filler',
-    title: 'Fill PDF Form Online Free',
-    desc: 'Load standard interactive PDFs and input text directly into fillable fields, checkboxes, and form grids locally in your browser.',
-    tagline: '"fill pdf form online free"',
+    title: 'Fill PDF Form Online',
+    desc: 'Open fillable PDFs and type into text fields, checkboxes, and selections directly in your browser with no upload.',
+    tagline: 'Complete interactive PDF forms privately on your device.',
     category: 'Document Optimization',
     categoryIcon: 'FileDown',
     cardIcon: 'FileText',
@@ -915,9 +915,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'pdf-signer',
-    title: 'Free E-Signature Tool – Sign PDF Online',
-    desc: 'Apply hand-drawn signatures, official typographic names, or custom seal graphics securely onto PDF document pages.',
-    tagline: '"sign pdf online free, esignature free"',
+    title: 'PDF E-Signature Tool',
+    desc: 'Add a drawn signature, typed name, or uploaded stamp to any PDF page locally before downloading.',
+    tagline: 'Sign PDF documents locally without creating an account.',
     category: 'Document Optimization',
     categoryIcon: 'FileDown',
     cardIcon: 'PenTool',
@@ -928,9 +928,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'cron-builder',
-    title: 'Cron Expression Generator & Tester',
-    desc: 'Synthesize custom crontab schedule parameters using visual selectors and preview scheduled timelines.',
-    tagline: '"cron expression generator"',
+    title: 'Cron Expression Generator',
+    desc: 'Build crontab schedules with simple visual controls and preview upcoming execution times instantly.',
+    tagline: 'Compose cron schedules and check upcoming run dates.',
     category: 'Developer Operations',
     categoryIcon: 'Braces',
     cardIcon: 'Calendar',
@@ -941,11 +941,11 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'jwt-decoder',
-    title: 'JWT Decoder – Free Online Token Debugger',
-    desc: 'Analyze JSON Web Token (JWT) headers and payloads natively inside your browser. Verify token lifespans and expired claims.',
-    tagline: '"jwt decoder online"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    title: 'JWT Token Decoder',
+    desc: 'Decode JSON Web Token headers and payloads locally to inspect claims, scopes, and expiration timestamps.',
+    tagline: 'Inspect JWT headers, payloads, and expiry times offline.',
+    category: 'Security Vault',
+    categoryIcon: 'ShieldCheck',
     cardIcon: 'ShieldCheck',
     textClass: 'text-emerald-400',
     buttonLabel: 'Inspect JWT',
@@ -954,9 +954,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'favicon-generator',
-    title: 'Favicon Generator – Free ICO/PNG Maker',
-    desc: 'Form custom favicons from emojis, symbols, or images. Export multi-format size packages including Apple Touch Icons.',
-    tagline: '"favicon generator free"',
+    title: 'Favicon Generator',
+    desc: 'Generate multi-size favicon packages and Apple Touch Icons from text, emojis, or images ready for your site.',
+    tagline: 'Create ICO, PNG, and touch-icon favicon sets in seconds.',
     category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Palette',
@@ -967,9 +967,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'bento-grid',
-    title: 'Modern Bento Grid Composer & Layout Builder',
-    desc: 'An interactive visual playground where developers and designers can build, size, and style ultra-modern "Bento Grid" portfolio layouts with real-time CSS/Tailwind exports.',
-    tagline: '"bento grid generator, custom layout builder"',
+    title: 'Bento Grid Layout Builder',
+    desc: 'Arrange, span, and style responsive bento-style card grids visually and copy the generated CSS or Tailwind classes.',
+    tagline: 'Design modular bento grids with live Tailwind export.',
     category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Layout',
@@ -980,9 +980,9 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'tailwind-grid',
-    title: 'Tailwind Grid & Layout Visualizer',
-    desc: 'An interactive developer sandbox to design, preview, and test custom CSS grids and layouts across multiple responsive breakpoints with clean copyable Tailwind utility classes.',
-    tagline: '"tailwind grid generator, responsive breakpoints layout visualizer"',
+    title: 'Tailwind Grid Visualizer',
+    desc: 'Preview responsive CSS grid columns, gaps, and spans across breakpoints and copy clean Tailwind utility markup.',
+    tagline: 'Test responsive grid layouts and copy Tailwind utilities.',
     category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Sliders',
@@ -994,8 +994,8 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   {
     id: 'clip-path',
     title: 'CSS Clip-Path Polygon Architect',
-    desc: 'A visual vector design sandbox allowing you to drag polygon vertices, define custom clipping shapes, toggle preset structures, and copy perfect CSS/Tailwind clip-path codes.',
-    tagline: '"css clip-path builder, polygon vertex editor, shape clipping generator"',
+    desc: 'Drag polygon handles or pick presets to shape custom CSS clip-path masks and copy the finished code.',
+    tagline: 'Shape custom polygon masks and copy the CSS clip-path.',
     category: 'Design & Signals',
     categoryIcon: 'Palette',
     cardIcon: 'Crop',
@@ -1006,11 +1006,11 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'microphone-tester',
-    title: 'Microphone Tester – Check Mic Level',
-    desc: 'Check microphone capture volume levels with real-time decibel level meters.',
-    tagline: '"mic test online check level"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    title: 'Microphone Tester',
+    desc: 'Check that your microphone is detected and monitor live input levels with a real-time volume meter.',
+    tagline: 'Verify microphone detection and live input levels.',
+    category: 'Media Lab',
+    categoryIcon: 'Mic',
     cardIcon: 'Mic',
     textClass: 'text-rose-400',
     buttonLabel: 'Test Microphone',
@@ -1019,11 +1019,11 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'webcam-check',
-    title: 'Webcam Check – Hardware Tester',
-    desc: 'Audit camera resolutions, check frame rate supports, and capture safe preview snapshots.',
-    tagline: '"webcam test check resolution"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    title: 'Webcam Check',
+    desc: 'Verify camera access, inspect supported resolutions and frame rates, and test preview framing locally.',
+    tagline: 'Check webcam resolution, frame rate, and framing.',
+    category: 'Media Lab',
+    categoryIcon: 'Video',
     cardIcon: 'Video',
     textClass: 'text-teal-400',
     buttonLabel: 'Check Webcam',
@@ -1032,11 +1032,11 @@ export const DEFAULT_CARDS: DashboardCard[] = [
   },
   {
     id: 'speaker-tester',
-    title: 'Speaker Tester – Channel & Frequency Check',
-    desc: 'Check stereo channel pan outputs and run high-frequency sweeping sine wave tones.',
-    tagline: '"speaker test check left right"',
-    category: 'Developer Operations',
-    categoryIcon: 'Braces',
+    title: 'Speaker Tester',
+    desc: 'Test left and right stereo channels and play clean frequency sweep tones to confirm speaker output.',
+    tagline: 'Verify stereo channel balance and audio output clarity.',
+    category: 'Media Lab',
+    categoryIcon: 'Volume2',
     cardIcon: 'Volume2',
     textClass: 'text-sky-400',
     buttonLabel: 'Test Speakers',
@@ -1297,7 +1297,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
       shiftUpstream: 'Shift elements upstream',
       shiftDownstream: 'Shift elements downstream',
       editingActive: 'EDITING ACTIVE',
-      targetCapability: 'Target Capability',
     },
     es: {
       canvasCustomizerActive: 'Personalizador de Lienzo Activo',
@@ -1323,7 +1322,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
       shiftUpstream: 'Desplazar elementos arriba',
       shiftDownstream: 'Desplazar elementos abajo',
       editingActive: 'EDICIÓN ACTIVA',
-      targetCapability: 'Capacidad de Destino',
     },
     fr: {
       canvasCustomizerActive: 'Personnalisateur de Canevas Actif',
@@ -1349,7 +1347,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
       shiftUpstream: 'Déplacer vers le haut',
       shiftDownstream: 'Déplacer vers le bas',
       editingActive: 'EDITION ACTIVE',
-      targetCapability: 'Capacité Cible',
     },
     de: {
       canvasCustomizerActive: 'Layout-Anpasser aktiv',
@@ -1375,7 +1372,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
       shiftUpstream: 'Nach oben verschieben',
       shiftDownstream: 'Nach unten verschieben',
       editingActive: 'BEARBEITUNG AKTIV',
-      targetCapability: 'Zielkapazität',
     },
     pt: {
       canvasCustomizerActive: 'Personalizador de Layout Ativo',
@@ -1401,7 +1397,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
       shiftUpstream: 'Mover elementos para cima',
       shiftDownstream: 'Mover elementos para baixo',
       editingActive: 'EDIÇÃO ATIVA',
-      targetCapability: 'Capacidade do Alvo',
     }
   };
 
@@ -1474,171 +1469,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
       }
     };
     return dicts[lang]?.[category] || category;
-  };
-
-  const getTranslatedTagline = (cardId: string, defaultTagline: string, lang: string): string => {
-    const dicts: Record<string, Record<string, string>> = {
-      en: {
-        'webp-converter': "convert webp to jpg instantly without registration",
-        'compress-pdf': "online secure pdf compressor free",
-        'join-pdf': "join pdf files offline instantly",
-        'visual-pdf-organizer': "reorder, rotate, and prune pdf pages visually",
-        'pdf-unlocker': "unlock restricted pdf free instant",
-        'image-to-pdf': "merge convert offline images to pdf secure",
-        'json-beautifier': "beautify draft json files locally free",
-        'sitemap-generator': "custom in-browser xml sitemap builder and exporter",
-        'ai-writer': "automated generative AI writing client-side",
-        'password-generator': "offline secure custom password generation",
-        'qr-generator': "local qr code builder engine with logo insertion",
-        'svg-rasterizer': "convert svg vectors to high-resolution png or jpg",
-        'json-diff': "compare two json objects side-by-side with delta highlighting",
-        'secure-hash': "generate cryptographic md5, sha-1, sha-256 and sha-512 hashes",
-        'color-palette': "extract harmonious brand palettes from key focal color nodes",
-        'seo-optimizer': "analyze text keyword density, readability, and meta-descriptions",
-        'content-planner': "analyze search intent, map lsi keywords and generate article outlines with ai",
-        'social-hooks': "generate high-engagement, viral hooks for Twitter/X threads, LinkedIn posts, or YouTube scripts",
-        'code-explainer': "explain legacy scripts line-by-line or translate code blocks across programming languages with annotations",
-        'favicon-generator': "generate cross-platform favicons (16x16, 32x32, 192x192, 512x512) and customize complete webmanifest specifications instantly",
-        'alt-text-generator': "audit image assets to generate descriptive, accessible, and search-optimized alternative text descriptions",
-        'url-slugifier': "convert raw post titles into clean, keyword-focused, search-optimized URL slugs instantly",
-        'meta-tag-auditor': "audit webpage metadata, canonical links, viewport responsive tags and generate rich visual social preview cards",
-        'base64-converter': "convert files, images, or texts to secure Base64 data blocks",
-        'regex-tester': "validate and debug regular expressions with real-time highlighting",
-        'csv-json-converter': "convert files or text between CSV and JSON formats instantly",
-        'image-compressor': "compress and resize jpeg, png, and webp images securely",
-        'case-converter': "convert letter cases, strip html tags, clean whitespaces offline",
-        'lorem-generator': "generate randomized latin placeholder words, lists, or svg mockups offline",
-        'image-cropper': "crop image aspect ratios, customize pixel scales, and balance backgrounds offline",
-        'date-calculator': "find date differences, count net business days, and convert timezones offline",
-        'private-sketchpad': "interactive vector sketching, client-side sketchpad, pen and pressure canvas fully sandbox protected",
-        'keyword-cluster': "intent keyword mapping, cluster groups, search engine semantical clustering with Gemini"
-      },
-      es: {
-        'webp-converter': "convertir webp a jpg al instante sin registrarse",
-        'compress-pdf': "compresor de pdf seguro en línea gratis",
-        'join-pdf': "unir archivos pdf sin conexión al instante",
-        'image-to-pdf': "combinar y convertir imágenes a pdf sin conexión de forma segura",
-        'json-beautifier': "embellecer y dar formato a archivos json localmente gratis",
-        'sitemap-generator': "generador y exportador de mapas de sitio xml en el navegador",
-        'ai-writer': "redacción automatizada con IA generativa en el cliente",
-        'password-generator': "generación de contraseñas personalizada segura y sin conexión",
-        'qr-generator': "motor local de creación de códigos qr con inserción de logotipos",
-        'svg-rasterizer': "convertir vectores svg a png o jpg de alta resolución",
-        'json-diff': "comparar dos objetos json lado a lado con resaltado de cambios",
-        'secure-hash': "generar hashes criptográficos md5, sha-1, sha-256 y sha-512",
-        'color-palette': "extraer paletas armoniosas de marcas a partir de nodos de color clave",
-        'seo-optimizer': "analizar la densidad de palabras clave, legibilidad y meta-descripciones de texto",
-        'content-planner': "analizar la intención de búsqueda, mapear palabras clave lsi y generar esquemas de artículos con ia",
-        'social-hooks': "genere ganchos virales de alto compromiso para hilos de Twitter/X, publicaciones de LinkedIn o guiones de YouTube",
-        'code-explainer': "explique scripts heredados línea por línea o traduzca bloques de código entre lenguajes de programación con anotaciones",
-        'favicon-generator': "genere favicons multiplataforma (16x16, 32x32, 192x192, 512x512) y personalice especificaciones de webmanifest de forma instantánea",
-        'alt-text-generator': "audite imágenes para generar descripciones de texto alternativo optimizadas para seo y accesibilidad",
-        'url-slugifier': "convierta títulos de publicaciones en slugs de URL limpios, optimizados para palabras clave y motores de búsqueda",
-        'meta-tag-auditor': "audite los metadatos de las páginas web, los enlaces canónicos, las etiquetas de diseño adaptable y genere tarjetas de vista previa social",
-        'base64-converter': "convertir archivos, imágenes o textos a bloques de datos Base64 seguros",
-        'regex-tester': "validar y depurar expresiones regulares con resaltado en tiempo real",
-        'csv-json-converter': "convertir archivos o texto entre formatos CSV y JSON al instante",
-        'image-compressor': "comprimir y redimensionar imágenes jpeg, png y webp de forma segura",
-        'case-converter': "convertir mayúsculas y minúsculas, eliminar etiquetas html y limpiar espacios",
-        'lorem-generator': "genere texto lorem ipsum, listas, párrafos u observables svg personalizados offline",
-        'image-cropper': "recorte fotos, ajuste relaciones, redimensione píxeles y equilibre resoluções offline",
-        'date-calculator': "calcule diferencias de fechas, cuente días laborables y convierta zonas horarias sin conexión"
-      },
-      fr: {
-        'webp-converter': "convertir instantanément webp en jpg sans inscription",
-        'compress-pdf': "compresseur pdf sécurisé en ligne gratuit",
-        'join-pdf': "fusionner des fichiers pdf hors ligne instantanément",
-        'image-to-pdf': "fusionner et convertir des images en pdf hors ligne de manière sécurisée",
-        'json-beautifier': "embellir des fichiers json localement et gratuitement",
-        'sitemap-generator': "générateur et exportateur de sitemaps xml personnalisés",
-        'ai-writer': "rédaction automatisée par IA générative côté client",
-        'password-generator': "génération sécurisée et hors ligne de mots de passe personnalisés",
-        'qr-generator': "moteur local de création de codes qr avec inscription de logo",
-        'svg-rasterizer': "convertir des vecteurs svg en png ou jpg haute résolution",
-        'json-diff': "comparer deux objets json côte à côte avec mise en évidence des deltas",
-        'secure-hash': "générer des hachages cryptographiques md5, hachage sha-1, sha-256 et sha-512",
-        'color-palette': "extraire des palettes harmonieuses à partir de nœuds de couleur clés",
-        'seo-optimizer': "analyser la densité des mots-clés, la lisibilité et les méta-descriptions du texte",
-        'content-planner': "analyser l'intention de recherche, cartographier les mots-clés LSI et générer des plans d'articles avec l'IA",
-        'social-hooks': "générez des accroches virales à fort engagement pour les threads Twitter/X, les publications LinkedIn ou les scripts YouTube",
-        'code-explainer': "expliquez les scripts hérités ligne par ligne ou traduisez des blocs de code entre langages avec des annotations",
-        'favicon-generator': "générez des favicons multiplateformes (16x16, 32x32, 192x192, 512x512) et personnalisez les spécifications webmanifest instantanément",
-        'alt-text-generator': "auditez des images pour générer du texte alternatif optimisé pour le référencement et l'accessibilité",
-        'url-slugifier': "convertissez instantanément les titres de publications en slugs d'URL propres et optimisés pour le référencement",
-        'meta-tag-auditor': "auditez les métadonnées des pages web, les liens canoniques, les configurations de viewport et générez des cartes de prévisualisation enrichies",
-        'base64-converter': "convertir des fichiers, des images ou des textes en blocs de données Base64 sécurisés",
-        'regex-tester': "valider et déboguer des expressions régulières avec mise en évidence en temps réel",
-        'csv-json-converter': "convertir instantanément des fichiers ou du texte entre formats CSV et JSON",
-        'image-compressor': "compresser et redimensionner les images jpeg, png et webp en toute sécurité",
-        'case-converter': "convertir la casse, supprimer les balises html et nettoyer les espaces hors connexion",
-        'lorem-generator': "générer du texte lorem ipsum temporaire, listes html ou images SVG hors connexion",
-        'image-cropper': "recadrez des images au pixel près, verrouillez les proportions et équilibrez le canevas",
-        'date-calculator': "calculez les intervalles de dates, comptez les jours ouvrables et convertissez les fuseaux horaires"
-      },
-      de: {
-        'webp-converter': "webp sofort ohne registrierung in jpg konvertieren",
-        'compress-pdf': "online sicherer pdf-kompressor kostenlos",
-        'join-pdf': "pdf-dateien sofort offline zusammenfügen",
-        'image-to-pdf': "bilder offline sicher in pdf zusammenführen und konvertieren",
-        'json-beautifier': "json-dateien lokal kostenlos verschönern",
-        'sitemap-generator': "benutzerdefinierter xml-sitemap-builder und -exporter",
-        'ai-writer': "automatisches generatives KI-Schreiben auf Client-Seite",
-        'password-generator': "sichere benutzerdefinierte offline-passwortgenerierung",
-        'qr-generator': "lokaler qr-code-builder mit logo-einfügung",
-        'svg-rasterizer': "svg-vektoren in hochauflösende png oder jpg konvertieren",
-        'json-diff': "vergleichen sie zwei json-objekte nebeneinander mit delta-hervorhebung",
-        'secure-hash': "kryptografische md5-, sha-1-, sha-256- und sha-512-hashes generieren",
-        'color-palette': "harmonische markenpaletten aus schlüssel-farbknoten extrahieren",
-        'seo-optimizer': "text-keyword-dichte, lesbarkeit und meta-beschreibungen analysieren",
-        'content-planner': "suchintention analysieren, lsi-keywords zuordnen und artikelstrukturen mit ki planen",
-        'social-hooks': "generieren sie virale, reichweitenstarke Hooks für Twitter/X-Threads, LinkedIn-Beiträge oder YouTube-Skripte",
-        'code-explainer': "erklären sie legacy-skripte zeile für zeile oder übersetzen sie code-blöcke mit anmerkungen in andere sprachen",
-        'favicon-generator': "generieren sie plattformübergreifende favicons (16x16, 32x32, 192x192, 512x512) und konfigurieren sie webmanifests sofort",
-        'alt-text-generator': "überprüfen sie bilder, um seo- und barrierefreiheits-optimierte alt-texte zu generieren",
-        'url-slugifier': "konvertieren Sie rohe Beitragstitel sofort in saubere, keyword-fokussierte und suchmaschinenoptimierte URL-Slugs",
-        'meta-tag-auditor': "überprüfen Sie Webseiten-Metadaten, kanonische Links und Viewport-Tags und erstellen Sie visuelle Social-Sharing-Karten",
-        'base64-converter': "dateien, bilder oder texte in sichere Base64-Datenblöcke konvertieren",
-        'regex-tester': "reguläre ausdrücke mit echtzeit-hervorhebung validieren und debuggen",
-        'csv-json-converter': "dateien oder text sofort zwischen den formaten CSV und JSON konvertieren",
-        'image-compressor': "jpeg-, png- und webp-bilder sicher komprimieren und in der größe anpassen",
-        'case-converter': "text-schreibweise konvertieren, html-tags entfernen und leerzeichen bereinigen",
-        'lorem-generator': "generieren sie lorem ipsum platzhalter, listen oder responsive svg mockups offline",
-        'image-cropper': "bilder zuschneiden, ziel pixelmaße anpassen und qualitäten offline optimieren",
-        'date-calculator': "berechnen sie datumsdifferenzen, zählen sie arbeitstage und konvertieren sie zeitzonen offline"
-      },
-      pt: {
-        'webp-converter': "converter webp para jpg instantaneamente sem registro",
-        'compress-pdf': "compressor de pdf seguro online grátis",
-        'join-pdf': "juntar arquivos pdf offline instantaneamente",
-        'image-to-pdf': "mesclar e converter imagens offline para pdf com segurança",
-        'json-beautifier': "embelezar arquivos json localmente de graça",
-        'sitemap-generator': "gerador e exportador de sitemaps xml no navegador",
-        'ai-writer': "redação automatizada com IA generativa no cliente",
-        'password-generator': "geração de senhas personalizada segura e offline",
-        'qr-generator': "motor local de criação de códigos qr com inserção de logotipo",
-        'svg-rasterizer': "converter vetores svg para png ou jpg de alta resolução",
-        'json-diff': "comparar dois objetos json lado a lado com destaque de alterações",
-        'secure-hash': "gerar hashes criptográficos md5, sha-1, sha-256 e sha-512",
-        'color-palette': "extraer paletas harmoniosas de marcas a partir de nós de cores chave",
-        'seo-optimizer': "analisar a densidade de palavras-chave, legibilidade e meta-descrições do texto",
-        'content-planner': "analisar a intenção de pesquisa, mapear palavras-chave lsi e gerar esboços de artigos com ia",
-        'social-hooks': "gere ganchos virais de alto engajamento para threads do Twitter/X, posts do LinkedIn ou roteiros do YouTube",
-        'code-explainer': "explique scripts legados linha por linha ou traduza blocos de código entre linguagens de programação com anotações",
-        'favicon-generator': "gere favicons multiplataforma (16x16, 32x32, 192x192, 512x512) e personalize especificações de webmanifest instantaneamente",
-        'alt-text-generator': "audite imagens para gerar descrições de texto alternativo otimizadas para seo e acessibilidade",
-        'url-slugifier': "converta títulos de postagens em slugs de URL limpos, focados em palavras-chave e otimizados para mecanismos de pesquisa",
-        'meta-tag-auditor': "audite os metadados das páginas, links canônicos, configurações de viewport e gere cartões visuais para redes sociais",
-        'base64-converter': "converter arquivos, imagens ou textos para blocos de dados Base64 seguros",
-        'regex-tester': "validar e depurar expressões regulares com destaque em tempo real",
-        'csv-json-converter': "converter arquivos ou texto entre formatos CSV e JSON instantaneamente",
-        'image-compressor': "comprimir e redimensionar imagens jpeg, png e webp com segurança",
-        'case-converter': "converter maiúsculas e minúsculas, remover tags html e limpar espaços offline",
-        'lorem-generator': "gere textos de preenchimento lorem ipsum, listas, ou imagens svg offline",
-        'image-cropper': "corte imagens e proporções de tela, redimensione pixels e equilibre resoluções localmente",
-        'date-calculator': "calcule intervalos entre datas, conte dias úteis e converta fusos horários offline"
-      }
-    };
-    return dicts[lang]?.[cardId] || defaultTagline;
   };
 
   const getSubDesc = (lang: string) => {
@@ -2712,7 +2542,14 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                 // Unpinned cards are divided into groups
                 const unpinnedCards = filteredCards.filter(c => !c.pinned);
 
-                // Create lists of cards per group
+                // Assign every unpinned card to exactly one best-fit group
+                const assignedIds = new Set<string>();
+                const claimCards = (predicate: (card: DashboardCard) => boolean): DashboardCard[] => {
+                  const matched = unpinnedCards.filter(card => !assignedIds.has(card.id) && predicate(card));
+                  matched.forEach(card => assignedIds.add(card.id));
+                  return matched;
+                };
+
                 const groupDefinitions = [
                   {
                     id: 'pdf_docs',
@@ -2722,107 +2559,63 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                     borderColor: 'border-red-500/20',
                     colorClass: 'text-red-400',
                     glowColor: 'from-red-500/5',
-                    cards: unpinnedCards.filter(card => 
-                      card.id.includes('pdf') || 
-                      card.category.includes('PDF') || 
-                      card.category === 'Document Optimization' || 
-                      card.title.toLowerCase().includes('pdf')
+                    cards: claimCards(card =>
+                      card.category.includes('PDF') ||
+                      card.category === 'Document Optimization'
                     )
                   },
                   {
                     id: 'ai_seo',
                     title: '✍️ AI Copywriting & SEO Suite',
-                    desc: 'Draft optimized articles, analyze meta tags, and audit content gaps with Gemini AI.',
+                    desc: 'Draft articles, audit meta tags, build structured data, and organize editorial workflows.',
                     icon: Sparkles,
                     borderColor: 'border-indigo-500/20',
                     colorClass: 'text-indigo-400',
                     glowColor: 'from-indigo-500/5',
-                    cards: unpinnedCards.filter(card => 
-                      card.category === 'AI Copywriting' || 
-                      card.id.includes('seo') || 
-                      card.id.includes('keyword') || 
-                      card.id.includes('humanizer') || 
-                      card.id.includes('summarizer') || 
-                      card.id.includes('tone') || 
-                      card.id.includes('resume') || 
-                      card.id.includes('writer') ||
-                      card.id.includes('planner')
+                    cards: claimCards(card =>
+                      card.category === 'AI Copywriting' ||
+                      card.category === 'SEO Tools' ||
+                      card.category === 'Content Operations'
                     )
                   },
                   {
                     id: 'dev_ops_security',
                     title: '💻 Developer Operations & Security Vault',
-                    desc: 'Format JSON blocks, debug regular expressions, build cron jobs, and verify checksums offline.',
+                    desc: 'Format JSON, test regex, convert CSV/JSON, inspect JWTs, and generate hashes offline.',
                     icon: Braces,
                     borderColor: 'border-emerald-500/20',
                     colorClass: 'text-emerald-400',
                     glowColor: 'from-emerald-500/5',
-                    cards: unpinnedCards.filter(card => 
-                      card.category === 'Developer Operations' || 
-                      card.category === 'Security Vault' || 
-                      card.id.includes('json') || 
-                      card.id.includes('regex') || 
-                      card.id.includes('uuid') || 
-                      card.id.includes('cron') || 
-                      card.id.includes('jwt') || 
-                      card.id.includes('password') || 
-                      card.id.includes('hash') || 
-                      card.id.includes('breach') || 
-                      card.id.includes('checksum') ||
-                      card.id.includes('bezier')
+                    cards: claimCards(card =>
+                      card.category === 'Developer Operations' ||
+                      card.category === 'Security Vault' ||
+                      card.category === 'Calculators'
                     )
                   },
                   {
                     id: 'design_graphics',
                     title: '🎨 Design & Custom Graphics',
-                    desc: 'Design backdrop filters, interactive glass surfaces, custom gradients, QR codes, and custom layouts.',
+                    desc: 'Design glass surfaces, color palettes, SVG vectors, QR codes, and responsive layouts.',
                     icon: Palette,
                     borderColor: 'border-violet-500/20',
                     colorClass: 'text-violet-400',
                     glowColor: 'from-violet-500/5',
-                    cards: unpinnedCards.filter(card => 
-                      card.category === 'Design & Signals' || 
-                      card.id.includes('css') || 
-                      card.id.includes('glass') || 
-                      card.id.includes('qr') || 
-                      card.id.includes('svg') || 
-                      card.id.includes('color') || 
-                      card.id.includes('signature') || 
-                      card.id.includes('favicon') || 
-                      card.id.includes('gradient') || 
-                      card.id.includes('bento') || 
-                      card.id.includes('pattern') || 
-                      card.id.includes('sketchpad') || 
-                      card.id.includes('sitemap') || 
-                      card.id.includes('base64') ||
-                      card.id.includes('unit')
+                    cards: claimCards(card =>
+                      card.category === 'Design & Signals' ||
+                      card.category === 'Graphics & Design'
                     )
                   },
                   {
                     id: 'media_lab',
                     title: '🎬 Media Lab & Asset Studio',
-                    desc: 'Batch optimize image dimensions, record screen reels, convert audio, and crop screenshots.',
+                    desc: 'Compress and crop images, trim audio, record screens, and verify microphones or webcams.',
                     icon: Video,
                     borderColor: 'border-cyan-500/20',
                     colorClass: 'text-cyan-400',
                     glowColor: 'from-cyan-500/5',
-                    cards: [] as DashboardCard[]
+                    cards: claimCards(() => true)
                   }
                 ];
-
-                // Gather assigned IDs to make sure Media Lab acts as a perfect fallback catch-all
-                const assignedIds = new Set<string>();
-                groupDefinitions.forEach(g => {
-                  if (g.id !== 'media_lab') {
-                    g.cards.forEach(c => assignedIds.add(c.id));
-                  }
-                });
-
-                // Populate fallback media_lab group
-                const mediaLabGroup = groupDefinitions.find(g => g.id === 'media_lab');
-                if (mediaLabGroup) {
-                  mediaLabGroup.cards = unpinnedCards.filter(c => !assignedIds.has(c.id));
-                }
 
                 // If we have pinned cards, unshift the Pinned Workstations group
                 const activeGroups = [...groupDefinitions];
@@ -2881,7 +2674,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                             
                             const localizedCat = getTranslatedCategory(card.category, language);
                             const { title: localizedTitle, desc: localizedDesc, buttonLabel: localizedBtn } = getCardTranslations(card.id, card.title, card.desc, card.buttonLabel);
-                            const localizedTagline = getTranslatedTagline(card.id, card.tagline, language);
 
                             // Find total index of card to maintain move actions
                             const totalIndex = cards.findIndex(c => c.id === card.id);
@@ -3010,12 +2802,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                                             {localizedDesc}
                                           </p>
                                         </div>
-                                        
-                                        {/* 3D Offset Tagline */}
-                                        <div className="border-t border-zinc-900/60 pt-3" style={{ transform: 'translateZ(10px)' }}>
-                                          <p className="font-mono text-[9px] text-[#94a3b8] uppercase tracking-wider mb-1">{dict.targetCapability}</p>
-                                          <p className="font-sans text-[11px] text-zinc-500 italic truncate" title={localizedTagline}>{localizedTagline}</p>
-                                        </div>
                                       </div>
 
                                       {/* 3D Popping Action Button */}
@@ -3108,7 +2894,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                             
                             const localizedCat = getTranslatedCategory(card.category, language);
                             const { title: localizedTitle, desc: localizedDesc, buttonLabel: localizedBtn } = getCardTranslations(card.id, card.title, card.desc, card.buttonLabel);
-                            const localizedTagline = getTranslatedTagline(card.id, card.tagline, language);
 
                             // Find total index of card to maintain move actions
                             const totalIndex = cards.findIndex(c => c.id === card.id);
@@ -3167,12 +2952,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                                       {localizedDesc}
                                     </p>
                                   </div>
-                                </div>
-
-                                {/* Mid-Right: Dynamic tagline details if space allows */}
-                                <div className="hidden lg:block w-48 text-right flex-shrink-0 border-l border-zinc-900/40 pl-4">
-                                  <span className="font-mono text-[9px] text-[#94a3b8] uppercase tracking-wider block">{dict.targetCapability}</span>
-                                  <span className="font-sans text-[11px] text-zinc-500 italic block truncate" title={localizedTagline}>{localizedTagline}</span>
                                 </div>
 
                                 {/* Far Right: Actions and modifiers */}
@@ -3258,7 +3037,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                 
                 const localizedCat = getTranslatedCategory(card.category, language);
                 const { title: localizedTitle, desc: localizedDesc, buttonLabel: localizedBtn } = getCardTranslations(card.id, card.title, card.desc, card.buttonLabel);
-                const localizedTagline = getTranslatedTagline(card.id, card.tagline, language);
 
                 return (
                   <motion.div
@@ -3384,12 +3162,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                                 {localizedDesc}
                               </p>
                             </div>
-                            
-                            {/* 3D Offset Tagline */}
-                            <div className="border-t border-zinc-900/60 pt-3" style={{ transform: 'translateZ(10px)' }}>
-                              <p className="font-mono text-[9px] text-[#94a3b8] uppercase tracking-wider mb-1">{dict.targetCapability}</p>
-                              <p className="font-sans text-[11px] text-zinc-500 italic truncate" title={localizedTagline}>{localizedTagline}</p>
-                            </div>
                           </div>
 
                           {/* 3D Popping Action Button */}
@@ -3483,7 +3255,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                 
                 const localizedCat = getTranslatedCategory(card.category, language);
                 const { title: localizedTitle, desc: localizedDesc, buttonLabel: localizedBtn } = getCardTranslations(card.id, card.title, card.desc, card.buttonLabel);
-                const localizedTagline = getTranslatedTagline(card.id, card.tagline, language);
 
                 return (
                   <motion.div
@@ -3539,12 +3310,6 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                           {localizedDesc}
                         </p>
                       </div>
-                    </div>
-
-                    {/* Mid-Right: Dynamic tagline details if space allows */}
-                    <div className="hidden lg:block w-48 text-right flex-shrink-0 border-l border-zinc-900/40 pl-4">
-                      <span className="font-mono text-[9px] text-[#94a3b8] uppercase tracking-wider block">{dict.targetCapability}</span>
-                      <span className="font-sans text-[11px] text-zinc-500 italic block truncate" title={localizedTagline}>{localizedTagline}</span>
                     </div>
 
                     {/* Far Right: Actions and modifiers */}
@@ -4141,7 +3906,7 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                 "name": "How do I implement the generated robots.txt file?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Once our validator generates your custom crawler instructions, click download to retrieve the robots.txt file and deploy it in the root folder of your domain (e.g., yourdomain.com/robots.txt). It guides organic spiders perfectly while protecting sensitive admin pathways from rogue search index indexing."
+                  "text": "Once you generate a robots.txt file, download it and place it in your domain root (for example, yourdomain.com/robots.txt) so search engines know which paths to crawl and which private routes to skip."
                 }
               },
               {
@@ -4177,7 +3942,7 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
           </div>
           <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500 bg-zinc-950/40 px-3 py-1.5 rounded-lg border border-zinc-900">
             <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-            <span>Search Compliance Live</span>
+            <span>Local Browser Processing</span>
           </div>
         </div>
 
@@ -4297,7 +4062,7 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                 {
                   id: 4,
                   question: "How do I implement the generated robots.txt file?",
-                  answer: "Once our validator generates your custom crawler instructions, click download to retrieve the robots.txt file and deploy it in the root folder of your domain (e.g., yourdomain.com/robots.txt). It guides organic spiders perfectly while protecting sensitive admin pathways from rogue search index indexing."
+                  answer: "Once you generate a robots.txt file, download it and place it in your domain root (for example, yourdomain.com/robots.txt) so search engines know which paths to crawl and which private routes to skip."
                 },
                 {
                   id: 5,
@@ -4431,7 +4196,7 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
             window.dispatchEvent(
               new CustomEvent('open-ai-assistant', {
                 detail: {
-                  text: `How do I use the ${contextMenu.toolTitle}? Tell me about its features, search crawler relevance, and how to optimize it for Google AdSense compliance in 2026.`
+                  text: `How do I use the ${contextMenu.toolTitle}? Explain its main features and a practical workflow example.`
                 }
               })
             );
