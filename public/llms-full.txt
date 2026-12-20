@@ -803,7 +803,7 @@
 - **URL:** https://apexutility.live/whatsapp-link-generator
 - **Summary:** Generate official wa.me click-to-chat URLs with optional pre-filled messages and downloadable PNG QR codes locally in your browser.
 - **Overview:** Create official click-to-chat links using the https://wa.me/<countrycode><number> format with automatic digit sanitization, safe URL encoding via encodeURIComponent, and a scannable 512x512 QR code preview. Everything runs locally in your browser—phone numbers and messages are never stored or sent to our servers.
-- **Technical Details:** Create official click-to-chat links using the https://wa.me/<countrycode><number> format with automatic digit sanitization, safe URL encoding via encodeURIComponent, and a scannable 512x512 QR code preview. Everything runs locally in your browser—phone numbers and messages are never stored or sent to our servers. Designed by Apex Utility Labs for direct browser use with zero account registration, the Whatsapp Link Generator keeps intermediate processing inside your active browser tab so you can inspect and export results immediately.
+- **Technical Details:** Correct format: https://wa.me/8801712345678 (or with a pre-filled message: https://wa.me/8801712345678?text=Hello%20I%20have%20a%20question). Avoid: do not use https://wa.me/+880-017-1234-5678 — remove any +, dashes, spaces, or leading trunk 0 after the country code so WhatsApp can open the chat reliably.
 - **Key Capabilities:**
   - Small Business Order Links: Attach a pre-filled order message to product pages, invoices, or flyers so customers can reach out in one tap.
   - Social Media Bio Links: Place a clean wa.me link in Instagram bios, LinkedIn profiles, or email signatures without exposing messy formatting.

@@ -126,12 +126,10 @@ function sanitizeLocalNumber(raw: string): string {
 
 interface WhatsAppLinkGeneratorProps {
   onOpenQrGenerator?: () => void;
-  onOpenGuide?: () => void;
 }
 
 export default function WhatsAppLinkGenerator({
   onOpenQrGenerator,
-  onOpenGuide,
 }: WhatsAppLinkGeneratorProps) {
   const [selectedCountry, setSelectedCountry] = useState<CountryOption>(COUNTRY_CODES[0]);
   const [isCountryMenuOpen, setIsCountryMenuOpen] = useState(false);
@@ -687,7 +685,7 @@ export default function WhatsAppLinkGenerator({
                   https://wa.me/8801712345678
                 </li>
                 <li className="p-2.5 rounded-lg bg-zinc-950/80 border border-zinc-800/80 break-all">
-                  https://wa.me/15551234567?text=Hello%20there
+                  https://wa.me/8801712345678?text=Hello%20I%20have%20a%20question
                 </li>
               </ul>
               <p className="text-xs text-zinc-400">
@@ -703,7 +701,7 @@ export default function WhatsAppLinkGenerator({
               </div>
               <ul className="space-y-2 text-xs font-mono text-zinc-300">
                 <li className="p-2.5 rounded-lg bg-zinc-950/80 border border-zinc-800/80 break-all">
-                  https://wa.me/+880 01712-345678
+                  https://wa.me/+880-017-1234-5678
                 </li>
                 <li className="p-2.5 rounded-lg bg-zinc-950/80 border border-zinc-800/80 break-all">
                   https://wa.me/0044(0)7700900123
@@ -816,15 +814,15 @@ export default function WhatsAppLinkGenerator({
           </div>
         </section>
 
-        {/* Subtle Related Tool & Guide Links */}
+        {/* Subtle Related Browser Tool Link */}
         <section className="rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-zinc-400 font-bold">
               <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-              Related Browser Tools &amp; Guides
+              Related Browser Tool
             </div>
             <p className="text-xs text-zinc-400">
-              Need styled SVG QR codes or security verification tips? Explore our companion tools.
+              Need custom colors, logos, or styled SVG QR codes for print? Try our companion QR tool.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -840,19 +838,6 @@ export default function WhatsAppLinkGenerator({
             >
               QR Code Generator
               <ArrowRight className="w-3.5 h-3.5 text-emerald-400" />
-            </a>
-            <a
-              href="/cryptographic-hashing-passwords-jwt"
-              onClick={(e) => {
-                if (onOpenGuide) {
-                  e.preventDefault();
-                  onOpenGuide();
-                }
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors"
-            >
-              Related Guide
-              <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
         </section>

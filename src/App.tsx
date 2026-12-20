@@ -3531,16 +3531,6 @@ export default function App() {
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading WhatsApp Link Generator...</div>}>
                   <WhatsAppLinkGenerator
                     onOpenQrGenerator={() => handleTabChange('qr-generator')}
-                    onOpenGuide={() => {
-                      const matched = AT_LEAST_20_ARTICLES.find((a) => a.id === 'cryptographic-hashing-passwords-jwt');
-                      if (matched) {
-                        setActiveTab('guides');
-                        setReadingArticle(matched);
-                        navigate(`/${matched.id}`);
-                      } else {
-                        handleTabChange('guides');
-                      }
-                    }}
                   />
                 </Suspense>
               </motion.div>

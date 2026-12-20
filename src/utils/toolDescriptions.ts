@@ -333,6 +333,13 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'Each utility runs on-demand checks from your browser tab without requiring terminal commands or software installations, helping you verify MX/TXT DNS records, check IPv4/IPv6 visibility, or measure edge latency.',
       'Use individual tool pages when you need dedicated troubleshooting steps and FAQ references for a specific diagnostic check.'
     ]
+  },
+  'whatsapp-link-generator': {
+    subtitle: 'Official wa.me Link Format & Encoding Examples',
+    paragraphs: [
+      'Correct format: https://wa.me/8801712345678 (or with a pre-filled message: https://wa.me/8801712345678?text=Hello%20I%20have%20a%20question).',
+      'Avoid: do not use https://wa.me/+880-017-1234-5678 — remove any +, dashes, spaces, or leading trunk 0 after the country code so WhatsApp can open the chat reliably.'
+    ]
   }
 };
 

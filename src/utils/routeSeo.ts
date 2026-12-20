@@ -1398,7 +1398,10 @@ export function renderStaticRouteHtml(
     )
     .join('\n');
 
-  const relatedGuide = getRelatedGuideForTool(cleanSlug as ActiveTab);
+  const relatedGuide =
+    cleanSlug === 'whatsapp-link-generator'
+      ? null
+      : getRelatedGuideForTool(cleanSlug as ActiveTab);
 
   const relatedHtml = landing.relatedTools
     .map(
@@ -1434,11 +1437,15 @@ export function renderStaticRouteHtml(
         ${faqsHtml}
       </section>
 
-      <section style="margin-top:28px;padding:18px;background:#18181b;border:1px solid #27272a;border-radius:10px;margin-bottom:24px;">
+      ${
+        relatedGuide
+          ? `<section style="margin-top:28px;padding:18px;background:#18181b;border:1px solid #27272a;border-radius:10px;margin-bottom:24px;">
         <h2 style="font-size:1.15rem;font-weight:700;color:#ffffff;margin-bottom:6px;">Related Guide</h2>
         <p style="color:#d4d4d8;font-size:0.95rem;margin-bottom:10px;">${escapeHtml(relatedGuide.summary)}</p>
         <a href="/${escapeHtml(relatedGuide.id)}" style="color:#38bdf8;text-decoration:underline;font-weight:600;">Related Guide: ${escapeHtml(relatedGuide.title)} &rarr;</a>
-      </section>
+      </section>`
+          : ''
+      }
 
       <section style="margin-top:24px;padding-top:20px;border-top:1px solid #27272a;">
         <h2 style="font-size:1.15rem;font-weight:700;color:#ffffff;margin-bottom:10px;">Related Browser Utilities</h2>
