@@ -91,6 +91,11 @@ const GUIDE_SEO_OVERRIDES: Record<string, { title: string; description: string }
     description:
       'Reframe 16:9 streams into watermark-free 9:16 vertical shorts, normalize WAV audio levels, transcribe speech to SRT subtitles, and test mic hardware.',
   },
+  'guides/add-whatsapp-chat-link-qr-code': {
+    title: 'How to Add a Pre-Filled WhatsApp Chat Link & QR Code to Your Shop or Bio | Apex Utility Labs',
+    description:
+      'Learn how to create a pre-filled wa.me WhatsApp chat link and scannable QR code for your Instagram bio, website, or shop counter in under two minutes.',
+  },
 };
 
 const CUSTOM_HEAD_OVERRIDES: Record<string, CustomHeadOverride> = {
@@ -1176,6 +1181,9 @@ export function renderStaticRouteHtml(
     const blocks = matchedArticle.content
       .map((para) => {
         const trimmed = para.trim();
+        if (trimmed.startsWith('#### ')) {
+          return `<h3 style="font-size:1.1rem;font-weight:700;color:#ffffff;margin-top:20px;margin-bottom:8px;">${renderInlineMarkdownHtml(trimmed.slice(5))}</h3>`;
+        }
         if (trimmed.startsWith('### ')) {
           return `<h2 style="font-size:1.35rem;font-weight:700;color:#ffffff;margin-top:28px;margin-bottom:10px;">${renderInlineMarkdownHtml(trimmed.slice(4))}</h2>`;
         }
@@ -1185,6 +1193,58 @@ export function renderStaticRouteHtml(
         if (trimmed.startsWith('```')) {
           const code = trimmed.replace(/^```[a-zA-Z0-9]*\n?/, '').replace(/\n?```$/, '');
           return `<pre style="background:#18181b;border:1px solid #27272a;border-radius:8px;padding:14px;overflow-x:auto;font-size:0.85rem;color:#e4e4e7;margin:16px 0;"><code>${escapeHtml(code)}</code></pre>`;
+        }
+        if (trimmed.startsWith('|') && trimmed.includes('\n|')) {
+          const rows = trimmed
+            .split('\n')
+            .map((r) => r.trim())
+            .filter(Boolean);
+          if (rows.length >= 2) {
+            const parseCells = (row: string) =>
+              row
+                .replace(/^\||\|$/g, '')
+                .split('|')
+                .map((cell) => cell.trim());
+            const headerCells = parseCells(rows[0]);
+            const isDivider = (row: string) => /^[\|\s:\-]+$/.test(row);
+            const bodyRows = rows.slice(isDivider(rows[1]) ? 2 : 1);
+            const theadHtml = `<thead><tr>${headerCells
+              .map(
+                (cell) =>
+                  `<th style="text-align:left;padding:10px 12px;border:1px solid #27272a;background:#18181b;color:#ffffff;font-size:0.9rem;">${renderInlineMarkdownHtml(cell)}</th>`
+              )
+              .join('')}</tr></thead>`;
+            const tbodyHtml = `<tbody>${bodyRows
+              .map(
+                (row) =>
+                  `<tr>${parseCells(row)
+                    .map(
+                      (cell) =>
+                        `<td style="padding:10px 12px;border:1px solid #27272a;color:#d4d4d8;font-size:0.9rem;vertical-align:top;">${renderInlineMarkdownHtml(cell)}</td>`
+                    )
+                    .join('')}</tr>`
+              )
+              .join('')}</tbody>`;
+            return `<div style="overflow-x:auto;margin:18px 0;"><table style="width:100%;border-collapse:collapse;background:#0f0f12;">${theadHtml}${tbodyHtml}</table></div>`;
+          }
+        }
+        if (trimmed.startsWith('- ') && trimmed.includes('\n- ')) {
+          const items = trimmed
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line.startsWith('- '))
+            .map((line) => `<li style="margin-bottom:8px;color:#d4d4d8;">${renderInlineMarkdownHtml(line.slice(2))}</li>`)
+            .join('');
+          return `<ul style="padding-left:22px;margin:12px 0 18px;list-style:disc;">${items}</ul>`;
+        }
+        if (/^\d+\.\s/.test(trimmed) && /\n\d+\.\s/.test(trimmed)) {
+          const items = trimmed
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => /^\d+\.\s/.test(line))
+            .map((line) => `<li style="margin-bottom:8px;color:#e4e4e7;">${renderInlineMarkdownHtml(line.replace(/^\d+\.\s*/, ''))}</li>`)
+            .join('');
+          return `<ol style="padding-left:22px;margin:12px 0 18px;list-style:decimal;">${items}</ol>`;
         }
         if (/^\d+\./.test(trimmed)) {
           return `<p style="color:#e4e4e7;margin-bottom:12px;padding-left:14px;">${renderInlineMarkdownHtml(trimmed)}</p>`;
@@ -1398,10 +1458,7 @@ export function renderStaticRouteHtml(
     )
     .join('\n');
 
-  const relatedGuide =
-    cleanSlug === 'whatsapp-link-generator'
-      ? null
-      : getRelatedGuideForTool(cleanSlug as ActiveTab);
+  const relatedGuide = getRelatedGuideForTool(cleanSlug as ActiveTab);
 
   const relatedHtml = landing.relatedTools
     .map(

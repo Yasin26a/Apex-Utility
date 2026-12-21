@@ -126,10 +126,12 @@ function sanitizeLocalNumber(raw: string): string {
 
 interface WhatsAppLinkGeneratorProps {
   onOpenQrGenerator?: () => void;
+  onOpenGuide?: () => void;
 }
 
 export default function WhatsAppLinkGenerator({
   onOpenQrGenerator,
+  onOpenGuide,
 }: WhatsAppLinkGeneratorProps) {
   const [selectedCountry, setSelectedCountry] = useState<CountryOption>(COUNTRY_CODES[0]);
   const [isCountryMenuOpen, setIsCountryMenuOpen] = useState(false);
@@ -814,18 +816,31 @@ export default function WhatsAppLinkGenerator({
           </div>
         </section>
 
-        {/* Subtle Related Browser Tool Link */}
+        {/* Related Guide & Companion Browser Tool */}
         <section className="rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-zinc-400 font-bold">
               <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-              Related Browser Tool
+              Related Guide &amp; Tool
             </div>
             <p className="text-xs text-zinc-400">
-              Need custom colors, logos, or styled SVG QR codes for print? Try our companion QR tool.
+              Learn where to place your link and QR code, or design custom styled SVG QR codes.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href="/guides/add-whatsapp-chat-link-qr-code"
+              onClick={(e) => {
+                if (onOpenGuide) {
+                  e.preventDefault();
+                  onOpenGuide();
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors"
+            >
+              Related Guide: WhatsApp Chat Link &amp; QR Code
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
             <a
               href="/qr-generator"
               onClick={(e) => {

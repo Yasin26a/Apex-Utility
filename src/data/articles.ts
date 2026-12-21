@@ -645,6 +645,43 @@ const originalArticles: Article[] = [
       '8. Why does [AI Audio Transcriber](/ai-transcriber) let me export `.srt` instead of forcing hard-coded subtitles onto every frame? External `.srt` files let viewers toggle closed captions cleanly, allow search engines and social algorithms to index spoken keywords accurately, and prevent permanent visual clutter when repurposing footage across multiple platforms.',
     ],
   },
+  {
+    id: 'guides/add-whatsapp-chat-link-qr-code',
+    title: 'How to Add a Pre-Filled WhatsApp Chat Link and QR Code to Your Shop or Bio',
+    category: 'Web Technology',
+    readTime: '4 min read',
+    wordCount: 720,
+    publishDate: 'December 20, 2026',
+    summary:
+      'Create an official wa.me click-to-chat link with a pre-filled message and a downloadable 512x512 QR code for your social bio, online store, or shop counter.',
+    relatedTools: [
+      { slug: 'whatsapp-link-generator', label: 'WhatsApp Direct Link & Message Generator' },
+      { slug: 'qr-generator', label: 'QR Code Generator' },
+    ],
+    content: [
+      'Asking a customer to memorize your phone number, open their contacts app, save a new entry, wait for it to sync, and then start a chat adds unnecessary friction. Most visitors drop off before they ever send that first message. Using the official `wa.me` click-to-chat format paired with a scannable QR code turns that multi-step chore into a single tap or camera scan. You can build and test yours in seconds with our free [WhatsApp Direct Link & Message Generator](/whatsapp-link-generator), which runs completely locally in your browser.',
+      '### What Is a Pre-Filled WhatsApp Link? (The wa.me Format)',
+      'WhatsApp supports a standard international link structure that opens a direct conversation without requiring the recipient to be saved in a phone book: `https://wa.me/<countrycode><number>?text=<encodedmessage>`. The phone number must contain digits only, starting with the country calling code, and any starter message after `?text=` must be URL-encoded so spaces and punctuation work reliably across mobile and desktop browsers.',
+      '| Status | Example URL | Why It Works or Fails |\n| --- | --- | --- |\n| **Correct (Plain)** | `https://wa.me/8801712345678` | Digits only, starting with the country code (`880`). |\n| **Correct (Pre-filled)** | `https://wa.me/8801712345678?text=Hi%2C%20I%20would%20like%20to%20order` | Spaces and punctuation safely URL-encoded. |\n| **Avoid** | `https://wa.me/+880-017-1234-5678` | Includes `+`, dashes, and a leading trunk `0`. |',
+      '### Step-by-Step: Create Your Link and QR Code',
+      '1. Open the [WhatsApp Direct Link & Message Generator](/whatsapp-link-generator) and select your country calling code from the dropdown menu.\n2. Enter your WhatsApp phone number. Any spaces, `+` signs, dashes, parentheses, or leading trunk zeros are stripped automatically so the resulting `wa.me` URL stays clean.\n3. Add an optional pre-filled starter message so customers know what to send right away. The tool safely encodes spaces and punctuation using `encodeURIComponent`—see the three starter templates below.\n4. Copy your finished link, tap **Open Chat** to confirm it launches the right thread, and click **Download QR (PNG)** to save a print-ready 512x512 QR code for counters, packaging, or flyers.',
+      '#### Copy-Paste Starter Message Templates',
+      '- **Product inquiry:** `Hi, I saw this product on your page and would like to check availability and price.`\n- **Order / delivery support:** `Hello, I need help with my recent order. My order number is:`\n- **Appointment booking:** `Hi, I would like to book an appointment. What times are available this week?`',
+      '### Where to Place Your WhatsApp Link & QR Code',
+      '- **Instagram, TikTok & Facebook bios:** Paste your plain or pre-filled `wa.me` link directly into your profile website field or bio link button so followers can message you in one tap.\n- **Online shop & product pages:** Add a "Chat on WhatsApp" button near product pricing, checkout FAQs, or contact headers to answer pre-sale questions quickly.\n- **Physical shop counters, receipts & packaging:** Print the 512x512 PNG QR code on checkout displays, business cards, order inserts, or storefront windows for instant scanning.\n- **Email signatures & PDF quotes:** Turn your phone line inside proposals, invoices, and email sign-offs into a clickable link so clients can follow up straight from their inbox.',
+      '### Quick Checklist Before You Publish',
+      '- **Test on mobile and desktop:** Open the link on both a phone (with WhatsApp installed) and a laptop (WhatsApp Web/Desktop) to verify it lands on the correct account.\n- **Keep the pre-filled message short:** Aim for one crisp sentence so customers immediately see the context without scrolling inside the message box.\n- **Leave white space around printed QR codes:** Preserve a clean light border (quiet zone) around the exported QR image so phone cameras scan it reliably in dim shop lighting.',
+      '### Frequently Asked Questions',
+      '#### Do customers need to save my number first?',
+      'No. Links formatted with `https://wa.me/` open a direct chat screen in WhatsApp immediately on both mobile devices and desktop browsers without requiring visitors to create a new contact first.',
+      '#### Is it safe to generate a WhatsApp link in a browser tool?',
+      'Yes, when the utility processes data client-side. Our [WhatsApp Direct Link & Message Generator](/whatsapp-link-generator) performs all digit sanitization, URL encoding, and QR rendering locally inside your browser—phone numbers and messages are never logged, stored, or sent to a remote server.',
+      '#### Can I change the pre-filled message later?',
+      'Yes. Because the message lives in the `?text=` query parameter, you can generate a fresh link with updated wording anytime. If you are printing a QR code on long-term signage, consider using a plain link (`https://wa.me/<countrycode><number>`) or a short redirect you control if you plan to rotate messages often.',
+      'Ready to turn profile visitors and walk-in shoppers into conversations with one tap? Create your clean link and downloadable 512x512 QR code now in the [WhatsApp Direct Link & Message Generator](/whatsapp-link-generator).',
+      'Independent browser utility guide. Not affiliated with, endorsed by, or sponsored by WhatsApp or Meta.',
+    ],
+  },
 ];
 
 function computeRealArticleMetrics(art: Article): Article {

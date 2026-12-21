@@ -67,6 +67,7 @@ export const TOOL_TO_GUIDE_ID: Partial<Record<ActiveTab, string>> = {
   'jwt-decoder': 'cryptographic-hashing-passwords-jwt',
   'base64-converter': 'cryptographic-hashing-passwords-jwt',
   'qr-generator': 'cryptographic-hashing-passwords-jwt',
+  'whatsapp-link-generator': 'guides/add-whatsapp-chat-link-qr-code',
 
   // 7. Structured Data JSON-LD, OpenGraph Meta & Redirect Chain Auditing
   'schema-rich-snippet-builder': 'schema-jsonld-meta-redirect-auditing',

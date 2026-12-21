@@ -220,6 +220,10 @@ function resolveInitialArticle(): Article | null {
   const searchParams = new URLSearchParams(window.location.search);
   const queryArt =
     searchParams.get('art') || searchParams.get('article') || searchParams.get('id');
+  const exactMatch = normalizedPath
+    ? AT_LEAST_20_ARTICLES.find((art) => art.id.toLowerCase() === normalizedPath.toLowerCase())
+    : null;
+  if (exactMatch) return exactMatch;
   const candidate = rawPath.startsWith('/guides/')
     ? rawPath.substring(8)
     : normalizedPath || queryArt || '';
@@ -3531,6 +3535,18 @@ export default function App() {
                 <Suspense fallback={<div className="text-white font-mono text-xs">Loading WhatsApp Link Generator...</div>}>
                   <WhatsAppLinkGenerator
                     onOpenQrGenerator={() => handleTabChange('qr-generator')}
+                    onOpenGuide={() => {
+                      const matched = AT_LEAST_20_ARTICLES.find(
+                        (a) => a.id === 'guides/add-whatsapp-chat-link-qr-code'
+                      );
+                      if (matched) {
+                        setActiveTab('guides');
+                        setReadingArticle(matched);
+                        navigate(`/${matched.id}`);
+                      } else {
+                        handleTabChange('guides');
+                      }
+                    }}
                   />
                 </Suspense>
               </motion.div>
@@ -6362,9 +6378,21 @@ export default function App() {
                             };
 
                             const renderContent = () => {
-                              if (paragraph.startsWith('###')) {
+                              const trimmed = paragraph.trim();
+                              if (trimmed.startsWith('#### ')) {
                                 return (
-                                  <h4 
+                                  <h3
+                                    className={`font-semibold mt-5 mb-1.5 ${
+                                      readTheme === 'parchment' ? 'text-stone-900' : 'text-white'
+                                    } ${readFontSize === 'sm' ? 'text-sm' : readFontSize === 'lg' ? 'text-base sm:text-lg' : readFontSize === 'xl' ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'}`}
+                                  >
+                                    {renderInlineTokens(trimmed.slice(5).trim())}
+                                  </h3>
+                                );
+                              }
+                              if (trimmed.startsWith('###')) {
+                                return (
+                                  <h2 
                                     className={`font-semibold mt-8 pt-4 border-b pb-1.5 flex items-center gap-2 ${
                                       readTheme === 'parchment' 
                                         ? 'text-stone-900 border-stone-200' 
@@ -6373,9 +6401,81 @@ export default function App() {
                                   >
                                     <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                                     <span className={`${readFontSize === 'sm' ? 'text-sm sm:text-base' : readFontSize === 'lg' ? 'text-lg sm:text-xl' : readFontSize === 'xl' ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}>
-                                      {renderInlineTokens(paragraph.replace('###', '').trim())}
+                                      {renderInlineTokens(trimmed.replace(/^###\s*/, '').trim())}
                                     </span>
-                                  </h4>
+                                  </h2>
+                                );
+                              }
+                              if (trimmed.startsWith('|') && trimmed.includes('\n|')) {
+                                const rows = trimmed
+                                  .split('\n')
+                                  .map((r) => r.trim())
+                                  .filter(Boolean);
+                                if (rows.length >= 2) {
+                                  const parseCells = (row: string) =>
+                                    row
+                                      .replace(/^\||\|$/g, '')
+                                      .split('|')
+                                      .map((cell) => cell.trim());
+                                  const headerCells = parseCells(rows[0]);
+                                  const isDivider = (row: string) => /^[\|\s:\-]+$/.test(row);
+                                  const bodyRows = rows.slice(isDivider(rows[1]) ? 2 : 1);
+                                  return (
+                                    <div className="overflow-x-auto my-4 rounded-xl border border-slate-800/80">
+                                      <table className={`w-full border-collapse text-left ${readTheme === 'parchment' ? 'bg-stone-50 text-stone-900' : 'bg-[#09090d] text-slate-200'}`}>
+                                        <thead>
+                                          <tr className={readTheme === 'parchment' ? 'bg-stone-200/70' : 'bg-slate-900/90'}>
+                                            {headerCells.map((cell, cIdx) => (
+                                              <th key={cIdx} className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b ${readTheme === 'parchment' ? 'border-stone-300 text-stone-900' : 'border-slate-800 text-white'}`}>
+                                                {renderInlineTokens(cell)}
+                                              </th>
+                                            ))}
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {bodyRows.map((row, rIdx) => (
+                                            <tr key={rIdx} className={readTheme === 'parchment' ? 'border-b border-stone-200 last:border-b-0' : 'border-b border-slate-800/70 last:border-b-0'}>
+                                              {parseCells(row).map((cell, cIdx) => (
+                                                <td key={cIdx} className="px-3.5 py-2.5 text-xs sm:text-sm align-top">
+                                                  {renderInlineTokens(cell)}
+                                                </td>
+                                              ))}
+                                            </tr>
+                                          ))}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  );
+                                }
+                              }
+                              if (trimmed.startsWith('- ') && trimmed.includes('\n- ')) {
+                                const items = trimmed
+                                  .split('\n')
+                                  .map((line) => line.trim())
+                                  .filter((line) => line.startsWith('- '));
+                                return (
+                                  <ul className="list-disc pl-6 space-y-2 my-3">
+                                    {items.map((item, idx) => (
+                                      <li key={idx} className={readTheme === 'parchment' ? 'text-stone-800' : 'text-slate-200'}>
+                                        {renderInlineTokens(item.slice(2))}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                );
+                              }
+                              if (/^\d+\.\s/.test(trimmed) && /\n\d+\.\s/.test(trimmed)) {
+                                const items = trimmed
+                                  .split('\n')
+                                  .map((line) => line.trim())
+                                  .filter((line) => /^\d+\.\s/.test(line));
+                                return (
+                                  <ol className="list-decimal pl-6 space-y-2.5 my-3">
+                                    {items.map((item, idx) => (
+                                      <li key={idx} className={`font-medium ${readTheme === 'parchment' ? 'text-stone-900' : 'text-slate-200'}`}>
+                                        {renderInlineTokens(item.replace(/^\d+\.\s*/, ''))}
+                                      </li>
+                                    ))}
+                                  </ol>
                                 );
                               }
                               if (paragraph.match(/^\d+\./)) {

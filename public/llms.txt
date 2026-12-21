@@ -21,6 +21,7 @@
 - [Debugging Production Regexes, SQL CTE Queries, Unix Cron Schedules & REST Payloads](https://apexutility.live/regex-sql-cron-rest-workflows): Solve everyday backend and DevOps headaches locally: prevent greedy regex backtracking, format complex SQL CTE joins across dialects, avoid Unix crontab schedule traps, and debug REST API headers without leaking secrets. (11 min read)
 - [Practical IPv4 CIDR Subnetting, Wildcard Masks & Non-Overlapping VPC Architecture](https://apexutility.live/ipv4-subnet-cidr-vpc-planning): Master binary subnet masks, usable host math, /31 RFC 3021 links, ACL wildcard masks, and step-by-step splitting of VPC address blocks into non-overlapping public, app, and database subnets. (11 min read)
 - [Clipping 16:9 Streams into 9:16 Vertical Shorts, Cleaning WAV Audio & Exporting SRT Captions](https://apexutility.live/vertical-video-clipping-audio-captions): Step-by-step creator production playbook: crop 1920x1080 widescreen streams into watermark-free 9:16 vertical shorts with focal panning, splice clean PCM WAV audio on waveforms, and export accurate SRT captions locally. (11 min read)
+- [How to Add a Pre-Filled WhatsApp Chat Link and QR Code to Your Shop or Bio](https://apexutility.live/guides/add-whatsapp-chat-link-qr-code): Create an official wa.me click-to-chat link with a pre-filled message and a downloadable 512x512 QR code for your social bio, online store, or shop counter. (4 min read)
 
 ## PDF & Document Utilities
 
