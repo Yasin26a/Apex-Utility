@@ -748,8 +748,8 @@ export default function NavigationSidebar({ activeTab, onTabChange, isMobileOpen
           <div className="flex items-center justify-between mb-2 relative">
             <div className="flex items-center gap-2">
               <Terminal className={`w-4.5 h-4.5 transition-colors duration-500 ${secretDevMode ? 'text-emerald-400 animate-bounce' : 'text-brand'}`} />
-              <span className={`font-heading text-[11px] uppercase tracking-wider font-bold transition-colors duration-500 ${secretDevMode ? 'text-emerald-400' : 'text-brand animate-pulse'}`}>
-                {secretDevMode ? 'Quantum Sandbox' : 'Local Sandbox'}
+              <span className={`font-heading text-[11px] uppercase tracking-wider font-bold transition-colors duration-500 ${secretDevMode ? 'text-emerald-400' : 'text-brand'}`}>
+                {secretDevMode ? 'Quantum Sandbox' : 'Local Browser Processing'}
               </span>
             </div>
             {secretDevMode && (
@@ -761,17 +761,12 @@ export default function NavigationSidebar({ activeTab, onTabChange, isMobileOpen
           <p className="font-mono text-[9px] leading-normal mb-2.5 relative transition-colors duration-500 text-zinc-400">
             {secretDevMode 
               ? 'Entropy rate: [0.9942] // RAM registers clear. Active pipeline: WebAssembly.'
-              : 'Decentralized client-side pipeline. Files do not touch cloud nodes.'}
+              : 'All tools run locally in your browser memory. Files are never uploaded to a server.'}
           </p>
           <div className="flex items-center gap-1.5 text-[9px] font-mono relative transition-colors duration-500 text-emerald-500">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{secretDevMode ? 'Quantum Protected & Isolated' : '100% Secure & Offline'}</span>
+            <span>{secretDevMode ? 'Quantum Protected & Isolated' : '100% Client-Side • Local Browser Processing'}</span>
           </div>
-        </div>
-
-        <div className="px-1 flex items-center justify-between text-[10px] font-mono text-zinc-500">
-          <span className="text-zinc-600">Client engine context:</span>
-          <span className="text-zinc-400">Sandbox Ready</span>
         </div>
       </div>
 

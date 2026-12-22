@@ -2495,17 +2495,14 @@ export default function App() {
               <nav className="space-y-1" aria-label="Sidebar Deck Navigation">
                 <button
                   onClick={() => handleTabChange('dashboard')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'dashboard'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <LayoutDashboard className="w-4 h-4" />
-                    <span>Control Deck</span>
-                  </div>
-                  <span className="bg-zinc-900 text-[10px] text-zinc-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase">Index</span>
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>Control Deck</span>
                 </button>
 
                 <button
@@ -2558,107 +2555,86 @@ export default function App() {
 
                 <button
                   onClick={() => handleTabChange('keyword-cluster')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'keyword-cluster'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="w-4 h-4 text-brand animate-pulse" />
-                    <span>Keyword Clustering</span>
-                  </div>
-                  <span className="bg-red-950/60 border border-red-900/40 text-[9px] text-brand px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">AI</span>
+                  <Sparkles className="w-4 h-4 text-brand" />
+                  <span>Keyword Clustering</span>
                 </button>
 
                 <button
                   onClick={() => handleTabChange('content-gap')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'content-gap'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Activity className="w-4 h-4 text-brand" />
-                    <span>On-Page Gap Analyzer</span>
-                  </div>
-                  <span className="bg-zinc-900 text-[9px] text-zinc-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">Pro</span>
+                  <Activity className="w-4 h-4 text-brand" />
+                  <span>On-Page Gap Analyzer</span>
                 </button>
 
                 <button
                   onClick={() => handleTabChange('redirect-auditor')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'redirect-auditor'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <ShieldCheck className="w-4 h-4 text-brand animate-pulse" />
-                    <span>Redirect Auditor</span>
-                  </div>
-                  <span className="bg-red-950/60 border border-red-900/40 text-[9px] text-brand px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">SEC</span>
+                  <ShieldCheck className="w-4 h-4 text-brand" />
+                  <span>Redirect Auditor</span>
                 </button>
 
                 <button
                   onClick={() => handleTabChange('internet-speed-test')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'internet-speed-test'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Gauge className="w-4 h-4 text-brand animate-pulse" />
-                    <span>Internet Speed Test</span>
-                  </div>
-                  <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">NEW</span>
+                  <Gauge className="w-4 h-4 text-brand" />
+                  <span>Internet Speed Test</span>
                 </button>
 
                 <button
                   onClick={() => handleTabChange('sql-formatter')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'sql-formatter'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Database className="w-4 h-4 text-brand" />
-                    <span>SQL Formatter</span>
-                  </div>
-                  <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">DB</span>
+                  <Database className="w-4 h-4 text-brand" />
+                  <span>SQL Formatter</span>
                 </button>
 
                 <button
                   onClick={() => handleTabChange('subnet-cidr')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'subnet-cidr'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold shadow-[0_0_15px_rgba(239,68,68,0.25)]'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Network className="w-4 h-4 text-brand" />
-                    <span>Subnet Calculator</span>
-                  </div>
-                  <span className="bg-emerald-950/60 border border-emerald-900/40 text-[9px] text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">IP</span>
+                  <Network className="w-4 h-4 text-brand" />
+                  <span>Subnet Calculator</span>
                 </button>
 
                 <button
                   onClick={() => handleTabChange('video-recorder')}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                     activeTab === 'video-recorder'
                       ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
                       : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Video className="w-4 h-4 text-brand" />
-                    <span>Screen &amp; Video Studio</span>
-                  </div>
-                  <span className="bg-red-950 border border-red-900/40 text-[9px] text-brand px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">HD</span>
+                  <Video className="w-4 h-4 text-brand" />
+                  <span>Screen &amp; Video Studio</span>
                 </button>
               </nav>
             </div>
@@ -2836,7 +2812,7 @@ export default function App() {
                       onClick={() => handleTabChange('content-gap')}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeTab === 'content-gap'
-                          ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold animate-pulse'
+                          ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
                           : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                       }`}
                     >
@@ -2966,17 +2942,14 @@ export default function App() {
 
                     <button
                       onClick={() => handleTabChange('whop-video-clipping-tool')}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                         activeTab === 'whop-video-clipping-tool'
                           ? 'bg-gradient-to-r from-brand/15 via-red-950/10 to-transparent border-l-4 border-brand text-brand font-semibold'
                           : 'text-zinc-400 hover:text-white hover:bg-zinc-900/40'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Scissors className="w-4 h-4 text-brand" />
-                        <span>Whop Video Clipper</span>
-                      </div>
-                      <span className="bg-red-950 border border-red-900/40 text-[9px] text-brand px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">9:16</span>
+                      <Scissors className="w-4 h-4 text-brand" />
+                      <span>Whop Video Clipper</span>
                     </button>
                   </nav>
 
@@ -7316,7 +7289,7 @@ export default function App() {
 
           </AnimatePresence>
 
-          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && activeTab !== 'whatsapp-link-generator' && activeTab !== 'tools/crypto-payment-qr' && (
+          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && activeTab !== 'whatsapp-link-generator' && activeTab !== 'tools/crypto-payment-qr' && activeTab !== 'whop-video-clipping-tool' && (
             <>
               <ToolLandingIsland
                 toolId={activeTab}

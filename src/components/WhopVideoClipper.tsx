@@ -63,7 +63,7 @@ const CHECKLIST_ITEMS = [
   { id: 'length', label: 'Keep clip within allowed length (15s – 60s recommended for maximum retention)' },
   { id: 'hook', label: 'Strong hook placed within the first 3 seconds (curiosity gap or bold statement)' },
   { id: 'crop', label: 'Framed in 9:16 vertical ratio with speaker centered on screen' },
-  { id: 'captions', label: 'High-contrast viral captions added for sound-off social media viewers' },
+  { id: 'captions', label: 'High-contrast captions added and kept clear of the top and bottom 15% safe zones' },
   { id: 'hashtags', label: 'Added required Whop campaign hashtags and creator tags' },
   { id: 'affiliate', label: 'Creator invite / affiliate link placed in bio or pinned comment' },
   { id: 'watermark', label: 'Exported in crisp 1080p or 720p HD with no watermark' },
@@ -589,15 +589,15 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
     },
     {
       q: 'Does this video clipper add a watermark or compress quality?',
-      a: 'No. Our tool exports completely watermark-free video in your choice of 720p or 1080p Full HD. Because everything processes locally in your browser, the original bitrate and color fidelity are preserved without server re-encoding artifacts.'
+      a: 'No. Our tool exports completely watermark-free video in your choice of 720p or 1080p Full HD. Because everything processes locally in your browser, visual sharpness and color fidelity are preserved without server re-encoding artifacts.'
     },
     {
       q: 'Can I use this Whop video clipping tool on mobile devices?',
-      a: 'Yes! The responsive layout is designed for both smartphones and desktop computers. You can upload video files directly from your mobile camera roll or files app, select timeline in/out handles, adjust vertical framing, and download the finished MP4 straight to your device.'
+      a: 'Yes. The responsive layout works on both smartphones and desktop computers. You can select video files directly from your mobile camera roll or files app, adjust timeline in/out handles and vertical framing, and save the finished clip straight to your device.'
     },
     {
       q: 'Is my video uploaded to your server or stored anywhere?',
-      a: 'Never. All video rendering, frame cutting, cropping, and caption burning are performed 100% client-side inside your browser sandbox using HTML5 Canvas and the MediaStream Recording API. Your video files never transit over the internet or touch an external server, guaranteeing total privacy and instant processing.'
+      a: 'Never. All video rendering, frame cutting, cropping, and caption burning run 100% client-side inside your browser using HTML5 Canvas and the MediaStream Recording API. Your video files never leave your device.'
     },
     {
       q: 'How does the 9:16 auto-crop and draggable focus area work?',
@@ -609,59 +609,8 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
     }
   ];
 
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'Free Whop Video Clipping Tool',
-      description: 'Free browser-based video clipper to cut long videos into vertical 9:16 shorts for TikTok, Reels, and YouTube Shorts with auto-crop, captions, and zero watermark for Whop Content Rewards.',
-      applicationCategory: 'MultimediaApplication',
-      operatingSystem: 'All Platforms',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD'
-      }
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: FAQS.map(faq => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.a
-        }
-      }))
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: 'https://apexutility.live'
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Free Whop Video Clipping Tool',
-          item: 'https://apexutility.live/whop-video-clipping-tool'
-        }
-      ]
-    }
-  ];
-
   return (
-    <main className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col font-sans selection:bg-red-500/30 selection:text-white">
-      {/* Schema.org Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+    <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col font-sans selection:bg-red-500/30 selection:text-white">
       {/* SECTION 1: HERO SECTION */}
       <section className="relative pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b border-red-950/40 bg-gradient-to-b from-red-950/20 via-zinc-950 to-[#050507] overflow-hidden">
         {/* Ambient background glows */}
@@ -670,9 +619,9 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
 
         <div className="max-w-5xl mx-auto relative z-10 text-center">
           {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 mb-6 bg-zinc-900/60 px-3 py-1.5 rounded-full border border-zinc-800">
-            <button onClick={() => onTabChange('dashboard')} className="hover:text-red-400 transition-colors">Home</button>
-            <span className="text-zinc-600">/</span>
+          <nav aria-label="Breadcrumb" className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 mb-6 bg-zinc-900/60 px-3.5 py-1.5 rounded-full border border-zinc-800">
+            <button onClick={() => onTabChange('dashboard')} className="hover:text-red-400 transition-colors cursor-pointer">Home</button>
+            <span className="text-zinc-600 select-none" aria-hidden="true"> / </span>
             <span className="text-red-400 font-semibold">Free Whop Video Clipping Tool</span>
           </nav>
 
@@ -1565,7 +1514,7 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
             </span>
             <h3 className="font-bold text-base text-white">Upload Long Video</h3>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Drag &amp; drop any stream vod, YouTube podcast, or raw MP4/MOV file. Everything runs locally in browser memory.
+              Drag &amp; drop any stream VOD, YouTube podcast, or raw MP4/MOV file. Everything runs locally in browser memory.
             </p>
           </div>
 
@@ -1585,7 +1534,7 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
             </span>
             <h3 className="font-bold text-base text-white">Auto-Crop 9:16 &amp; Captions</h3>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Center the active speaker with the draggable focus slider and add high-contrast yellow captions for silent mobile scrolling.
+              Center the speaker with the focus slider and add high-contrast captions. Keep captions clear of the top and bottom 15% safe zones so TikTok, Reels, and Shorts UI overlays never hide your text.
             </p>
           </div>
 
@@ -1769,7 +1718,7 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
           <ul className="list-disc pl-5 space-y-2 text-sm text-zinc-300">
             <li><strong>Open with a bold question:</strong> "Did he really just say that live on stream?"</li>
             <li><strong>Cut out dead air:</strong> Trim out long pauses, intro screens, or background coughing immediately.</li>
-            <li><strong>Use Large On-Screen Text:</strong> Burn a high-contrast caption into the top or center of the video using our built-in caption editor.</li>
+            <li><strong>Use Large On-Screen Text:</strong> Add high-contrast captions using the built-in caption editor, and keep captions clear of the top and bottom 15% safe zones so platform buttons, handles, and progress bars never cover your words.</li>
           </ul>
         </section>
 
@@ -1969,7 +1918,23 @@ export default function WhopVideoClipper({ onTabChange }: WhopVideoClipperProps)
             </p>
           </button>
         </div>
+
+        <div className="mt-8 p-4 rounded-xl bg-zinc-950/80 border border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Related Guide</p>
+            <p className="text-sm font-semibold text-white mt-0.5">
+              Vertical Video Clipping, Audio Trimming &amp; Safe-Zone Captions Workflow
+            </p>
+          </div>
+          <a
+            href="/vertical-video-clipping-audio-captions"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-400 hover:text-red-300 transition-colors shrink-0"
+          >
+            <span>Read Full Guide</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -43,7 +43,7 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       'Upload any long-form video file (MP4, MOV, or WebM) from your computer or phone.',
       'Use the timeline handles and 15s/30s/60s presets to isolate high-retention viral moments.',
       'Switch to 9:16 vertical aspect ratio and adjust the draggable subject focus position.',
-      'Customize your viral hook captions with bold fonts and high-contrast colors.',
+      'Customize your hook captions with bold fonts and high-contrast colors, keeping captions clear of the top and bottom 15% safe zones.',
       'Click Export MP4 to render and download your watermark-free clip in seconds.'
     ],
     faqs: [
@@ -52,7 +52,7 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
         answer: 'Whop video clipping is the practice of cutting long-form videos—such as Twitch streams, Kick broadcasts, podcasts, and YouTube interviews—into short, engaging vertical clips (under 60 seconds) for platforms like TikTok, YouTube Shorts, and Instagram Reels. Creators and communities on Whop launch "Content Rewards" campaigns that pay clippers based on total views generated or prize-pool rankings.'
       },
       {
-        question: 'Is this whop clipping tool really free?',
+        question: 'Is this Whop clipping tool really free?',
         answer: 'Yes, completely free. There are no hidden fees, no subscription walls, and zero watermarks stamped onto your exported MP4 clips. You retain 100% ownership of your rendered files and can upload them directly to TikTok, Shorts, and Reels to claim your campaign rewards.'
       },
       {
