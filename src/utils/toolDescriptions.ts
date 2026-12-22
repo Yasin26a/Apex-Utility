@@ -340,6 +340,13 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'Correct format: https://wa.me/8801712345678 (or with a pre-filled message: https://wa.me/8801712345678?text=Hello%20I%20have%20a%20question).',
       'Avoid: do not use https://wa.me/+880-017-1234-5678 — remove any +, dashes, spaces, or leading trunk 0 after the country code so WhatsApp can open the chat reliably.'
     ]
+  },
+  'tools/crypto-payment-qr': {
+    subtitle: 'BIP-21 & EIP-681 Payment URI Format Examples',
+    paragraphs: [
+      'Bitcoin (BIP-21) example: bitcoin:bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh?amount=0.005&label=Invoice%20104 — uses decimal BTC for amount and URL-encodes optional label text.',
+      'Ethereum / EVM (EIP-681) example: ethereum:0x71C7656EC7ab88b098defB751B7401B5f6d8976F?value=10000000000000000 — converts ETH into exact integer wei (1 ETH = 10^18 wei) for value.'
+    ]
   }
 };
 

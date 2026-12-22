@@ -1055,6 +1055,19 @@ export const DEFAULT_CARDS: DashboardCard[] = [
     buttonLabel: 'Open Link Generator',
     colSpan: 1,
     heightLevel: 2
+  },
+  {
+    id: 'tools/crypto-payment-qr',
+    title: 'Crypto Payment URI & QR Code Generator',
+    desc: 'Generate BIP-21 Bitcoin and EIP-681 Ethereum payment URIs and downloadable QR codes locally in your browser.',
+    tagline: 'Create offline Bitcoin and Ethereum payment URIs and QR codes.',
+    category: 'Network & Signals',
+    categoryIcon: 'Network',
+    cardIcon: 'QrCode',
+    textClass: 'text-sky-400 font-bold',
+    buttonLabel: 'Open Payment QR Tool',
+    colSpan: 1,
+    heightLevel: 2
   }
 ];
 
@@ -2603,7 +2616,8 @@ export default function Dashboard({ onTabChange }: DashboardProps) {
                     cards: claimCards(card =>
                       card.category === 'Developer Operations' ||
                       card.category === 'Security Vault' ||
-                      card.category === 'Calculators'
+                      card.category === 'Calculators' ||
+                      card.category === 'Network & Signals'
                     )
                   },
                   {

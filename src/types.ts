@@ -81,6 +81,7 @@ export type ActiveTab =
   | 'dns-test'
   | 'ip-location'
   | 'whatsapp-link-generator'
+  | 'tools/crypto-payment-qr'
   | 'not-found';
 
 export interface JSONBeautifierState {

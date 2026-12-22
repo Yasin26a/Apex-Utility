@@ -14,7 +14,7 @@
 
 ---
 
-## Complete Utility Directory (74 Live Browser Tools)
+## Complete Utility Directory (75 Live Browser Tools)
 
 ### PDF & Document Utilities
 
@@ -798,6 +798,25 @@
 - **FAQs:**
   - **Q: Is this sql formatter tool free to use?** A: Yes. Every utility on Apex Utility Labs is free to use without registration walls or export watermarks.
   - **Q: Are my working files stored on a server?** A: No. Standard file, image, PDF, and formatting tools process inputs locally inside your browser tab; network and AI utilities only transmit the specific lookup or prompt you initiate.
+
+#### Crypto Payment URI & QR Code Generator
+- **URL:** https://apexutility.live/tools/crypto-payment-qr
+- **Summary:** Generate BIP-21 Bitcoin and EIP-681 Ethereum payment URIs with optional amounts, labels, and downloadable 512x512 PNG QR codes locally in your browser.
+- **Overview:** Payment URIs bundle a public receiving address with optional amount and label parameters in one scannable string so wallets can pre-fill transfers accurately. Everything runs 100% locally in your browser with no wallet connection, no private keys, no seed phrases, no custodial storage, and no financial advice.
+- **Technical Details:** Bitcoin (BIP-21) example: bitcoin:bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh?amount=0.005&label=Invoice%20104 — uses decimal BTC for amount and URL-encodes optional label text. Ethereum / EVM (EIP-681) example: ethereum:0x71C7656EC7ab88b098defB751B7401B5f6d8976F?value=10000000000000000 — converts ETH into exact integer wei (1 ETH = 10^18 wei) for value.
+- **Key Capabilities:**
+  - Freelancer Invoices: Embed a pre-filled payment URI or QR code directly on PDF invoices with the exact amount and invoice label.
+  - Creator Donation QR Codes: Add a clean QR code or payment link to README files, stream overlays, or newsletters without custodial checkout fees.
+  - Point-of-Sale & Print Flyers: Export a crisp 512x512 PNG QR code for countertop displays, market booths, or printed cards.
+- **How to Use:**
+  1. Select Bitcoin (BIP-21 bitcoin: URI) or Ethereum / EVM (EIP-681 ethereum: URI).
+  2. Enter your public receiving address and verify the inline format check (syntax validity does not verify wallet ownership).
+  3. Optionally set an amount using presets or custom input, add a URL-encoded label or memo, and copy the URI or download the 512x512 PNG QR code.
+- **FAQs:**
+  - **Q: Does this tool connect to my wallet or store my address?** A: No. Everything runs 100% locally in your browser memory. This tool never asks for a wallet connection, private key, or seed phrase, and it does not save, log, or transmit your receiving address, amount, or label to any server.
+  - **Q: What is the difference between BIP-21 and EIP-681?** A: BIP-21 is the Bitcoin payment URI standard using the bitcoin: scheme, decimal BTC amounts, and optional URL-encoded label or message parameters. EIP-681 is the Ethereum/EVM standard using the ethereum: scheme where native ETH amounts are encoded in wei (1 ETH = 10^18 wei) via the value parameter.
+  - **Q: Does a valid format check guarantee the address is safe to pay?** A: No. Client-side syntax validation only checks expected prefixes, character sets, and lengths. It does not verify wallet ownership or active balance—always test with a small transfer first and confirm the address inside your own wallet.
+  - **Q: Can I print the downloaded QR code for offline use?** A: Yes. Clicking Download QR (PNG) saves a high-contrast 512x512 PNG image with a clean white quiet zone around the code so phone and hardware wallet cameras can scan it reliably from printed flyers, invoices, or countertop signs.
 
 #### WhatsApp Direct Link & Message Generator
 - **URL:** https://apexutility.live/whatsapp-link-generator

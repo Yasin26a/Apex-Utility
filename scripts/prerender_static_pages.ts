@@ -94,6 +94,11 @@ function prerenderSitemapRoutes() {
     const matchedArticle =
       AT_LEAST_20_ARTICLES.find((art) => art.id.toLowerCase() === cleanSlug) || null;
 
+    if (cleanSlug.startsWith('guides/') && !matchedArticle) {
+      console.warn(`Skipping prerender for unpublished guide route "/${cleanSlug}" (no article found).`);
+      continue;
+    }
+
     const seo = resolveRouteSeo(routeKey, matchedArticle);
     const bodyHtml = renderStaticRouteHtml(routeKey, matchedArticle);
 

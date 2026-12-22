@@ -627,6 +627,13 @@ const CUSTOM_HEAD_OVERRIDES: Record<string, CustomHeadOverride> = {
     keywords: 'whatsapp link generator, wa.me link creator, whatsapp qr code generator, click to chat link',
     applicationCategory: 'UtilitiesApplication',
   },
+  'tools/crypto-payment-qr': {
+    title: 'Crypto Payment URI & QR Code Generator | Apex Utility Labs',
+    description:
+      'Generate free BIP-21 Bitcoin and EIP-681 Ethereum payment URIs and downloadable QR codes locally in your browser. No wallet connection or key storage required.',
+    keywords: 'crypto payment uri generator, bip-21 bitcoin qr code, eip-681 ethereum payment uri, offline crypto qr code',
+    applicationCategory: 'UtilitiesApplication',
+  },
   'about-us': {
     title: 'About Apex Utility Labs – Tools & Publisher Info',
     description:
@@ -1458,7 +1465,10 @@ export function renderStaticRouteHtml(
     )
     .join('\n');
 
-  const relatedGuide = getRelatedGuideForTool(cleanSlug as ActiveTab);
+  const relatedGuide =
+    cleanSlug === 'tools/crypto-payment-qr'
+      ? null
+      : getRelatedGuideForTool(cleanSlug as ActiveTab);
 
   const relatedHtml = landing.relatedTools
     .map(
