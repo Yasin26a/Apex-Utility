@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { GoogleGenAI, Type } from '@google/genai';
 import { AT_LEAST_20_ARTICLES } from './src/data/articles';
 import { SEO_H1_MAPPING, SEO_DESC_MAPPING } from './src/seo-mapping';
@@ -140,9 +141,12 @@ async function createServer() {
         }
       }
 
-      // 2. Handle phantom /tools/$ and legacy /tools/:slug paths
+      // 2. Handle phantom /tools/$ and legacy /tools/:slug paths (preserve active /tools/* routes)
       if (pathname.startsWith('/tools')) {
         const subPath = pathname.replace(/^\/tools\/?/, '').trim();
+        if (subPath === 'stock-metadata-studio' || subPath === 'crypto-payment-qr') {
+          return next();
+        }
         if (!subPath || subPath === '$' || subPath === '%24') {
           return res.redirect(301, '/');
         }
@@ -1523,6 +1527,337 @@ Provide a structured, detailed visual analysis including:
     } catch (err: any) {
       console.error('Error in alt-text-generator API:', err);
       res.status(500).json({ error: err.message || 'Internal server error during visual alt-text generation.' });
+    }
+  });
+
+  // -----------------------------------------------------------------
+  // Stock Metadata Studio: Frame-Based Video AI Tagging Endpoint
+  // Accepts 1–6 lightweight preview frames (never full video files).
+  // Features per-IP rate limiting, bounded in-memory hash cache,
+  // strict MIME/byte validation, and clean 429/503 quota signaling.
+  // -----------------------------------------------------------------
+  const stockFrameRateLimit = new Map<string, number[]>();
+  const STOCK_FRAME_WINDOW_MS = 60 * 1000;
+  const STOCK_FRAME_MAX_PER_MIN = 12;
+
+  interface CachedFrameMetadata {
+    title: string;
+    description: string;
+    keywords: string[];
+    suggestedCategory?: string;
+    reviewNote?: string;
+    cachedAt: number;
+  }
+
+  const stockFrameCache = new Map<string, CachedFrameMetadata>();
+  const STOCK_CACHE_MAX_ENTRIES = 250;
+  const STOCK_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+  const ALLOWED_FRAME_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  const MAX_FRAME_COUNT = 6;
+  const MAX_SINGLE_FRAME_BYTES = 350 * 1024;
+  const MAX_TOTAL_FRAME_BYTES = 2 * 1024 * 1024;
+
+  const normalizeStockKeywords = (raw: unknown): string[] => {
+    const items = Array.isArray(raw)
+      ? raw
+      : typeof raw === 'string'
+        ? raw.split(/[,\n;]+/)
+        : [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of items) {
+      if (typeof item !== 'string') continue;
+      const clean = item.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, ' ');
+      if (!clean || clean.length < 2 || seen.has(clean)) continue;
+      seen.add(clean);
+      out.push(clean);
+      if (out.length >= 50) break;
+    }
+    return out;
+  };
+
+  app.post('/api/stock-metadata/analyze-frames', async (req, res) => {
+    // Dedicated per-IP rate limit for multimodal frame analysis
+    const rawIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+    const clientIp = rawIp.split(',')[0].trim();
+    const now = Date.now();
+    const recent = (stockFrameRateLimit.get(clientIp) || []).filter(
+      (ts) => now - ts < STOCK_FRAME_WINDOW_MS
+    );
+    if (recent.length >= STOCK_FRAME_MAX_PER_MIN) {
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((STOCK_FRAME_WINDOW_MS - (now - recent[0])) / 1000)
+      );
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+      res.status(429).json({
+        error: 'Frame analysis rate limit reached. Wait briefly or use your optional session BYO API key.',
+        code: 'RATE_LIMITED',
+        retryAfterSeconds,
+        fallbackSuggested: true,
+      });
+      return;
+    }
+
+    const { frames, fileName, durationSec, dimensions, preset, frameHash } = req.body ?? {};
+    if (!Array.isArray(frames) || frames.length === 0 || frames.length > MAX_FRAME_COUNT) {
+      res.status(400).json({
+        error: `Provide between 1 and ${MAX_FRAME_COUNT} lightweight preview frames.`,
+        code: 'INVALID_FRAMES',
+      });
+      return;
+    }
+
+    const parsedFrames: Array<{ mime_type: 'image/jpeg' | 'image/png' | 'image/webp'; data: string }> = [];
+    let totalBytes = 0;
+
+    for (const rawFrame of frames) {
+      if (typeof rawFrame !== 'string' || rawFrame.length < 32) {
+        res.status(400).json({ error: 'Each frame must be a valid base64 image string.', code: 'INVALID_FRAME' });
+        return;
+      }
+
+      let mimeType = 'image/jpeg';
+      let base64Data = rawFrame.trim();
+      const dataUrlMatch = base64Data.match(/^data:([^;]+);base64,(.+)$/s);
+      if (dataUrlMatch) {
+        mimeType = dataUrlMatch[1].toLowerCase().trim();
+        base64Data = dataUrlMatch[2].replace(/\s+/g, '');
+      }
+
+      if (!ALLOWED_FRAME_MIMES.has(mimeType)) {
+        res.status(400).json({ error: 'Only JPEG, PNG, or WebP preview frames are allowed.', code: 'UNSUPPORTED_MIME' });
+        return;
+      }
+
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64Data)) {
+        res.status(400).json({ error: 'Malformed base64 image frame data.', code: 'INVALID_BASE64' });
+        return;
+      }
+
+      const byteLen = Buffer.byteLength(base64Data, 'base64');
+      if (byteLen > MAX_SINGLE_FRAME_BYTES) {
+        res.status(413).json({
+          error: 'A preview frame exceeds the 350 KB limit. Use smaller compressed frames.',
+          code: 'FRAME_TOO_LARGE',
+        });
+        return;
+      }
+      totalBytes += byteLen;
+      if (totalBytes > MAX_TOTAL_FRAME_BYTES) {
+        res.status(413).json({
+          error: 'Combined frame payload exceeds the 2 MB limit.',
+          code: 'PAYLOAD_TOO_LARGE',
+        });
+        return;
+      }
+
+      parsedFrames.push({
+        mime_type: mimeType as 'image/jpeg' | 'image/png' | 'image/webp',
+        data: base64Data,
+      });
+    }
+
+    // Compute deterministic cache key (prefer server SHA-256 of frame bytes + optional valid client perceptual hash)
+    const serverDigest = crypto.createHash('sha256');
+    if (typeof frameHash === 'string' && /^[a-f0-9_-]{8,128}$/i.test(frameHash)) {
+      serverDigest.update(frameHash.toLowerCase());
+    } else {
+      for (const f of parsedFrames) {
+        serverDigest.update(f.mime_type);
+        serverDigest.update(f.data);
+      }
+    }
+    const cacheKey = serverDigest.digest('hex');
+
+    // Prune expired entry and serve cache hit with zero upstream quota cost
+    const cached = stockFrameCache.get(cacheKey);
+    if (cached && now - cached.cachedAt < STOCK_CACHE_TTL_MS) {
+      res.json({
+        title: cached.title,
+        description: cached.description,
+        keywords: cached.keywords,
+        suggestedCategory: cached.suggestedCategory || '',
+        reviewNote: cached.reviewNote || '',
+        cached: true,
+        source: 'server-cache',
+        frameHash: cacheKey,
+      });
+      return;
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'Server AI endpoint is not configured right now. Use your session-only BYO API key or local filename-to-title fallback.',
+        code: 'KEY_UNAVAILABLE',
+        retryable: false,
+        fallbackSuggested: true,
+      });
+      return;
+    }
+
+    // Count request against per-IP window only when calling upstream Gemini
+    recent.push(now);
+    stockFrameRateLimit.set(clientIp, recent);
+
+    const safeFileName = typeof fileName === 'string' ? fileName.slice(0, 160).replace(/[\r\n]/g, ' ') : 'video';
+    const safeDuration = typeof durationSec === 'number' && Number.isFinite(durationSec) && durationSec > 0
+      ? `${durationSec.toFixed(1)}s`
+      : 'unknown duration';
+    const safeDimensions = typeof dimensions === 'string' ? dimensions.slice(0, 40) : 'unknown resolution';
+    const safePreset = typeof preset === 'string' && ['adobe-stock', 'shutterstock', 'vecteezy'].includes(preset)
+      ? preset
+      : 'adobe-stock';
+
+    const ai = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+
+    const systemInstruction = `You are a commercial stock footage metadata specialist.
+Analyze the provided sequential preview frames extracted from a single video clip and write accurate, factual stock metadata suitable for ${safePreset}.
+Rules:
+- title: plain text only, NO commas or special symbols, max 70 characters, concise literal description of the subject and motion.
+- description: 1 factual sentence between 25 and 185 characters describing visible subjects, camera framing/action, lighting, and setting.
+- keywords: 20 to 35 unique lowercase keywords ordered most important first. Include subject, action, mood, lighting, camera style (e.g. aerial, slow motion, timelapse, closeup if clearly visible). NO brand names, NO trademarks, NO living artist names, NO filler words ("4k", "hd", "stock", "video", "footage", "royalty free", "best").
+- suggestedCategory: single short category name (e.g. Nature, Business, Technology, Lifestyle, Food and drink, Travel, Abstract).
+- reviewNote: brief reminder ONLY if recognizable people, private property, logos/trademarks, or editorial scenes appear in the frames; otherwise empty string.`;
+
+    const promptText = `Analyze these ${parsedFrames.length} chronological preview frames from the local clip "${safeFileName}" (${safeDimensions}, ${safeDuration}). Do not invent details that are not visible.`;
+
+    const inputBlocks = [
+      ...parsedFrames.map((f) => ({
+        type: 'image' as const,
+        mime_type: f.mime_type,
+        data: f.data,
+      })),
+      {
+        type: 'text' as const,
+        text: promptText,
+      },
+    ];
+
+    const callModel = async () => {
+      return ai.interactions.create({
+        model: 'gemini-helium',
+        system_instruction: systemInstruction,
+        input: inputBlocks,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              description: { type: 'string' },
+              keywords: { type: 'array', items: { type: 'string' } },
+              suggestedCategory: { type: 'string' },
+              reviewNote: { type: 'string' },
+            },
+            required: ['title', 'description', 'keywords'],
+          },
+        },
+      });
+    };
+
+    try {
+      let interaction;
+      try {
+        interaction = await callModel();
+      } catch (firstErr: any) {
+        const msg = String(firstErr?.message || '');
+        const status = Number(firstErr?.status || firstErr?.statusCode || 0);
+        const isTransient = status === 503 || status === 504 || /unavailable|overloaded|timeout/i.test(msg);
+        if (!isTransient) throw firstErr;
+        await new Promise((r) => setTimeout(r, 800));
+        interaction = await callModel();
+      }
+
+      const rawOutput = interaction.output_text?.trim();
+      if (!rawOutput) {
+        throw new Error('Model returned an empty response.');
+      }
+
+      const parsed = JSON.parse(rawOutput);
+      const cleanTitle = String(parsed.title || '')
+        .replace(/[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 70);
+      const cleanDesc = String(parsed.description || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      const cleanKeywords = normalizeStockKeywords(parsed.keywords);
+      const suggestedCategory = typeof parsed.suggestedCategory === 'string'
+        ? parsed.suggestedCategory.trim().slice(0, 50)
+        : '';
+      const reviewNote = typeof parsed.reviewNote === 'string'
+        ? parsed.reviewNote.trim().slice(0, 180)
+        : '';
+
+      if (!cleanTitle && !cleanDesc && cleanKeywords.length === 0) {
+        throw new Error('Model did not return usable stock metadata fields.');
+      }
+
+      // Enforce LRU bound before storing cache entry
+      if (stockFrameCache.size >= STOCK_CACHE_MAX_ENTRIES) {
+        const oldestKey = stockFrameCache.keys().next().value;
+        if (oldestKey) stockFrameCache.delete(oldestKey);
+      }
+      stockFrameCache.set(cacheKey, {
+        title: cleanTitle,
+        description: cleanDesc,
+        keywords: cleanKeywords,
+        suggestedCategory,
+        reviewNote,
+        cachedAt: Date.now(),
+      });
+
+      res.json({
+        title: cleanTitle,
+        description: cleanDesc,
+        keywords: cleanKeywords,
+        suggestedCategory,
+        reviewNote,
+        cached: false,
+        source: 'server-ai',
+        frameHash: cacheKey,
+      });
+    } catch (err: any) {
+      const status = Number(err?.status || err?.statusCode || 0);
+      const msg = String(err?.message || 'Frame analysis failed.');
+      console.error('[Stock Metadata Analyze Frames] Error:', status, msg);
+
+      if (status === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(msg)) {
+        res.setHeader('Retry-After', '30');
+        res.status(429).json({
+          error: 'AI quota or rate limit reached. Retry shortly, use your session-only BYO API key, or keep the filename-to-title draft.',
+          code: 'RATE_LIMITED',
+          retryAfterSeconds: 30,
+          fallbackSuggested: true,
+        });
+        return;
+      }
+
+      if (status === 400 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) {
+        res.status(502).json({
+          error: 'Server Gemini key check failed. Please verify GEMINI_API_KEY in Settings > Secrets, or use your optional BYO API key.',
+          code: 'UPSTREAM_AUTH',
+          fallbackSuggested: true,
+        });
+        return;
+      }
+
+      res.status(502).json({
+        error: 'Temporary error analyzing video preview frames. You can retry, use your BYO API key, or edit locally.',
+        code: 'UPSTREAM_ERROR',
+        retryable: true,
+        fallbackSuggested: true,
+      });
     }
   });
 

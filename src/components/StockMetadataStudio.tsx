@@ -31,6 +31,8 @@ import {
   X,
   Scissors,
   SlidersHorizontal,
+  Database,
+  RefreshCw,
 } from 'lucide-react';
 import AdSlot from './AdSlot';
 
@@ -46,7 +48,7 @@ interface MarketplacePreset {
   description: string;
 }
 
-const SUPPORTED_FORMATS = ['JPG', 'PNG', 'WebP', 'SVG', 'EPS', 'AI', 'MP4', 'MOV'];
+const SUPPORTED_FORMATS = ['JPG', 'PNG', 'WebP', 'SVG', 'EPS', 'AI', 'MP4', 'MOV', 'WebM'];
 
 const MARKETPLACE_PRESETS: Record<MarketplacePresetId, MarketplacePreset> = {
   'adobe-stock': {
@@ -137,9 +139,9 @@ const SHUTTERSTOCK_CATEGORIES = [
 
 const FAQ_ITEMS = [
   {
-    question: 'Are my images, vectors, or videos uploaded to a server?',
+    question: 'Are my images, vectors, or full videos uploaded to a server?',
     answer:
-      'No. File parsing, metadata previews, keyword cleaning, validation, CSV generation, and XMP ZIP packaging all execute 100% locally in your browser memory. Files never leave your device.',
+      'No. Full video files, photos, and vectors never leave your device. Parsing, frame extraction, metadata editing, keyword cleaning, validation, CSV generation, and XMP ZIP packaging run locally in your browser. Only when you opt into frame-based AI tagging (or click Analyze Frames) are 4–6 small JPEG preview frames sent to draft metadata.',
   },
   {
     question: 'Can I use the same CSV file for Adobe Stock and Shutterstock?',
@@ -161,6 +163,17 @@ const FAQ_ITEMS = [
 type AssetKind = 'image' | 'vector' | 'video' | 'other';
 type YesNo = 'No' | 'Yes';
 type ReplaceTargetField = 'all' | 'title' | 'description' | 'keywords';
+type AiStatus = 'idle' | 'queued' | 'frames-ready' | 'filled' | 'needs-review';
+type AiSource = 'server-ai' | 'server-cache' | 'local-cache' | 'byo' | 'filename-fallback';
+
+interface LocalFrameCacheEntry {
+  title: string;
+  description: string;
+  keywords: string[];
+  suggestedCategory?: string;
+  reviewNote?: string;
+  cachedAt: number;
+}
 
 interface StockRow {
   id: string;
@@ -180,6 +193,14 @@ interface StockRow {
   illustration: YesNo;
   matureContent: YesNo;
   editorial: YesNo;
+  aiStatus?: AiStatus;
+  aiSource?: AiSource;
+  aiMessage?: string;
+  aiReviewNote?: string;
+  extractedFrames?: string[];
+  frameHash?: string;
+  isExtractingFrames?: boolean;
+  isAnalyzingFrames?: boolean;
 }
 
 interface KeywordAnalysis {
@@ -200,6 +221,175 @@ interface RowValidationIssue {
 const MAX_ADOBE_ROWS = 5000;
 const MAX_ADOBE_BYTES = 1024 * 1024; // 1 MB
 const SPECIAL_TITLE_REGEX = /[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/g;
+
+// Client-side perceptual/hash metadata cache (never stores image/video bytes or API keys)
+const LOCAL_FRAME_CACHE_KEY = 'apex_sms_frame_cache_v1';
+const MAX_LOCAL_CACHE_ENTRIES = 60;
+const LOCAL_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const FRAME_MAX_WIDTH = 480;
+const FRAME_JPEG_QUALITY = 0.65;
+const inMemoryFrameCache = new Map<string, LocalFrameCacheEntry>();
+
+function readLocalCacheStore(): Record<string, LocalFrameCacheEntry> {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_FRAME_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function readLocalFrameCache(hash: string | undefined): LocalFrameCacheEntry | null {
+  if (!hash) return null;
+  const now = Date.now();
+  const memHit = inMemoryFrameCache.get(hash);
+  if (memHit && now - memHit.cachedAt < LOCAL_CACHE_TTL_MS) {
+    return memHit;
+  }
+  const store = readLocalCacheStore();
+  const diskHit = store[hash];
+  if (diskHit && now - diskHit.cachedAt < LOCAL_CACHE_TTL_MS) {
+    inMemoryFrameCache.set(hash, diskHit);
+    return diskHit;
+  }
+  return null;
+}
+
+function writeLocalFrameCache(hash: string | undefined, entry: Omit<LocalFrameCacheEntry, 'cachedAt'>): void {
+  if (!hash) return;
+  const record: LocalFrameCacheEntry = {
+    title: entry.title,
+    description: entry.description,
+    keywords: entry.keywords.slice(0, 50),
+    suggestedCategory: entry.suggestedCategory || '',
+    reviewNote: entry.reviewNote || '',
+    cachedAt: Date.now(),
+  };
+  inMemoryFrameCache.set(hash, record);
+  if (inMemoryFrameCache.size > MAX_LOCAL_CACHE_ENTRIES) {
+    const oldest = inMemoryFrameCache.keys().next().value;
+    if (oldest) inMemoryFrameCache.delete(oldest);
+  }
+  try {
+    const store = readLocalCacheStore();
+    store[hash] = record;
+    const entries = Object.entries(store)
+      .filter(([, v]) => v && typeof v.cachedAt === 'number' && Date.now() - v.cachedAt < LOCAL_CACHE_TTL_MS)
+      .sort((a, b) => b[1].cachedAt - a[1].cachedAt)
+      .slice(0, MAX_LOCAL_CACHE_ENTRIES);
+    const compacted: Record<string, LocalFrameCacheEntry> = {};
+    for (const [k, v] of entries) {
+      compacted[k] = v;
+    }
+    window.localStorage.setItem(LOCAL_FRAME_CACHE_KEY, JSON.stringify(compacted));
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
+}
+
+function mapSuggestedCategory(suggested: string | undefined, preset: MarketplacePresetId): string {
+  if (!suggested) return '';
+  const low = suggested.trim().toLowerCase();
+  if (!low) return '';
+  if (preset === 'adobe-stock') {
+    const match = ADOBE_CATEGORIES.find((c) => {
+      if (!c.id) return false;
+      const name = c.label.split('–')[1]?.trim().toLowerCase() || '';
+      return name === low || name.includes(low) || low.includes(name);
+    });
+    if (match) return match.id;
+    if (/nature|forest|ocean|mountain|beach|water/.test(low)) return '11';
+    if (/tech|ai|cyber|data|computer|software/.test(low)) return '19';
+    if (/food|meal|cooking|coffee|drink/.test(low)) return '7';
+    if (/business|office|finance|work/.test(low)) return '3';
+    if (/abstract|pattern|background|texture/.test(low)) return '8';
+    return '';
+  }
+  const shutterMatch = SHUTTERSTOCK_CATEGORIES.find(
+    (c) => c.toLowerCase() === low || c.toLowerCase().includes(low) || low.includes(c.toLowerCase())
+  );
+  return shutterMatch || '';
+}
+
+function computeFramePerceptualHash(sourceCanvas: HTMLCanvasElement): string {
+  const tiny = document.createElement('canvas');
+  tiny.width = 8;
+  tiny.height = 8;
+  const ctx = tiny.getContext('2d');
+  if (!ctx) return '0000000000000000';
+  ctx.drawImage(sourceCanvas, 0, 0, 8, 8);
+  const { data } = ctx.getImageData(0, 0, 8, 8);
+  const gray: number[] = [];
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    gray.push(lum);
+    sum += lum;
+  }
+  const avg = sum / gray.length;
+  let bits = '';
+  for (let i = 0; i < gray.length; i++) {
+    bits += gray[i] >= avg ? '1' : '0';
+  }
+  let hex = '';
+  for (let i = 0; i < bits.length; i += 4) {
+    hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  }
+  return hex;
+}
+
+function hammingDistanceHex(a: string, b: string): number {
+  if (a.length !== b.length) return 64;
+  let dist = 0;
+  for (let i = 0; i < a.length; i++) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x > 0) {
+      dist += x & 1;
+      x >>= 1;
+    }
+  }
+  return dist;
+}
+
+async function computeSha256Hex(input: string): Promise<string> {
+  try {
+    if (window.crypto?.subtle) {
+      const encoded = new TextEncoder().encode(input);
+      const buf = await window.crypto.subtle.digest('SHA-256', encoded);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch {
+    // Fallback to deterministic hash below
+  }
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= c + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+function parseDataUrlToInlineData(dataUrl: string): { mime_type: string; data: string } | null {
+  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/s);
+  if (!match) return null;
+  return { mime_type: match[1].toLowerCase().trim(), data: match[2] };
+}
+
+function formatDurationBadge(seconds?: number): string | null {
+  if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.round(seconds % 60);
+  if (mins > 0) return `${mins}:${String(secs).padStart(2, '0')}`;
+  return `${seconds.toFixed(1)}s`;
+}
 
 function AutoGrowTextarea(
   props: React.TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -533,32 +723,118 @@ function extractStringTag(tags: Record<string, any>, keys: string[]): string {
   return '';
 }
 
-async function readVideoMeta(file: File): Promise<{ width: number; height: number; duration: number } | null> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const video = document.createElement('video');
-    video.preload = 'metadata';
-    const done = (result: { width: number; height: number; duration: number } | null) => {
-      video.removeAttribute('src');
-      video.load();
-      URL.revokeObjectURL(url);
-      resolve(result);
+interface ExtractedVideoResult {
+  width: number;
+  height: number;
+  duration: number;
+  frames: string[];
+  frameHash: string;
+}
+
+function seekVideoElement(video: HTMLVideoElement, targetTime: number, timeoutMs = 4000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const onSeeked = () => {
+      cleanup();
+      resolve();
     };
-    const timer = window.setTimeout(() => done(null), 3000);
-    video.onloadedmetadata = () => {
+    const onError = () => {
+      cleanup();
+      reject(new Error('Frame seek failed'));
+    };
+    const timer = window.setTimeout(() => {
+      cleanup();
+      reject(new Error('Frame seek timed out'));
+    }, timeoutMs);
+    const cleanup = () => {
       window.clearTimeout(timer);
-      done({
-        width: video.videoWidth || 0,
-        height: video.videoHeight || 0,
-        duration: Number.isFinite(video.duration) ? video.duration : 0,
-      });
+      video.removeEventListener('seeked', onSeeked);
+      video.removeEventListener('error', onError);
     };
-    video.onerror = () => {
-      window.clearTimeout(timer);
-      done(null);
-    };
-    video.src = url;
+    video.addEventListener('seeked', onSeeked, { once: true });
+    video.addEventListener('error', onError, { once: true });
+    video.currentTime = targetTime;
   });
+}
+
+async function extractVideoFrames(file: File): Promise<ExtractedVideoResult | null> {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.preload = 'auto';
+  video.muted = true;
+  video.playsInline = true;
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('Metadata timeout')), 5000);
+      video.onloadedmetadata = () => {
+        window.clearTimeout(timer);
+        resolve();
+      };
+      video.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error('Unsupported video codec in browser'));
+      };
+      video.src = url;
+    });
+
+    const width = video.videoWidth || 0;
+    const height = video.videoHeight || 0;
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+
+    if (!width || !height || duration <= 0) {
+      return { width, height, duration, frames: [], frameHash: '' };
+    }
+
+    const scale = Math.min(1, FRAME_MAX_WIDTH / width);
+    const drawW = Math.max(64, Math.round(width * scale));
+    const drawH = Math.max(36, Math.round(height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = drawW;
+    canvas.height = drawH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return { width, height, duration, frames: [], frameHash: '' };
+    }
+
+    // Choose 4–6 evenly spaced preview timestamps across 8%–92% of the clip
+    const targetCount = duration < 3 ? 4 : duration <= 30 ? 5 : 6;
+    const candidateTimestamps: number[] = [];
+    for (let i = 0; i < targetCount; i++) {
+      const frac = 0.08 + (0.84 * i) / (targetCount - 1);
+      candidateTimestamps.push(Math.min(Math.max(0.05, duration * frac), Math.max(0.05, duration - 0.05)));
+    }
+
+    const frames: string[] = [];
+    const hashes: string[] = [];
+
+    for (const ts of candidateTimestamps) {
+      try {
+        await seekVideoElement(video, ts);
+        ctx.drawImage(video, 0, 0, drawW, drawH);
+        const aHash = computeFramePerceptualHash(canvas);
+        const isNearDuplicate = hashes.length > 0 && hammingDistanceHex(hashes[hashes.length - 1], aHash) <= 2;
+        if (!isNearDuplicate || frames.length < 4) {
+          frames.push(canvas.toDataURL('image/jpeg', FRAME_JPEG_QUALITY));
+          hashes.push(aHash);
+        }
+      } catch {
+        // Continue collecting remaining timestamps if one frame fails
+      }
+    }
+
+    const durationBucket = Math.round(duration);
+    const frameHash = hashes.length
+      ? await computeSha256Hex(`${durationBucket}|${width}x${height}|${hashes.join('-')}`)
+      : '';
+
+    return { width, height, duration, frames, frameHash };
+  } catch {
+    return null;
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  }
 }
 
 async function parseFileToRow(file: File): Promise<StockRow> {
@@ -571,6 +847,8 @@ async function parseFileToRow(file: File): Promise<StockRow> {
   let title = '';
   let description = '';
   let keywords = '';
+  let aiStatus: AiStatus = 'idle';
+  let isExtractingFrames = false;
 
   if (kind === 'image') {
     previewUrl = URL.createObjectURL(file);
@@ -604,14 +882,9 @@ async function parseFileToRow(file: File): Promise<StockRow> {
       metaNote = 'SVG loaded';
     }
   } else if (kind === 'video') {
-    const meta = await readVideoMeta(file);
-    if (meta) {
-      if (meta.width && meta.height) dimensions = `${meta.width}×${meta.height}`;
-      durationSec = meta.duration;
-      metaNote = 'Video meta read';
-    } else {
-      metaNote = 'CSV/XMP ready';
-    }
+    aiStatus = 'queued';
+    isExtractingFrames = true;
+    metaNote = 'Extracting preview frames…';
   } else {
     metaNote = 'CSV/XMP ready';
   }
@@ -634,6 +907,8 @@ async function parseFileToRow(file: File): Promise<StockRow> {
     illustration: kind === 'vector' ? 'Yes' : 'No',
     matureContent: 'No',
     editorial: 'No',
+    aiStatus,
+    isExtractingFrames,
   };
 }
 
@@ -676,6 +951,10 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
   const [bulkMature, setBulkMature] = useState<YesNo | ''>('');
   const [bulkEditorial, setBulkEditorial] = useState<YesNo | ''>('');
 
+  // Opt-in Video Frame AI Tagging (OFF by default — full videos never leave device)
+  const [autoTagVideos, setAutoTagVideos] = useState(false);
+  const [isBatchTagging, setIsBatchTagging] = useState(false);
+
   // Optional BYO API Key (collapsed & session-only, off by default)
   const [byoOpen, setByoOpen] = useState(false);
   const [byoApiKey, setByoApiKey] = useState('');
@@ -684,6 +963,21 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<Set<string>>(new Set());
+  const byoApiKeyRef = useRef(byoApiKey);
+  const presetRef = useRef(preset);
+  const autoTagVideosRef = useRef(autoTagVideos);
+
+  useEffect(() => {
+    byoApiKeyRef.current = byoApiKey;
+  }, [byoApiKey]);
+
+  useEffect(() => {
+    presetRef.current = preset;
+  }, [preset]);
+
+  useEffect(() => {
+    autoTagVideosRef.current = autoTagVideos;
+  }, [autoTagVideos]);
 
   useEffect(() => {
     const urls = objectUrlsRef.current;
@@ -700,23 +994,318 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
     }, 3500);
   }, []);
 
+  const updateRow = useCallback((id: string, patch: Partial<StockRow>) => {
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  }, []);
+
+  const callByoGemini = useCallback(
+    async (target: {
+      fileName: string;
+      title: string;
+      description: string;
+      frames?: string[];
+      durationSec?: number;
+      dimensions?: string;
+      apiKey: string;
+      targetPreset: MarketplacePresetId;
+    }): Promise<Omit<LocalFrameCacheEntry, 'cachedAt'>> => {
+      const hasFrames = Array.isArray(target.frames) && target.frames.length > 0;
+      const promptText = hasFrames
+        ? `Analyze these ${target.frames!.length} chronological preview frames from the local video "${target.fileName}" (${target.dimensions || 'unknown resolution'}, ${target.durationSec ? `${target.durationSec.toFixed(1)}s` : 'unknown duration'}) for ${target.targetPreset}. Return strict JSON with keys: "title" (plain text, no commas or symbols, <=70 chars), "description" (1 factual sentence, <=190 chars), "keywords" (array of 20-35 lowercase relevant keywords ordered most important first, no brand names or filler), "suggestedCategory" (short category name), and "reviewNote" (brief note only if recognizable people, logos, or editorial scenes appear, else "").`
+        : `Return strict JSON with keys "title" (plain text, no commas or special characters, <=70 chars), "description" (1 factual sentence, <=190 chars), "keywords" (array of 20-30 lowercase relevant keywords ordered most important first, no brand names or filler), "suggestedCategory" (short category name), and "reviewNote" ("").
+Filename: ${target.fileName}
+Current title: ${target.title}
+Current description: ${target.description}`;
+
+      const parts: Array<Record<string, unknown>> = [];
+      if (hasFrames) {
+        for (const frame of target.frames!.slice(0, 6)) {
+          const parsed = parseDataUrlToInlineData(frame);
+          if (parsed) {
+            parts.push({ inline_data: { mime_type: parsed.mime_type, data: parsed.data } });
+          }
+        }
+      }
+      parts.push({ text: promptText });
+
+      const res = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': target.apiKey.trim(),
+          },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' },
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error(`BYO key returned HTTP ${res.status}. Verify your key and quota.`);
+      }
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawText);
+      const cleanTitle = sanitizeAdobeTitle(String(parsed.title || ''), 70);
+      const cleanDesc = String(parsed.description || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      const cleanKeywords = Array.isArray(parsed.keywords)
+        ? analyzeKeywords(parsed.keywords.join(', ')).cleaned.slice(0, 50)
+        : [];
+      if (!cleanTitle && !cleanDesc && cleanKeywords.length === 0) {
+        throw new Error('BYO model returned empty metadata.');
+      }
+      return {
+        title: cleanTitle,
+        description: cleanDesc,
+        keywords: cleanKeywords,
+        suggestedCategory: typeof parsed.suggestedCategory === 'string' ? parsed.suggestedCategory.trim().slice(0, 50) : '',
+        reviewNote: typeof parsed.reviewNote === 'string' ? parsed.reviewNote.trim().slice(0, 180) : '',
+      };
+    },
+    []
+  );
+
+  const analyzeVideoRow = useCallback(
+    async (row: StockRow) => {
+      const frames = row.extractedFrames || [];
+      if (!frames.length) {
+        updateRow(row.id, {
+          aiStatus: 'needs-review',
+          aiSource: 'filename-fallback',
+          aiMessage: 'No preview frames extracted; edit manually or use Filename-to-Title.',
+        });
+        return;
+      }
+
+      const activePresetId = presetRef.current;
+
+      // 1. Check local perceptual/SHA-256 hash cache first (zero API quota)
+      const localHit = readLocalFrameCache(row.frameHash);
+      if (localHit) {
+        const mappedCat = mapSuggestedCategory(localHit.suggestedCategory, activePresetId);
+        updateRow(row.id, {
+          title: localHit.title || row.title,
+          description: localHit.description || row.description,
+          keywords: localHit.keywords.length ? localHit.keywords.join(', ') : row.keywords,
+          category: row.category || mappedCat || row.category,
+          aiStatus: 'filled',
+          aiSource: 'local-cache',
+          aiMessage: 'Loaded from local hash cache (no upload).',
+          aiReviewNote: localHit.reviewNote || '',
+          isAnalyzingFrames: false,
+        });
+        flash(`Filled ${row.fileName} from local frame hash cache.`);
+        return;
+      }
+
+      updateRow(row.id, {
+        isAnalyzingFrames: true,
+        aiMessage: 'Analyzing preview frames…',
+      });
+
+      let serverErrorMsg = '';
+      try {
+        const res = await fetch('/api/stock-metadata/analyze-frames', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            frames,
+            fileName: row.fileName,
+            durationSec: row.durationSec,
+            dimensions: row.dimensions,
+            preset: activePresetId,
+            frameHash: row.frameHash,
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.title || data.description || (Array.isArray(data.keywords) && data.keywords.length))) {
+          const keywordsArr = Array.isArray(data.keywords)
+            ? analyzeKeywords(data.keywords.join(', ')).cleaned.slice(0, 50)
+            : [];
+          const cleanTitle = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : row.title;
+          const cleanDesc =
+            typeof data.description === 'string' && data.description.trim()
+              ? data.description.trim()
+              : row.description;
+          const cacheKey = typeof data.frameHash === 'string' && data.frameHash ? data.frameHash : row.frameHash;
+          const mappedCat = mapSuggestedCategory(data.suggestedCategory, activePresetId);
+
+          writeLocalFrameCache(cacheKey, {
+            title: cleanTitle,
+            description: cleanDesc,
+            keywords: keywordsArr,
+            suggestedCategory: data.suggestedCategory,
+            reviewNote: data.reviewNote,
+          });
+          if (row.frameHash && row.frameHash !== cacheKey) {
+            writeLocalFrameCache(row.frameHash, {
+              title: cleanTitle,
+              description: cleanDesc,
+              keywords: keywordsArr,
+              suggestedCategory: data.suggestedCategory,
+              reviewNote: data.reviewNote,
+            });
+          }
+
+          updateRow(row.id, {
+            title: cleanTitle,
+            description: cleanDesc,
+            keywords: keywordsArr.length ? keywordsArr.join(', ') : row.keywords,
+            category: row.category || mappedCat || row.category,
+            aiStatus: 'filled',
+            aiSource: data.cached ? 'server-cache' : 'server-ai',
+            aiMessage: data.cached
+              ? 'Matched server hash cache.'
+              : `Drafted from ${frames.length} preview frames.`,
+            aiReviewNote: typeof data.reviewNote === 'string' ? data.reviewNote : '',
+            isAnalyzingFrames: false,
+          });
+          flash(
+            data.cached
+              ? `Filled ${row.fileName} from server cache.`
+              : `Drafted metadata for ${row.fileName} from ${frames.length} frames.`
+          );
+          return;
+        }
+
+        const retrySec = Number(data?.retryAfterSeconds || res.headers.get('Retry-After') || 0);
+        serverErrorMsg =
+          data?.error ||
+          (res.status === 429
+            ? `Rate limit reached${retrySec ? ` — retry in ~${retrySec}s` : ''}.`
+            : `AI endpoint unavailable (HTTP ${res.status}).`);
+      } catch {
+        serverErrorMsg = 'Network error reaching frame analysis endpoint.';
+      }
+
+      // 2. Fallback to session-only BYO API key if user provided one
+      const activeByoKey = byoApiKeyRef.current.trim();
+      if (activeByoKey) {
+        try {
+          const byoResult = await callByoGemini({
+            fileName: row.fileName,
+            title: row.title,
+            description: row.description,
+            frames,
+            durationSec: row.durationSec,
+            dimensions: row.dimensions,
+            apiKey: activeByoKey,
+            targetPreset: activePresetId,
+          });
+          const mappedCat = mapSuggestedCategory(byoResult.suggestedCategory, activePresetId);
+          writeLocalFrameCache(row.frameHash, byoResult);
+          updateRow(row.id, {
+            title: byoResult.title || row.title,
+            description: byoResult.description || row.description,
+            keywords: byoResult.keywords.length ? byoResult.keywords.join(', ') : row.keywords,
+            category: row.category || mappedCat || row.category,
+            aiStatus: 'filled',
+            aiSource: 'byo',
+            aiMessage: 'Server limited — filled via your session BYO key.',
+            aiReviewNote: byoResult.reviewNote || '',
+            isAnalyzingFrames: false,
+          });
+          flash(`Filled ${row.fileName} using your session BYO API key.`);
+          return;
+        } catch (byoErr) {
+          serverErrorMsg =
+            byoErr instanceof Error ? `${serverErrorMsg} (${byoErr.message})` : serverErrorMsg;
+        }
+      }
+
+      // 3. Honest fallback to filename-to-title rules (never fakes AI results)
+      const fallbackTitle = row.title.trim() ? row.title : filenameToTitle(row.fileName);
+      updateRow(row.id, {
+        title: fallbackTitle,
+        aiStatus: 'needs-review',
+        aiSource: 'filename-fallback',
+        aiMessage: `${serverErrorMsg} Kept filename-to-title draft.`,
+        isAnalyzingFrames: false,
+      });
+    },
+    [callByoGemini, flash, updateRow]
+  );
+
   const handleFiles = useCallback(
     async (fileList: FileList | File[]) => {
       const files = Array.from(fileList);
       if (!files.length) return;
       setIsParsing(true);
+      const videoJobs: Array<{ rowId: string; file: File; initialRow: StockRow }> = [];
+
       try {
         const parsed = await Promise.all(files.map((f) => parseFileToRow(f)));
-        parsed.forEach((r) => {
+        parsed.forEach((r, idx) => {
           if (r.previewUrl) objectUrlsRef.current.add(r.previewUrl);
+          if (r.kind === 'video') {
+            videoJobs.push({ rowId: r.id, file: files[idx], initialRow: r });
+          }
         });
         setRows((prev) => [...prev, ...parsed]);
-        flash(`Added ${parsed.length} file${parsed.length === 1 ? '' : 's'} locally.`);
+        flash(
+          videoJobs.length
+            ? `Added ${parsed.length} file(s) — extracting preview frames for ${videoJobs.length} video(s) locally.`
+            : `Added ${parsed.length} file${parsed.length === 1 ? '' : 's'} locally.`
+        );
       } finally {
         setIsParsing(false);
       }
+
+      // Extract 4–6 lightweight preview frames in browser memory (no full video upload)
+      for (const job of videoJobs) {
+        const extracted = await extractVideoFrames(job.file);
+        if (!extracted) {
+          updateRow(job.rowId, {
+            isExtractingFrames: false,
+            metaNote: 'Codec unreadable in browser',
+            aiStatus: 'needs-review',
+            aiSource: 'filename-fallback',
+            aiMessage: 'Could not decode video frames in this browser; edit metadata locally.',
+          });
+          continue;
+        }
+
+        const nextDims = extracted.width && extracted.height ? `${extracted.width}×${extracted.height}` : undefined;
+        const hasFrames = extracted.frames.length > 0;
+        const readyRow: StockRow = {
+          ...job.initialRow,
+          dimensions: nextDims,
+          durationSec: extracted.duration || undefined,
+          extractedFrames: extracted.frames,
+          frameHash: extracted.frameHash || undefined,
+          isExtractingFrames: false,
+          metaNote: hasFrames
+            ? `${extracted.frames.length} frames extracted locally`
+            : 'Video meta read',
+          aiStatus: hasFrames ? 'frames-ready' : 'needs-review',
+          aiMessage: hasFrames
+            ? autoTagVideosRef.current
+              ? 'Queued for frame tagging…'
+              : 'Preview frames ready — click Analyze Frames to draft tags.'
+            : 'Video too short or blank to extract preview frames.',
+        };
+
+        updateRow(job.rowId, {
+          dimensions: readyRow.dimensions,
+          durationSec: readyRow.durationSec,
+          extractedFrames: readyRow.extractedFrames,
+          frameHash: readyRow.frameHash,
+          isExtractingFrames: false,
+          metaNote: readyRow.metaNote,
+          aiStatus: readyRow.aiStatus,
+          aiMessage: readyRow.aiMessage,
+        });
+
+        if (hasFrames && autoTagVideosRef.current) {
+          await analyzeVideoRow(readyRow);
+        }
+      }
     },
-    [flash]
+    [analyzeVideoRow, flash, updateRow]
   );
 
   const onDrop = useCallback(
@@ -770,10 +1359,6 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
     setRows((prev) => [...prev, ...sampleRows]);
     flash('Loaded 2 sample rows to test validation, CSV, and XMP ZIP export.');
   };
-
-  const updateRow = useCallback((id: string, patch: Partial<StockRow>) => {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-  }, []);
 
   const removeRow = useCallback((id: string) => {
     setRows((prev) => {
@@ -982,44 +1567,62 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
     flash(`Downloaded ${rows.length} .xmp sidecar(s) in ZIP archive.`);
   };
 
+  const readyVideoRows = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          r.kind === 'video' &&
+          !r.isExtractingFrames &&
+          !r.isAnalyzingFrames &&
+          (r.extractedFrames?.length || 0) > 0 &&
+          (r.aiStatus === 'frames-ready' || r.aiStatus === 'needs-review')
+      ),
+    [rows]
+  );
+
+  const handleTagReadyVideos = async () => {
+    if (!readyVideoRows.length || isBatchTagging) return;
+    setIsBatchTagging(true);
+    try {
+      for (const row of readyVideoRows) {
+        await analyzeVideoRow(row);
+      }
+    } finally {
+      setIsBatchTagging(false);
+    }
+  };
+
   const handleByoSuggest = async () => {
     const targetRow = rows.find((r) => r.selected) || rows[0];
     if (!targetRow || !byoApiKey.trim()) return;
     setIsSuggesting(true);
     setByoError(null);
     try {
-      const promptText = `Return strict JSON with keys "title" (plain text, no commas or special characters, <=70 chars), "description" (1 factual sentence, <=190 chars), and "keywords" (array of 20-30 lowercase relevant keywords ordered most important first, no brand names or filler).
-Filename: ${targetRow.fileName}
-Current title: ${targetRow.title}
-Current description: ${targetRow.description}`;
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(byoApiKey.trim())}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.3, responseMimeType: 'application/json' },
-          }),
-        }
-      );
-      if (!res.ok) {
-        throw new Error(`Provider returned HTTP ${res.status}. Verify your API key and quota.`);
+      const result = await callByoGemini({
+        fileName: targetRow.fileName,
+        title: targetRow.title,
+        description: targetRow.description,
+        frames: targetRow.extractedFrames,
+        durationSec: targetRow.durationSec,
+        dimensions: targetRow.dimensions,
+        apiKey: byoApiKey.trim(),
+        targetPreset: preset,
+      });
+      if (targetRow.frameHash) {
+        writeLocalFrameCache(targetRow.frameHash, result);
       }
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const parsed = JSON.parse(rawText);
-      const nextKeywords = Array.isArray(parsed.keywords)
-        ? analyzeKeywords(parsed.keywords.join(', ')).cleaned.slice(0, 50).join(', ')
-        : targetRow.keywords;
+      const mappedCat = mapSuggestedCategory(result.suggestedCategory, preset);
       updateRow(targetRow.id, {
-        title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : targetRow.title,
-        description:
-          typeof parsed.description === 'string' && parsed.description.trim()
-            ? parsed.description.trim()
-            : targetRow.description,
-        keywords: nextKeywords,
+        title: result.title || targetRow.title,
+        description: result.description || targetRow.description,
+        keywords: result.keywords.length ? result.keywords.join(', ') : targetRow.keywords,
+        category: targetRow.category || mappedCat || targetRow.category,
+        aiStatus: 'filled',
+        aiSource: 'byo',
+        aiMessage: targetRow.extractedFrames?.length
+          ? `Drafted from ${targetRow.extractedFrames.length} frames via session BYO key.`
+          : 'Drafted from text metadata via session BYO key.',
+        aiReviewNote: result.reviewNote || '',
       });
       flash(`Updated metadata for ${targetRow.fileName} using your session API key.`);
     } catch (err) {
@@ -1034,12 +1637,17 @@ Current description: ${targetRow.description}`;
   return (
     <div className="space-y-8" id="stock-metadata-studio-root">
       {/* Privacy & Compliance Notice */}
-      <div className="rounded-xl border border-[#10B981]/30 bg-[#111C33] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-start sm:items-center gap-2.5 text-xs text-[#E2E8F0]">
-          <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 mt-1 sm:mt-0" />
-          <p className="leading-relaxed">
-            Runs 100% locally in your browser. Files never leave your device, no account is required, and auto-formatted metadata should be reviewed for model/property releases, trademarks, and editorial accuracy before submission.
-          </p>
+      <div className="rounded-xl border border-[#10B981]/30 bg-[#111C33] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5 text-xs text-[#E2E8F0]">
+          <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 mt-1.5" />
+          <div className="leading-relaxed space-y-0.5">
+            <p>
+              <strong className="text-[#10B981]">Local video processing:</strong> Full video files, photos, and vectors never leave your device. Frame extraction, editing, validation, CSV, and XMP ZIP exports run 100% in browser memory.
+            </p>
+            <p className="text-[11px] text-slate-400">
+              <strong className="text-slate-200">Opt-in frame tagging:</strong> Only when you enable auto-tag or click <span className="font-mono text-[#38BDF8]">Analyze Frames</span> are 4–6 small JPEG preview frames sent to our rate-limited AI endpoint (with hash caching and optional session-only BYO API key fallback). Review all drafts for releases and trademarks.
+            </p>
+          </div>
         </div>
         {statusMessage && (
           <span className="text-[11px] font-mono text-[#38BDF8] shrink-0">{statusMessage}</span>
@@ -1142,7 +1750,7 @@ Current description: ${targetRow.description}`;
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".jpg,.jpeg,.png,.webp,.svg,.eps,.ai,.mp4,.mov,image/*,video/*"
+            accept=".jpg,.jpeg,.png,.webp,.svg,.eps,.ai,.mp4,.mov,.webm,image/*,video/*"
             onChange={(e) => {
               if (e.target.files?.length) void handleFiles(e.target.files);
               e.target.value = '';
@@ -1160,7 +1768,7 @@ Current description: ${targetRow.description}`;
                   Drop stock media to build your local batch
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Reads embedded EXIF/IPTC/XMP on photos, SVG title/desc tags, and video dimensions in browser memory.
+                  Reads EXIF/IPTC/XMP on photos, SVG tags, and extracts 4–6 lightweight preview frames from MP4/MOV/WebM clips in browser memory.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1173,6 +1781,18 @@ Current description: ${targetRow.description}`;
                   </span>
                 ))}
               </div>
+              <label className="inline-flex items-center gap-2 pt-0.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={autoTagVideos}
+                  onChange={(e) => setAutoTagVideos(e.target.checked)}
+                  className="accent-[#38BDF8] cursor-pointer"
+                />
+                <span>
+                  Auto-tag dropped videos from 4–6 preview frames{' '}
+                  <span className="text-slate-500">(opt-in · full video stays local)</span>
+                </span>
+              </label>
             </div>
           </div>
 
@@ -1266,6 +1886,21 @@ Current description: ${targetRow.description}`;
 
               {/* Toolbar Actions + Compact Export Readiness Triggers */}
               <div className="flex flex-wrap items-center gap-2">
+                {readyVideoRows.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void handleTagReadyVideos()}
+                    disabled={isBatchTagging}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-50 border border-[#38BDF8]/50 text-[#38BDF8] text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    {isBatchTagging ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    Tag Ready Videos ({readyVideoRows.length})
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleAutoTitleSelected}
@@ -1516,8 +2151,18 @@ Current description: ${targetRow.description}`;
                       <div className="w-12 h-12 rounded-xl bg-[#0F172A] border border-[rgba(148,163,184,0.2)] overflow-hidden flex items-center justify-center shrink-0">
                         {row.previewUrl ? (
                           <img src={row.previewUrl} alt="" className="w-full h-full object-cover" />
+                        ) : row.extractedFrames && row.extractedFrames.length > 0 ? (
+                          <img
+                            src={row.extractedFrames[0]}
+                            alt={`Preview frame for ${row.fileName}`}
+                            className="w-full h-full object-cover"
+                          />
                         ) : row.kind === 'video' ? (
-                          <Film className="w-5 h-5 text-[#38BDF8]" />
+                          row.isExtractingFrames ? (
+                            <Loader2 className="w-5 h-5 text-[#38BDF8] animate-spin" />
+                          ) : (
+                            <Film className="w-5 h-5 text-[#38BDF8]" />
+                          )
                         ) : row.kind === 'vector' ? (
                           <PenTool className="w-5 h-5 text-amber-400" />
                         ) : (
@@ -1547,6 +2192,11 @@ Current description: ${targetRow.description}`;
                                 {row.dimensions}
                               </span>
                             )}
+                            {formatDurationBadge(row.durationSec) && (
+                              <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
+                                {formatDurationBadge(row.durationSec)}
+                              </span>
+                            )}
                             {preset === 'adobe-stock' && (
                               <span
                                 className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold ${
@@ -1558,7 +2208,43 @@ Current description: ${targetRow.description}`;
                                 {row.fileName.length}/30
                               </span>
                             )}
-                            {row.metaNote && (
+
+                            {/* Per-Row AI Status Badge */}
+                            {row.aiStatus === 'queued' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700/40 border border-slate-500/40 text-[10px] font-mono font-semibold text-slate-200">
+                                <Loader2 className="w-2.5 h-2.5 animate-spin text-[#38BDF8]" />
+                                Queued
+                              </span>
+                            )}
+                            {row.aiStatus === 'frames-ready' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-mono font-semibold text-[#38BDF8]">
+                                <Film className="w-2.5 h-2.5" />
+                                Frames Ready{row.extractedFrames?.length ? ` (${row.extractedFrames.length})` : ''}
+                              </span>
+                            )}
+                            {row.aiStatus === 'filled' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 text-[10px] font-mono font-semibold text-[#10B981]">
+                                {row.aiSource === 'local-cache' || row.aiSource === 'server-cache' ? (
+                                  <Database className="w-2.5 h-2.5" />
+                                ) : (
+                                  <CheckCircle2 className="w-2.5 h-2.5" />
+                                )}
+                                Filled
+                                {row.aiSource === 'local-cache' || row.aiSource === 'server-cache'
+                                  ? ' • Cached'
+                                  : row.aiSource === 'byo'
+                                  ? ' • BYO'
+                                  : ''}
+                              </span>
+                            )}
+                            {row.aiStatus === 'needs-review' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
+                                <AlertTriangle className="w-2.5 h-2.5" />
+                                Needs Review
+                              </span>
+                            )}
+
+                            {row.metaNote && !row.aiStatus?.startsWith('queued') && (
                               <span className="text-[11px] text-slate-400 hidden sm:inline">
                                 {row.metaNote}
                               </span>
@@ -1593,7 +2279,30 @@ Current description: ${targetRow.description}`;
                     </div>
 
                     {/* Row Actions */}
-                    <div className="flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 sm:pl-0">
+                      {row.kind === 'video' && (row.extractedFrames?.length || 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => void analyzeVideoRow(row)}
+                          disabled={row.isAnalyzingFrames || row.isExtractingFrames}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-50 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          {row.isAnalyzingFrames ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : row.aiStatus === 'needs-review' || row.aiStatus === 'filled' ? (
+                            <RefreshCw className="w-3.5 h-3.5" />
+                          ) : (
+                            <Sparkles className="w-3.5 h-3.5" />
+                          )}
+                          {row.isAnalyzingFrames
+                            ? 'Analyzing…'
+                            : row.aiStatus === 'needs-review'
+                            ? 'Retry AI'
+                            : row.aiStatus === 'filled'
+                            ? 'Re-analyze'
+                            : 'Analyze Frames'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleDownloadSingleXmp(row)}
@@ -1619,6 +2328,60 @@ Current description: ${targetRow.description}`;
                       </button>
                     </div>
                   </div>
+
+                  {/* Extracted Video Frame Filmstrip Preview */}
+                  {row.kind === 'video' && (row.extractedFrames?.length || row.aiMessage || row.aiReviewNote) && (
+                    <div className="bg-[#0F172A]/85 px-4 sm:px-5 py-3 border-b border-[rgba(148,163,184,0.14)] space-y-2.5">
+                      {row.extractedFrames && row.extractedFrames.length > 0 && (
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                          {row.extractedFrames.map((frameSrc, fIdx) => (
+                            <div
+                              key={`${row.id}-frame-${fIdx}`}
+                              className="relative shrink-0 w-24 h-14 rounded-lg overflow-hidden border border-[rgba(148,163,184,0.22)] bg-[#111C33]"
+                            >
+                              <img
+                                src={frameSrc}
+                                alt={`Extracted frame ${fIdx + 1} for ${row.fileName}`}
+                                className="w-full h-full object-cover"
+                              />
+                              <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-slate-950/80 text-[9px] font-mono leading-none text-[#E2E8F0]">
+                                F{fIdx + 1}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {(row.aiMessage || row.aiReviewNote) && (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+                          {row.aiMessage && (
+                            <span
+                              className={`inline-flex items-center gap-1.5 ${
+                                row.aiStatus === 'needs-review'
+                                  ? 'text-amber-300'
+                                  : row.aiStatus === 'filled'
+                                  ? 'text-[#10B981]'
+                                  : 'text-slate-300'
+                              }`}
+                            >
+                              <Info className="w-3.5 h-3.5 shrink-0" />
+                              {row.aiMessage}
+                            </span>
+                          )}
+                          {row.aiReviewNote && (
+                            <span className="inline-flex items-center gap-1.5 text-amber-300">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              Review check: {row.aiReviewNote}
+                            </span>
+                          )}
+                          {row.frameHash && (
+                            <span className="ml-auto font-mono text-[10px] text-slate-500">
+                              hash:{row.frameHash.slice(0, 10)}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Main 2-Column Editor Grid */}
                   <div className="p-4 sm:p-5 space-y-5">
@@ -2023,7 +2786,7 @@ Current description: ${targetRow.description}`;
                 </p>
               )}
               <p className="text-[11px] text-slate-400">
-                Your key is never written to localStorage, cookies, or our servers. Closing or clearing this tab wipes it immediately, and only text metadata is sent when you trigger a draft.
+                Your key is never written to localStorage, cookies, or our servers. Closing or clearing this tab wipes it immediately. It also acts as an automatic fallback when the rate-limited server endpoint is busy, sending only text metadata or extracted preview frames.
               </p>
             </div>
           )}
