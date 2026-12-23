@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ExifReader from 'exifreader';
 import { zipSync, strToU8 } from 'fflate';
 import {
@@ -29,6 +29,8 @@ import {
   ChevronDown,
   ChevronUp,
   X,
+  Scissors,
+  SlidersHorizontal,
 } from 'lucide-react';
 import AdSlot from './AdSlot';
 
@@ -44,6 +46,8 @@ interface MarketplacePreset {
   description: string;
 }
 
+const SUPPORTED_FORMATS = ['JPG', 'PNG', 'WebP', 'SVG', 'EPS', 'AI', 'MP4', 'MOV'];
+
 const MARKETPLACE_PRESETS: Record<MarketplacePresetId, MarketplacePreset> = {
   'adobe-stock': {
     id: 'adobe-stock',
@@ -53,7 +57,7 @@ const MARKETPLACE_PRESETS: Record<MarketplacePresetId, MarketplacePreset> = {
     minKeywords: 5,
     maxKeywords: 50,
     description:
-      'Filename (≤30 chars), plain-text Title with no commas/special chars (≤70 chars), max 50 keywords ordered by importance, Category 1–21, Releases (≤30 chars). Max 5,000 rows / 1 MB.',
+      'Filename (≤30 chars), plain-text Title with no commas or special chars (≤70 chars), max 50 keywords ordered by importance, Category 1–21, Releases (≤30 chars). Max 5,000 rows / 1 MB.',
   },
   shutterstock: {
     id: 'shutterstock',
@@ -78,7 +82,7 @@ const MARKETPLACE_PRESETS: Record<MarketplacePresetId, MarketplacePreset> = {
 };
 
 const ADOBE_CATEGORIES: Array<{ id: string; label: string }> = [
-  { id: '', label: '—' },
+  { id: '', label: 'Select category (1–21)' },
   { id: '1', label: '1 – Animals' },
   { id: '2', label: '2 – Buildings & Architecture' },
   { id: '3', label: '3 – Business' },
@@ -181,18 +185,43 @@ interface StockRow {
 interface KeywordAnalysis {
   rawCount: number;
   cleaned: string[];
+  duplicates: string[];
   duplicatesRemoved: number;
   hasUppercase: boolean;
   cleanedString: string;
 }
 
 interface RowValidationIssue {
+  field: 'filename' | 'title' | 'description' | 'keywords' | 'category' | 'releases';
   level: 'error' | 'warn';
   message: string;
 }
 
 const MAX_ADOBE_ROWS = 5000;
 const MAX_ADOBE_BYTES = 1024 * 1024; // 1 MB
+const SPECIAL_TITLE_REGEX = /[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/g;
+
+function AutoGrowTextarea(
+  props: React.TextareaHTMLAttributes<HTMLTextAreaElement>
+) {
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [props.value]);
+
+  return (
+    <textarea
+      {...props}
+      ref={ref}
+      rows={1}
+      className={`${props.className || ''} overflow-hidden resize-none`}
+    />
+  );
+}
 
 function classifyAssetKind(fileName: string, mimeType: string): AssetKind {
   const lower = fileName.toLowerCase();
@@ -200,6 +229,11 @@ function classifyAssetKind(fileName: string, mimeType: string): AssetKind {
   if (mimeType === 'image/svg+xml' || /\.(svg|eps|ai|cdr|pdf)$/.test(lower)) return 'vector';
   if (mimeType.startsWith('image/') || /\.(jpe?g|png|webp|tiff?|avif|gif|heic)$/.test(lower)) return 'image';
   return 'other';
+}
+
+function getFileExtensionBadge(fileName: string): string {
+  const match = fileName.match(/\.([^/.]+)$/);
+  return match ? match[1].toUpperCase().slice(0, 5) : 'FILE';
 }
 
 function formatBytes(bytes: number): string {
@@ -211,6 +245,22 @@ function formatBytes(bytes: number): string {
 
 function stripExtension(fileName: string): string {
   return fileName.replace(/\.[^/.]+$/, '');
+}
+
+function trimFilenameKeepingExt(fileName: string, maxLen: number): string {
+  if (fileName.length <= maxLen) return fileName;
+  const extMatch = fileName.match(/(\.[^/.]+)$/);
+  const ext = extMatch ? extMatch[1] : '';
+  const base = ext ? fileName.slice(0, -ext.length) : fileName;
+  const allowedBaseLen = Math.max(1, maxLen - ext.length);
+  const trimmedBase = base.slice(0, allowedBaseLen).replace(/[-_\s]+$/, '');
+  return `${trimmedBase || base.slice(0, allowedBaseLen)}${ext}`;
+}
+
+function sanitizeAdobeTitle(title: string, maxLen = 70): string {
+  const cleaned = title.replace(SPECIAL_TITLE_REGEX, ' ').replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  return cleaned.slice(0, maxLen).replace(/\s+\S*$/, '').trim() || cleaned.slice(0, maxLen).trim();
 }
 
 function filenameToTitle(fileName: string): string {
@@ -238,6 +288,7 @@ function analyzeKeywords(raw: string): KeywordAnalysis {
     .filter(Boolean);
   const seen = new Set<string>();
   const cleaned: string[] = [];
+  const duplicates: string[] = [];
   let duplicatesRemoved = 0;
   let hasUppercase = false;
 
@@ -246,6 +297,7 @@ function analyzeKeywords(raw: string): KeywordAnalysis {
     const normalized = part.toLowerCase();
     if (seen.has(normalized)) {
       duplicatesRemoved += 1;
+      if (!duplicates.includes(normalized)) duplicates.push(normalized);
     } else {
       seen.add(normalized);
       cleaned.push(normalized);
@@ -255,6 +307,7 @@ function analyzeKeywords(raw: string): KeywordAnalysis {
   return {
     rawCount: parts.length,
     cleaned,
+    duplicates,
     duplicatesRemoved,
     hasUppercase,
     cleanedString: cleaned.join(', '),
@@ -322,49 +375,75 @@ function validateRow(row: StockRow, preset: MarketplacePresetId): RowValidationI
   const kw = analyzeKeywords(row.keywords);
 
   if (!row.fileName.trim()) {
-    issues.push({ level: 'error', message: 'Filename is required' });
+    issues.push({ field: 'filename', level: 'error', message: 'Filename is required' });
   }
 
   if (preset === 'adobe-stock') {
     if (row.fileName.length > 30) {
-      issues.push({ level: 'warn', message: `Filename > 30 chars (${row.fileName.length})` });
+      issues.push({
+        field: 'filename',
+        level: 'warn',
+        message: `Filename > 30 chars (${row.fileName.length}/30)`,
+      });
     }
     if (!row.title.trim()) {
-      issues.push({ level: 'warn', message: 'Missing Title' });
+      issues.push({ field: 'title', level: 'warn', message: 'Missing Title' });
     } else {
       if (row.title.length > 70) {
-        issues.push({ level: 'warn', message: `Title > 70 chars (${row.title.length})` });
+        issues.push({
+          field: 'title',
+          level: 'warn',
+          message: `Title > 70 chars (${row.title.length}/70)`,
+        });
       }
       if (/[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/.test(row.title)) {
-        issues.push({ level: 'warn', message: 'Title has comma or special char' });
+        issues.push({
+          field: 'title',
+          level: 'warn',
+          message: 'Remove commas & special characters',
+        });
       }
     }
     if (kw.cleaned.length > 50) {
-      issues.push({ level: 'error', message: `Keywords > 50 (${kw.cleaned.length})` });
+      issues.push({
+        field: 'keywords',
+        level: 'error',
+        message: `Keywords > 50 (${kw.cleaned.length}/50)`,
+      });
     } else if (kw.cleaned.length < 5 && kw.cleaned.length > 0) {
-      issues.push({ level: 'warn', message: `Only ${kw.cleaned.length} keywords` });
+      issues.push({
+        field: 'keywords',
+        level: 'warn',
+        message: `Only ${kw.cleaned.length} keywords`,
+      });
     }
     if (row.category.trim()) {
       const catNum = Number(row.category.trim());
       if (!Number.isInteger(catNum) || catNum < 1 || catNum > 21) {
-        issues.push({ level: 'error', message: 'Category must be 1–21' });
+        issues.push({ field: 'category', level: 'error', message: 'Category must be 1–21' });
       }
     }
     if (row.releases.length > 30) {
-      issues.push({ level: 'warn', message: `Releases > 30 chars (${row.releases.length})` });
+      issues.push({
+        field: 'releases',
+        level: 'warn',
+        message: `Releases > 30 chars (${row.releases.length}/30)`,
+      });
     }
   } else if (preset === 'shutterstock') {
     const descLen = row.description.trim().length;
     if (descLen < 5 || descLen > 200) {
       issues.push({
+        field: 'description',
         level: 'error',
-        message: `Description must be 5–200 chars (${descLen})`,
+        message: `Description must be 5–200 chars (${descLen}/200)`,
       });
     }
     if (kw.cleaned.length < 7 || kw.cleaned.length > 50) {
       issues.push({
+        field: 'keywords',
         level: 'error',
-        message: `Keywords must be 7–50 (${kw.cleaned.length})`,
+        message: `Keywords must be 7–50 (${kw.cleaned.length}/50)`,
       });
     }
     if (row.category.trim()) {
@@ -373,15 +452,23 @@ function validateRow(row: StockRow, preset: MarketplacePresetId): RowValidationI
         .map((c) => c.trim())
         .filter(Boolean);
       if (cats.length > 2) {
-        issues.push({ level: 'error', message: `Max 2 categories (${cats.length})` });
+        issues.push({
+          field: 'category',
+          level: 'error',
+          message: `Max 2 categories (${cats.length})`,
+        });
       }
     }
   } else {
     if (!row.title.trim()) {
-      issues.push({ level: 'warn', message: 'Missing Title' });
+      issues.push({ field: 'title', level: 'warn', message: 'Missing Title' });
     }
     if (kw.cleaned.length > 50) {
-      issues.push({ level: 'warn', message: `Keywords > 50 (${kw.cleaned.length})` });
+      issues.push({
+        field: 'keywords',
+        level: 'warn',
+        message: `Keywords > 50 (${kw.cleaned.length}/50)`,
+      });
     }
   }
 
@@ -573,7 +660,7 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
   const [isParsing, setIsParsing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [copiedCsv, setCopiedCsv] = useState(false);
-  const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
+  const [expandedXmpRowId, setExpandedXmpRowId] = useState<string | null>(null);
 
   // Batch Tools: Find & Replace + Apply to Selected
   const [showBatchTools, setShowBatchTools] = useState(false);
@@ -652,7 +739,7 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
         sizeBytes: 2451200,
         kind: 'image',
         dimensions: '4000×2667',
-        metaNote: 'Sample row',
+        metaNote: 'Sample asset',
         title: 'Minimal Ceramic Coffee Cup on Linen Table',
         description: 'White matte ceramic coffee cup on a textured linen table in soft morning sunlight.',
         keywords: 'coffee, ceramic cup, morning light, minimal, linen, cafe, warm shadow, breakfast',
@@ -669,7 +756,7 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
         sizeBytes: 42800,
         kind: 'vector',
         dimensions: '1920×1080',
-        metaNote: 'Sample row',
+        metaNote: 'Sample asset',
         title: 'Isometric Cloud Network Diagram Vector',
         description: 'Clean isometric vector illustration showing connected cloud server nodes and data flow.',
         keywords: 'cloud computing, network diagram, isometric, server, data flow, technology, vector, node',
@@ -697,7 +784,7 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
       }
       return prev.filter((r) => r.id !== id);
     });
-    setExpandedRowId((curr) => (curr === id ? null : curr));
+    setExpandedXmpRowId((curr) => (curr === id ? null : curr));
   }, []);
 
   const clearAllRows = () => {
@@ -708,8 +795,8 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
       }
     });
     setRows([]);
-    setExpandedRowId(null);
-    flash('Cleared batch table.');
+    setExpandedXmpRowId(null);
+    flash('Cleared batch workspace.');
   };
 
   const addEmptyRow = () => {
@@ -827,12 +914,14 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
     return map;
   }, [rows, preset]);
 
-  const totalIssueCount = useMemo(() => {
-    let count = 0;
+  const { totalIssueCount, errorCount } = useMemo(() => {
+    let total = 0;
+    let errors = 0;
     rowIssuesMap.forEach((arr) => {
-      count += arr.length;
+      total += arr.length;
+      errors += arr.filter((i) => i.level === 'error').length;
     });
-    return count;
+    return { totalIssueCount: total, errorCount: errors };
   }, [rowIssuesMap]);
 
   const adobeBatchWarnings = useMemo(() => {
@@ -945,7 +1034,7 @@ Current description: ${targetRow.description}`;
   return (
     <div className="space-y-8" id="stock-metadata-studio-root">
       {/* Privacy & Compliance Notice */}
-      <div className="rounded-xl border border-[#10B981]/30 bg-[#0F172A] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="rounded-xl border border-[#10B981]/30 bg-[#111C33] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-start sm:items-center gap-2.5 text-xs text-[#E2E8F0]">
           <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 mt-1 sm:mt-0" />
           <p className="leading-relaxed">
@@ -957,11 +1046,11 @@ Current description: ${targetRow.description}`;
         )}
       </div>
 
-      {/* Main Studio Panel */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0F172A] p-4 sm:p-6 shadow-xl space-y-5">
-        {/* Preset Selector & Export Bar */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div className="space-y-2">
+      {/* Main Studio Shell */}
+      <section className="rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 sm:p-6 lg:p-7 shadow-2xl space-y-6">
+        {/* Preset Selector & Export Header */}
+        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-5 pb-5 border-b border-[rgba(148,163,184,0.16)]">
+          <div className="space-y-2.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               {(Object.keys(MARKETPLACE_PRESETS) as MarketplacePresetId[]).map((pid) => {
                 const p = MARKETPLACE_PRESETS[pid];
@@ -971,10 +1060,10 @@ Current description: ${targetRow.description}`;
                     key={pid}
                     type="button"
                     onClick={() => setPreset(pid)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#38BDF8]'
-                        : 'bg-slate-900/70 border-slate-700 text-slate-300 hover:text-[#E2E8F0] hover:border-slate-500'
+                        ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#38BDF8] shadow-[0_0_20px_rgba(56,189,248,0.12)]'
+                        : 'bg-[#111C33] border-[rgba(148,163,184,0.16)] text-slate-300 hover:text-[#E2E8F0] hover:border-slate-500'
                     }`}
                   >
                     {p.label}
@@ -982,12 +1071,15 @@ Current description: ${targetRow.description}`;
                 );
               })}
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
               <span>
-                Headers: <span className="font-mono text-[#E2E8F0]">{activePreset.headers.join(', ')}</span>
+                Headers:{' '}
+                <code className="font-mono text-[#E2E8F0] bg-[#111C33] px-2 py-0.5 rounded border border-[rgba(148,163,184,0.16)] text-[11px]">
+                  {activePreset.headers.join(', ')}
+                </code>
               </span>
               {preset === 'vecteezy' && (
-                <label className="inline-flex items-center gap-1.5 text-[#38BDF8] font-medium cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-[#38BDF8] font-medium cursor-pointer">
                   <input
                     type="checkbox"
                     checked={vecteezyIncludeExt}
@@ -998,24 +1090,24 @@ Current description: ${targetRow.description}`;
                 </label>
               )}
             </div>
-            <p className="text-[11px] text-slate-500">{activePreset.description}</p>
+            <p className="text-xs text-slate-400 leading-relaxed">{activePreset.description}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleExportCsv}
               disabled={!rows.length}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#38BDF8] hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#38BDF8] hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs font-bold transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" />
               Export CSV ({rows.length})
             </button>
             <button
               type="button"
               onClick={() => void handleCopyCsv()}
               disabled={!rows.length}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-[#E2E8F0] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#111C33] hover:bg-[#162238] disabled:opacity-40 disabled:cursor-not-allowed border border-[rgba(148,163,184,0.16)] text-[#E2E8F0] text-xs font-semibold transition-colors cursor-pointer"
             >
               {copiedCsv ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5 text-[#38BDF8]" />}
               {copiedCsv ? 'Copied' : 'Copy CSV'}
@@ -1024,15 +1116,15 @@ Current description: ${targetRow.description}`;
               type="button"
               onClick={handleDownloadXmpZip}
               disabled={!rows.length}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-[#10B981]/50 text-[#10B981] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#111C33] hover:bg-[#10B981]/10 disabled:opacity-40 disabled:cursor-not-allowed border border-[#10B981]/40 text-[#10B981] text-xs font-semibold transition-colors cursor-pointer"
             >
               <Archive className="w-3.5 h-3.5" />
-              Download .xmp Sidecars (ZIP)
+              XMP ZIP
             </button>
           </div>
         </div>
 
-        {/* Batch File Dropzone */}
+        {/* 1. Command-Deck Dropzone Header */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -1040,8 +1132,10 @@ Current description: ${targetRow.description}`;
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={onDrop}
-          className={`rounded-xl border-2 border-dashed p-5 transition-all ${
-            isDragging ? 'border-[#38BDF8] bg-[#38BDF8]/10' : 'border-slate-700 bg-slate-950/50 hover:border-slate-500'
+          className={`relative overflow-hidden rounded-2xl border-2 border-dashed min-h-[124px] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 transition-all ${
+            isDragging
+              ? 'border-[#38BDF8] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),rgba(17,28,51,0.95)_65%)]'
+              : 'border-[rgba(148,163,184,0.28)] bg-[#111C33] hover:border-[#38BDF8]/60 hover:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.10),rgba(17,28,51,0.98)_60%)]'
           }`}
         >
           <input
@@ -1055,50 +1149,62 @@ Current description: ${targetRow.description}`;
             }}
             className="hidden"
           />
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-[#38BDF8] shrink-0">
-                {isParsing ? <Loader2 className="w-5 h-5 animate-spin" /> : <UploadCloud className="w-5 h-5" />}
-              </div>
+
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#162238] border border-[#38BDF8]/30 flex items-center justify-center text-[#38BDF8] shrink-0 shadow-[0_0_24px_rgba(56,189,248,0.12)]">
+              {isParsing ? <Loader2 className="w-6 h-6 animate-spin" /> : <UploadCloud className="w-6 h-6" />}
+            </div>
+            <div className="space-y-2 min-w-0">
               <div>
-                <p className="text-sm font-semibold text-[#E2E8F0]">
-                  Drop JPG, PNG, WebP, SVG, EPS, AI, MP4, or MOV files
-                </p>
-                <p className="text-xs text-slate-400">
-                  Builds an editable batch table in memory with zero server uploads.
+                <h2 className="text-base sm:text-lg font-bold text-[#E2E8F0] tracking-tight">
+                  Drop stock media to build your local batch
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Reads embedded EXIF/IPTC/XMP on photos, SVG title/desc tags, and video dimensions in browser memory.
                 </p>
               </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {SUPPORTED_FORMATS.map((fmt) => (
+                  <span
+                    key={fmt}
+                    className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono font-semibold text-slate-300"
+                  >
+                    {fmt}
+                  </span>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[#E2E8F0] text-xs font-semibold cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Select Files
-              </button>
-              <button
-                type="button"
-                onClick={addEmptyRow}
-                className="px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800/80 text-slate-300 text-xs font-medium cursor-pointer"
-              >
-                + Blank Row
-              </button>
-              <button
-                type="button"
-                onClick={addSampleRows}
-                className="px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800/80 text-slate-300 text-xs font-medium cursor-pointer"
-              >
-                Load Sample Batch
-              </button>
-            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#38BDF8] hover:bg-sky-300 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Select Files
+            </button>
+            <button
+              type="button"
+              onClick={addEmptyRow}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#162238] hover:bg-slate-700/70 border border-[rgba(148,163,184,0.2)] text-[#E2E8F0] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              + Blank Row
+            </button>
+            <button
+              type="button"
+              onClick={addSampleRows}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#162238] border border-[rgba(148,163,184,0.2)] text-slate-300 hover:text-[#E2E8F0] text-xs font-medium transition-colors cursor-pointer"
+            >
+              Load Sample Batch
+            </button>
           </div>
         </div>
 
-        {/* Batch Limits / Validation Summary */}
+        {/* Batch Limits / Adobe Warnings */}
         {adobeBatchWarnings.length > 0 && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-300 flex items-start gap-2">
+          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               {adobeBatchWarnings.map((w) => (
@@ -1108,108 +1214,153 @@ Current description: ${targetRow.description}`;
           </div>
         )}
 
-        {/* Toolbar above spreadsheet */}
+        {/* 2. Sticky Batch Telemetry & Action Bar */}
         {rows.length > 0 && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="sticky top-3 z-20 rounded-xl border border-[rgba(148,163,184,0.18)] bg-[#111C33]/95 backdrop-blur-md p-3 sm:px-4 shadow-lg space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Segmented Status Telemetry Pills */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-slate-300">
-                  {rows.length} row{rows.length === 1 ? '' : 's'} • {formatBytes(csvByteSize)} CSV
-                </span>
+                <label className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-xs text-[#E2E8F0] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                    className="accent-[#38BDF8] cursor-pointer"
+                  />
+                  <span className="font-mono text-[11px]">
+                    {selectedCount}/{rows.length} selected
+                  </span>
+                </label>
+
+                <div className="inline-flex items-center rounded-lg border border-[rgba(148,163,184,0.16)] bg-[#0F172A] overflow-hidden text-[11px] font-mono">
+                  <span className="px-2.5 py-1.5 text-[#E2E8F0] border-r border-[rgba(148,163,184,0.16)]">
+                    {rows.length} row{rows.length === 1 ? '' : 's'}
+                  </span>
+                  <span className="px-2.5 py-1.5 text-slate-300">
+                    {formatBytes(csvByteSize)} CSV
+                  </span>
+                </div>
+
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] border ${
-                    totalIssueCount > 0
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-semibold border ${
+                    errorCount > 0
+                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                      : totalIssueCount > 0
                       ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
                       : 'bg-[#10B981]/15 border-[#10B981]/40 text-[#10B981]'
                   }`}
                 >
                   {totalIssueCount > 0 ? (
                     <>
-                      <AlertTriangle className="w-3 h-3" />
+                      <AlertTriangle className="w-3.5 h-3.5" />
                       {totalIssueCount} rule warning{totalIssueCount === 1 ? '' : 's'}
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-3 h-3" />
-                      All rows pass {activePreset.shortLabel} checks
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                      Ready for {activePreset.shortLabel}
                     </>
                   )}
                 </span>
               </div>
 
+              {/* Toolbar Actions + Compact Export Readiness Triggers */}
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleAutoTitleSelected}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[#E2E8F0] text-[11px] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162238] hover:bg-[#38BDF8]/15 border border-[rgba(148,163,184,0.16)] hover:border-[#38BDF8]/50 text-[#E2E8F0] hover:text-[#38BDF8] text-[11px] font-semibold transition-colors cursor-pointer"
                 >
-                  <Wand2 className="w-3 h-3 text-[#38BDF8]" />
-                  Filename-to-Title ({selectedCount || rows.length})
+                  <Wand2 className="w-3.5 h-3.5 text-[#38BDF8]" />
+                  Filename-to-Title
                 </button>
                 <button
                   type="button"
                   onClick={handleCleanKeywordsSelected}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[#E2E8F0] text-[11px] font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162238] hover:bg-[#10B981]/15 border border-[rgba(148,163,184,0.16)] hover:border-[#10B981]/50 text-[#E2E8F0] hover:text-[#10B981] text-[11px] font-semibold transition-colors cursor-pointer"
                 >
-                  <Sparkles className="w-3 h-3 text-[#10B981]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#10B981]" />
                   Clean &amp; Dedupe Tags
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowBatchTools((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[#38BDF8] text-[11px] font-semibold cursor-pointer"
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                    showBatchTools
+                      ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#38BDF8]'
+                      : 'bg-[#162238] hover:bg-[#38BDF8]/10 border-[rgba(148,163,184,0.16)] text-[#E2E8F0]'
+                  }`}
                 >
-                  <Search className="w-3 h-3" />
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
                   Find &amp; Bulk Apply
-                  {showBatchTools ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                </button>
+
+                <span className="hidden sm:inline-block h-5 w-px bg-[rgba(148,163,184,0.2)] mx-0.5" />
+
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#38BDF8] hover:bg-sky-300 text-slate-950 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadXmpZip}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10B981]/15 hover:bg-[#10B981]/25 border border-[#10B981]/40 text-[#10B981] text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  XMP ZIP
                 </button>
                 <button
                   type="button"
                   onClick={clearAllRows}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-800 text-slate-400 hover:text-rose-400 text-[11px] cursor-pointer"
+                  className="p-1.5 rounded-lg border border-[rgba(148,163,184,0.16)] text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition-colors cursor-pointer"
+                  title="Clear all rows"
+                  aria-label="Clear all rows"
                 >
-                  Clear All
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Optional Find & Replace + Apply to Selected Drawer */}
+            {/* Expandable Find & Replace + Apply to Selected Drawer */}
             {showBatchTools && (
-              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* Find & Replace */}
+              <div className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div className="space-y-2.5">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#38BDF8] font-bold flex items-center gap-1.5">
                     <Replace className="w-3.5 h-3.5" />
                     Find &amp; Replace ({selectedCount > 0 ? `${selectedCount} selected` : 'all rows'})
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
                       type="text"
                       value={findText}
                       onChange={(e) => setFindText(e.target.value)}
                       placeholder="Find text..."
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                     />
                     <input
                       type="text"
                       value={replaceText}
                       onChange={(e) => setReplaceText(e.target.value)}
                       placeholder="Replace with..."
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
                     <select
                       value={replaceField}
                       onChange={(e) => setReplaceField(e.target.value as ReplaceTargetField)}
-                      className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200 focus:outline-none"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-2.5 py-1.5 text-slate-200 focus:outline-none"
                     >
                       <option value="all">All text fields</option>
                       <option value="title">Title only</option>
                       <option value="description">Description only</option>
                       <option value="keywords">Keywords only</option>
                     </select>
-                    <label className="inline-flex items-center gap-1 text-slate-400 cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-slate-400 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={caseSensitive}
@@ -1222,37 +1373,37 @@ Current description: ${targetRow.description}`;
                       type="button"
                       onClick={handleFindReplace}
                       disabled={!findText}
-                      className="ml-auto px-3 py-1 rounded-md bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-40 border border-[#38BDF8]/40 text-[#38BDF8] font-semibold cursor-pointer"
+                      className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-40 border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-semibold cursor-pointer"
                     >
+                      <Search className="w-3.5 h-3.5" />
                       Run Replace
                     </button>
                   </div>
                 </div>
 
-                {/* Apply to Selected Rows */}
-                <div className="space-y-2.5 border-t lg:border-t-0 lg:border-l border-slate-800 pt-3 lg:pt-0 lg:pl-4">
+                <div className="space-y-2.5 border-t lg:border-t-0 lg:border-l border-[rgba(148,163,184,0.16)] pt-4 lg:pt-0 lg:pl-5">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-[#10B981] font-bold">
                     Apply to Selected Rows ({selectedCount})
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <input
                       type="text"
                       value={bulkCategory}
                       onChange={(e) => setBulkCategory(e.target.value)}
                       placeholder={preset === 'adobe-stock' ? 'Category (1–21)' : 'Category'}
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                     />
                     <input
                       type="text"
                       value={bulkReleases}
                       onChange={(e) => setBulkReleases(e.target.value)}
                       placeholder="Releases filename"
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                     />
                     <select
                       value={bulkKeywordMode}
                       onChange={(e) => setBulkKeywordMode(e.target.value as 'append' | 'replace')}
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-200 focus:outline-none"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-2.5 py-2 text-xs text-slate-200 focus:outline-none"
                     >
                       <option value="append">Append keywords</option>
                       <option value="replace">Replace keywords</option>
@@ -1263,13 +1414,13 @@ Current description: ${targetRow.description}`;
                     value={bulkKeywords}
                     onChange={(e) => setBulkKeywords(e.target.value)}
                     placeholder="Shared keywords (comma-separated)..."
-                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                    className="w-full rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                   />
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
                     <select
                       value={bulkIllustration}
                       onChange={(e) => setBulkIllustration(e.target.value as YesNo | '')}
-                      className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-2.5 py-1.5 text-slate-300"
                     >
                       <option value="">Illustration: keep</option>
                       <option value="Yes">Illustration: Yes</option>
@@ -1278,7 +1429,7 @@ Current description: ${targetRow.description}`;
                     <select
                       value={bulkMature}
                       onChange={(e) => setBulkMature(e.target.value as YesNo | '')}
-                      className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-2.5 py-1.5 text-slate-300"
                     >
                       <option value="">Mature: keep</option>
                       <option value="Yes">Mature: Yes</option>
@@ -1287,7 +1438,7 @@ Current description: ${targetRow.description}`;
                     <select
                       value={bulkEditorial}
                       onChange={(e) => setBulkEditorial(e.target.value as YesNo | '')}
-                      className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300"
+                      className="rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-2.5 py-1.5 text-slate-300"
                     >
                       <option value="">Editorial: keep</option>
                       <option value="Yes">Editorial: Yes</option>
@@ -1297,7 +1448,7 @@ Current description: ${targetRow.description}`;
                       type="button"
                       onClick={handleApplyToSelected}
                       disabled={selectedCount === 0}
-                      className="ml-auto px-3 py-1 rounded-md bg-[#10B981]/15 hover:bg-[#10B981]/25 disabled:opacity-40 border border-[#10B981]/40 text-[#10B981] font-semibold cursor-pointer"
+                      className="ml-auto px-3.5 py-1.5 rounded-lg bg-[#10B981]/15 hover:bg-[#10B981]/25 disabled:opacity-40 border border-[#10B981]/40 text-[#10B981] font-semibold cursor-pointer"
                     >
                       Apply Selected
                     </button>
@@ -1308,332 +1459,496 @@ Current description: ${targetRow.description}`;
           </div>
         )}
 
-        {/* Spreadsheet-Style Metadata Editor */}
+        {/* 3. Spacious Card-Row Batch Studio (Zero Horizontal Clipping) */}
         {rows.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-8 text-center space-y-2">
-            <FileSpreadsheet className="w-8 h-8 text-slate-600 mx-auto" />
-            <p className="text-sm font-semibold text-[#E2E8F0]">Your batch spreadsheet is empty</p>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
-              Drop images, vectors, or videos above—or click &ldquo;Load Sample Batch&rdquo;—to edit rows inline, validate Adobe Stock, Shutterstock, and Vecteezy rules, and export CSV or XMP sidecars.
+          <div className="rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#111C33] p-10 text-center space-y-2.5">
+            <FileSpreadsheet className="w-9 h-9 text-slate-500 mx-auto" />
+            <p className="text-base font-bold text-[#E2E8F0]">Your batch studio is ready</p>
+            <p className="text-xs text-slate-400 max-w-lg mx-auto leading-relaxed">
+              Drop images, vectors, or video files above—or click &ldquo;Load Sample Batch&rdquo;—to edit spacious metadata cards, fix rule warnings in one click, and export Adobe Stock, Shutterstock, or Vecteezy CSV and XMP ZIP files.
             </p>
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-800 overflow-x-auto bg-slate-950/60">
-            <table className="w-full text-left border-collapse min-w-[1120px]">
-              <thead>
-                <tr className="border-b border-slate-800 bg-slate-900/90 text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                  <th className="py-2.5 px-2.5 w-9">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={toggleSelectAll}
-                      aria-label="Select all rows"
-                      className="accent-[#38BDF8] cursor-pointer"
-                    />
-                  </th>
-                  <th className="py-2.5 px-2 w-[210px]">Filename</th>
-                  <th className="py-2.5 px-2 w-[190px]">Title</th>
-                  <th className="py-2.5 px-2 w-[200px]">Description</th>
-                  <th className="py-2.5 px-2 w-[250px]">Keywords (comma-sep)</th>
-                  <th className="py-2.5 px-2 w-[115px]">Category</th>
-                  <th className="py-2.5 px-2 w-[115px]">Releases</th>
-                  <th className="py-2.5 px-2 w-[125px]">Flags</th>
-                  <th className="py-2.5 px-2 w-[82px] text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/80 text-xs align-top">
-                {rows.map((row) => {
-                  const kw = analyzeKeywords(row.keywords);
-                  const issues = rowIssuesMap.get(row.id) || [];
-                  const hasError = issues.some((i) => i.level === 'error');
-                  const isExpanded = expandedRowId === row.id;
+          <div className="space-y-4">
+            {rows.map((row, rowIndex) => {
+              const kw = analyzeKeywords(row.keywords);
+              const issues = rowIssuesMap.get(row.id) || [];
+              const fileIssues = issues.filter((i) => i.field === 'filename');
+              const titleIssues = issues.filter((i) => i.field === 'title');
+              const descIssues = issues.filter((i) => i.field === 'description');
+              const kwIssues = issues.filter((i) => i.field === 'keywords');
+              const catIssues = issues.filter((i) => i.field === 'category');
+              const relIssues = issues.filter((i) => i.field === 'releases');
+              const isXmpOpen = expandedXmpRowId === row.id;
+              const extBadge = getFileExtensionBadge(row.fileName);
+              const filenameOverAdobe = preset === 'adobe-stock' && row.fileName.length > 30;
+              const titleOverAdobe = preset === 'adobe-stock' && row.title.length > 70;
+              const titleHasSpecial =
+                preset === 'adobe-stock' && /[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/.test(row.title);
+              const relOverAdobe = preset === 'adobe-stock' && row.releases.length > 30;
+              const descOutOfRange =
+                preset === 'shutterstock' &&
+                (row.description.trim().length < 5 || row.description.trim().length > 200);
+              const kwCountBad =
+                kw.cleaned.length > activePreset.maxKeywords ||
+                (preset === 'shutterstock' && kw.cleaned.length < 7);
 
-                  return (
-                    <React.Fragment key={row.id}>
-                      <tr className={row.selected ? 'bg-[#38BDF8]/[0.03]' : 'hover:bg-slate-900/40'}>
-                        <td className="py-2.5 px-2.5">
+              return (
+                <article
+                  key={row.id}
+                  className={`rounded-2xl border transition-colors bg-[#111C33] overflow-hidden ${
+                    row.selected
+                      ? 'border-[#38BDF8]/40 shadow-[0_0_0_1px_rgba(56,189,248,0.12)]'
+                      : 'border-[rgba(148,163,184,0.16)]'
+                  }`}
+                >
+                  {/* Top Asset Strip */}
+                  <div className="bg-[#162238] px-4 sm:px-5 py-3.5 border-b border-[rgba(148,163,184,0.16)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                      <input
+                        type="checkbox"
+                        checked={row.selected}
+                        onChange={(e) => updateRow(row.id, { selected: e.target.checked })}
+                        aria-label={`Select ${row.fileName}`}
+                        className="accent-[#38BDF8] w-4 h-4 shrink-0 mt-2 sm:mt-0 cursor-pointer"
+                      />
+
+                      <div className="w-12 h-12 rounded-xl bg-[#0F172A] border border-[rgba(148,163,184,0.2)] overflow-hidden flex items-center justify-center shrink-0">
+                        {row.previewUrl ? (
+                          <img src={row.previewUrl} alt="" className="w-full h-full object-cover" />
+                        ) : row.kind === 'video' ? (
+                          <Film className="w-5 h-5 text-[#38BDF8]" />
+                        ) : row.kind === 'vector' ? (
+                          <PenTool className="w-5 h-5 text-amber-400" />
+                        ) : (
+                          <ImageIcon className="w-5 h-5 text-slate-400" />
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                           <input
-                            type="checkbox"
-                            checked={row.selected}
-                            onChange={(e) => updateRow(row.id, { selected: e.target.checked })}
-                            aria-label={`Select ${row.fileName}`}
-                            className="accent-[#38BDF8] mt-1.5 cursor-pointer"
+                            type="text"
+                            value={row.fileName}
+                            onChange={(e) => updateRow(row.id, { fileName: e.target.value })}
+                            aria-label={`Filename for row ${rowIndex + 1}`}
+                            className={`w-full sm:max-w-lg rounded-lg border bg-[#0F172A] px-3 py-1.5 text-xs font-mono text-[#E2E8F0] focus:outline-none ${
+                              filenameOverAdobe
+                                ? 'border-amber-500/70 focus:border-amber-400'
+                                : 'border-[rgba(148,163,184,0.22)] focus:border-[#38BDF8]'
+                            }`}
                           />
-                        </td>
-
-                        {/* Filename */}
-                        <td className="py-2 px-2 space-y-1">
-                          <div className="flex items-start gap-2">
-                            <div className="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
-                              {row.previewUrl ? (
-                                <img src={row.previewUrl} alt="" className="w-full h-full object-cover" />
-                              ) : row.kind === 'video' ? (
-                                <Film className="w-3.5 h-3.5 text-[#38BDF8]" />
-                              ) : row.kind === 'vector' ? (
-                                <PenTool className="w-3.5 h-3.5 text-amber-400" />
-                              ) : (
-                                <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <input
-                                type="text"
-                                value={row.fileName}
-                                onChange={(e) => updateRow(row.id, { fileName: e.target.value })}
-                                className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] font-mono text-[#E2E8F0] focus:border-[#38BDF8] focus:outline-none"
-                              />
-                              <p className="text-[10px] text-slate-500 truncate">
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono font-bold text-[#38BDF8]">
+                              {extBadge}
+                            </span>
+                            {row.dimensions && (
+                              <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
+                                {row.dimensions}
+                              </span>
+                            )}
+                            {preset === 'adobe-stock' && (
+                              <span
+                                className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold ${
+                                  filenameOverAdobe
+                                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
+                                    : 'bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]'
+                                }`}
+                              >
+                                {row.fileName.length}/30
+                              </span>
+                            )}
+                            {row.metaNote && (
+                              <span className="text-[11px] text-slate-400 hidden sm:inline">
                                 {row.metaNote}
-                                {row.dimensions ? ` • ${row.dimensions}` : ''}
-                                {preset === 'adobe-stock' ? ` • ${row.fileName.length}/30` : ''}
-                              </p>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Inline filename warning + one-click Trim */}
+                        {fileIssues.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300">
+                            <span className="inline-flex items-center gap-1">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              {fileIssues.map((i) => i.message).join(' • ')}
+                            </span>
+                            {filenameOverAdobe && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateRow(row.id, {
+                                    fileName: trimFilenameKeepingExt(row.fileName, 30),
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-semibold cursor-pointer"
+                              >
+                                <Scissors className="w-3 h-3" />
+                                Trim to 30
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Row Actions */}
+                    <div className="flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadSingleXmp(row)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#10B981]/15 border border-[rgba(148,163,184,0.2)] hover:border-[#10B981]/50 text-[#10B981] text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <FileCode2 className="w-3.5 h-3.5" />
+                        .XMP
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedXmpRowId(isXmpOpen ? null : row.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:border-[#38BDF8]/50 border border-[rgba(148,163,184,0.2)] text-slate-300 hover:text-[#38BDF8] text-[11px] font-medium transition-colors cursor-pointer"
+                      >
+                        {isXmpOpen ? 'Hide XMP' : 'Preview XMP'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeRow(row.id)}
+                        aria-label={`Remove ${row.fileName}`}
+                        className="p-1.5 rounded-lg bg-[#0F172A] border border-[rgba(148,163,184,0.2)] text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Main 2-Column Editor Grid */}
+                  <div className="p-4 sm:p-5 space-y-5">
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                      {/* Left Column: Title + Description */}
+                      <div className="xl:col-span-5 space-y-4">
+                        {/* Title (auto-expanding, zero inner scrollbar) */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <label className="font-semibold text-[#E2E8F0]">Title</label>
+                            <div className="flex items-center gap-2 text-[11px] font-mono">
+                              <span className={titleOverAdobe ? 'text-amber-300 font-semibold' : 'text-slate-400'}>
+                                {row.title.length}
+                                {preset === 'adobe-stock' ? '/70' : ''} chars
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateRow(row.id, { title: filenameToTitle(row.fileName) })}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#162238] hover:bg-[#38BDF8]/15 border border-[rgba(148,163,184,0.16)] text-[#38BDF8] font-sans font-semibold cursor-pointer"
+                              >
+                                <Wand2 className="w-3 h-3" />
+                                Auto
+                              </button>
                             </div>
                           </div>
-                        </td>
-
-                        {/* Title */}
-                        <td className="py-2 px-2 space-y-1">
-                          <textarea
-                            rows={2}
+                          <AutoGrowTextarea
                             value={row.title}
                             onChange={(e) => updateRow(row.id, { title: e.target.value })}
-                            placeholder="Plain title..."
-                            className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] text-[#E2E8F0] placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none resize-y"
+                            placeholder="Plain-text descriptive title (avoid commas on Adobe Stock)"
+                            className={`w-full rounded-xl border bg-[#0F172A] px-3.5 py-2.5 text-sm text-[#E2E8F0] placeholder:text-slate-500 focus:outline-none leading-relaxed ${
+                              titleIssues.length > 0
+                                ? 'border-amber-500/60 focus:border-amber-400'
+                                : 'border-[rgba(148,163,184,0.2)] focus:border-[#38BDF8]'
+                            }`}
                           />
-                          <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
-                            <span className={preset === 'adobe-stock' && row.title.length > 70 ? 'text-amber-400' : ''}>
-                              {row.title.length} chars
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => updateRow(row.id, { title: filenameToTitle(row.fileName) })}
-                              className="text-[#38BDF8] hover:underline cursor-pointer"
-                            >
-                              Auto
-                            </button>
-                          </div>
-                        </td>
+                          {titleIssues.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300">
+                              <span className="inline-flex items-center gap-1">
+                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                                {titleIssues.map((i) => i.message).join(' • ')}
+                              </span>
+                              {(titleOverAdobe || titleHasSpecial) && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateRow(row.id, { title: sanitizeAdobeTitle(row.title, 70) })
+                                  }
+                                  className="px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-semibold cursor-pointer"
+                                >
+                                  Clean &amp; Shorten
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
 
                         {/* Description */}
-                        <td className="py-2 px-2 space-y-1">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <label className="font-semibold text-[#E2E8F0]">Description</label>
+                            <span
+                              className={`text-[11px] font-mono ${
+                                descOutOfRange ? 'text-rose-400 font-semibold' : 'text-slate-400'
+                              }`}
+                            >
+                              {row.description.trim().length}/200 chars
+                            </span>
+                          </div>
                           <textarea
-                            rows={2}
                             value={row.description}
                             onChange={(e) => updateRow(row.id, { description: e.target.value })}
-                            placeholder="5–200 chars for Shutterstock..."
-                            className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] text-[#E2E8F0] placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none resize-y"
-                          />
-                          <span
-                            className={`text-[10px] font-mono ${
-                              preset === 'shutterstock' && (row.description.trim().length < 5 || row.description.trim().length > 200)
-                                ? 'text-rose-400'
-                                : 'text-slate-500'
+                            placeholder="Write a clear factual sentence describing the subject and setting (5–200 chars for Shutterstock)."
+                            className={`w-full min-h-[88px] rounded-xl border bg-[#0F172A] px-3.5 py-2.5 text-sm text-[#E2E8F0] placeholder:text-slate-500 focus:outline-none leading-relaxed resize-y ${
+                              descIssues.length > 0
+                                ? 'border-rose-500/60 focus:border-rose-400'
+                                : 'border-[rgba(148,163,184,0.2)] focus:border-[#38BDF8]'
                             }`}
-                          >
-                            {row.description.trim().length}/200 chars
-                          </span>
-                        </td>
-
-                        {/* Keywords */}
-                        <td className="py-2 px-2 space-y-1">
-                          <textarea
-                            rows={2}
-                            value={row.keywords}
-                            onChange={(e) => updateRow(row.id, { keywords: e.target.value })}
-                            onBlur={(e) => updateRow(row.id, { keywords: analyzeKeywords(e.target.value).cleanedString })}
-                            placeholder="tag one, tag two, tag three..."
-                            className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] text-[#E2E8F0] placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none resize-y"
                           />
-                          <div className="flex items-center justify-between text-[10px] font-mono">
+                          {descIssues.length > 0 && (
+                            <p className="text-[11px] text-rose-300 flex items-center gap-1">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              {descIssues.map((i) => i.message).join(' • ')}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Right Column: Token-Aware Keywords Editor */}
+                      <div className="xl:col-span-7 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <label className="font-semibold text-[#E2E8F0]">
+                            Keywords <span className="text-slate-400 font-normal">(comma-separated, most important first)</span>
+                          </label>
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
                             <span
-                              className={
-                                kw.cleaned.length > activePreset.maxKeywords || (preset === 'shutterstock' && kw.cleaned.length < 7)
-                                  ? 'text-rose-400 font-bold'
-                                  : 'text-[#10B981]'
-                              }
+                              className={`px-2 py-0.5 rounded-md border font-semibold ${
+                                kwCountBad
+                                  ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                  : 'bg-[#10B981]/15 border-[#10B981]/30 text-[#10B981]'
+                              }`}
                             >
-                              {kw.cleaned.length}/{activePreset.maxKeywords} tags
+                              {kw.cleaned.length}/{activePreset.maxKeywords}
                             </span>
                             {(kw.duplicatesRemoved > 0 || kw.hasUppercase) && (
                               <button
                                 type="button"
                                 onClick={() => updateRow(row.id, { keywords: kw.cleanedString })}
-                                className="text-[#38BDF8] hover:underline cursor-pointer"
+                                className="px-2 py-0.5 rounded-md bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/40 text-[#38BDF8] font-sans font-semibold cursor-pointer"
                               >
-                                Clean ({kw.duplicatesRemoved > 0 ? `-${kw.duplicatesRemoved}` : 'lc'})
+                                {kw.duplicatesRemoved > 0
+                                  ? `Dedupe (-${kw.duplicatesRemoved})`
+                                  : 'Lowercase'}
+                              </button>
+                            )}
+                            {kw.cleaned.length > 50 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateRow(row.id, { keywords: kw.cleaned.slice(0, 50).join(', ') })
+                                }
+                                className="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-sans font-semibold cursor-pointer"
+                              >
+                                Cap at 50
                               </button>
                             )}
                           </div>
-                        </td>
+                        </div>
 
-                        {/* Category */}
-                        <td className="py-2 px-2">
-                          {preset === 'adobe-stock' ? (
-                            <select
-                              value={row.category}
-                              onChange={(e) => updateRow(row.id, { category: e.target.value })}
-                              className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] text-[#E2E8F0] focus:border-[#38BDF8] focus:outline-none"
-                            >
-                              {ADOBE_CATEGORIES.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {c.label}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <>
-                              <input
-                                type="text"
-                                list="shutterstock-cats"
-                                value={row.category}
-                                onChange={(e) => updateRow(row.id, { category: e.target.value })}
-                                placeholder="Cat 1, Cat 2"
-                                className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] text-[#E2E8F0] placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
-                              />
-                            </>
-                          )}
-                        </td>
+                        <textarea
+                          value={row.keywords}
+                          onChange={(e) => updateRow(row.id, { keywords: e.target.value })}
+                          onBlur={(e) => updateRow(row.id, { keywords: analyzeKeywords(e.target.value).cleanedString })}
+                          placeholder="minimalist workspace, laptop, wooden desk, morning light, coffee cup..."
+                          className={`w-full min-h-[88px] rounded-xl border bg-[#0F172A] px-3.5 py-2.5 text-sm text-[#E2E8F0] placeholder:text-slate-500 focus:outline-none leading-relaxed resize-y ${
+                            kwCountBad
+                              ? 'border-rose-500/60 focus:border-rose-400'
+                              : 'border-[rgba(148,163,184,0.2)] focus:border-[#38BDF8]'
+                          }`}
+                        />
 
-                        {/* Releases */}
-                        <td className="py-2 px-2 space-y-1">
+                        {kwIssues.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300">
+                            <span className="inline-flex items-center gap-1">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              {kwIssues.map((i) => i.message).join(' • ')}
+                            </span>
+                          </div>
+                        )}
+
+                        {kw.duplicates.length > 0 && (
+                          <p className="text-[11px] text-amber-300">
+                            Duplicate detected: <span className="font-mono">{kw.duplicates.join(', ')}</span> — click Dedupe or blur the box to normalize.
+                          </p>
+                        )}
+
+                        {/* Visual Token Strip */}
+                        {kw.cleaned.length > 0 && (
+                          <div className="rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#0F172A]/75 p-2.5 flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto">
+                            {kw.cleaned.map((tag, idx) => {
+                              const isDup = kw.duplicates.includes(tag);
+                              const isOver = idx >= activePreset.maxKeywords;
+                              return (
+                                <span
+                                  key={`${tag}-${idx}`}
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono border ${
+                                    isOver
+                                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                      : isDup
+                                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                                      : idx < 10
+                                      ? 'bg-[#38BDF8]/10 border-[#38BDF8]/30 text-[#E2E8F0]'
+                                      : 'bg-[#162238] border-[rgba(148,163,184,0.16)] text-slate-300'
+                                  }`}
+                                >
+                                  <span className="text-[9px] text-slate-500">{idx + 1}</span>
+                                  <span>{tag}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = kw.cleaned.filter((_, i) => i !== idx);
+                                      updateRow(row.id, { keywords: next.join(', ') });
+                                    }}
+                                    aria-label={`Remove keyword ${tag}`}
+                                    className="text-slate-500 hover:text-white cursor-pointer"
+                                  >
+                                    <X className="w-2.5 h-2.5" />
+                                  </button>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Secondary Metadata Row: Category, Releases & Agency Toggles */}
+                    <div className="rounded-xl bg-[#162238]/70 border border-[rgba(148,163,184,0.14)] p-3.5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                      <div className="md:col-span-4 space-y-1">
+                        <label className="text-[11px] font-semibold text-slate-300 block">
+                          {preset === 'shutterstock' ? 'Categories (1–2 named)' : 'Category'}
+                        </label>
+                        {preset === 'adobe-stock' ? (
+                          <select
+                            value={row.category}
+                            onChange={(e) => updateRow(row.id, { category: e.target.value })}
+                            className="w-full rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#0F172A] px-3 py-2 text-xs text-[#E2E8F0] focus:border-[#38BDF8] focus:outline-none"
+                          >
+                            {ADOBE_CATEGORIES.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
                           <input
                             type="text"
-                            value={row.releases}
-                            onChange={(e) => updateRow(row.id, { releases: e.target.value })}
-                            placeholder="release.pdf"
-                            className="w-full rounded border border-slate-700/80 bg-slate-900 px-1.5 py-1 text-[11px] font-mono text-[#E2E8F0] placeholder:text-slate-600 focus:border-[#38BDF8] focus:outline-none"
+                            list="shutterstock-cats"
+                            value={row.category}
+                            onChange={(e) => updateRow(row.id, { category: e.target.value })}
+                            placeholder="e.g., Technology, Business/Finance"
+                            className="w-full rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#0F172A] px-3 py-2 text-xs text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                           />
+                        )}
+                        {catIssues.length > 0 && (
+                          <p className="text-[11px] text-rose-300">{catIssues.map((i) => i.message).join(' • ')}</p>
+                        )}
+                      </div>
+
+                      <div className="md:col-span-4 space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <label className="font-semibold text-slate-300">Releases (optional)</label>
                           {preset === 'adobe-stock' && row.releases.length > 0 && (
-                            <span className={`text-[10px] font-mono ${row.releases.length > 30 ? 'text-amber-400' : 'text-slate-500'}`}>
+                            <span className={`font-mono ${relOverAdobe ? 'text-amber-300' : 'text-slate-400'}`}>
                               {row.releases.length}/30
                             </span>
                           )}
-                        </td>
-
-                        {/* Agency Flags */}
-                        <td className="py-2 px-2 space-y-1 text-[10px] text-slate-300">
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={row.illustration === 'Yes'}
-                              onChange={(e) => updateRow(row.id, { illustration: e.target.checked ? 'Yes' : 'No' })}
-                              className="accent-[#38BDF8]"
-                            />
-                            Illustration
-                          </label>
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={row.matureContent === 'Yes'}
-                              onChange={(e) => updateRow(row.id, { matureContent: e.target.checked ? 'Yes' : 'No' })}
-                              className="accent-[#38BDF8]"
-                            />
-                            Mature
-                          </label>
-                          <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={row.editorial === 'Yes'}
-                              onChange={(e) => updateRow(row.id, { editorial: e.target.checked ? 'Yes' : 'No' })}
-                              className="accent-[#38BDF8]"
-                            />
-                            Editorial
-                          </label>
-                        </td>
-
-                        {/* Row Actions */}
-                        <td className="py-2 px-2 text-right space-y-1">
-                          <div className="flex items-center justify-end gap-1">
+                        </div>
+                        <input
+                          type="text"
+                          value={row.releases}
+                          onChange={(e) => updateRow(row.id, { releases: e.target.value })}
+                          placeholder="model_release.pdf"
+                          className={`w-full rounded-lg border bg-[#0F172A] px-3 py-2 text-xs font-mono text-[#E2E8F0] placeholder:text-slate-500 focus:outline-none ${
+                            relOverAdobe
+                              ? 'border-amber-500/60 focus:border-amber-400'
+                              : 'border-[rgba(148,163,184,0.2)] focus:border-[#38BDF8]'
+                          }`}
+                        />
+                        {relIssues.length > 0 && (
+                          <div className="flex items-center gap-2 text-[11px] text-amber-300">
+                            <span>{relIssues.map((i) => i.message).join(' • ')}</span>
                             <button
                               type="button"
-                              onClick={() => handleDownloadSingleXmp(row)}
-                              title="Download single .xmp sidecar"
-                              className="p-1 rounded border border-slate-700 bg-slate-900 hover:border-[#10B981] text-[#10B981] cursor-pointer"
+                              onClick={() =>
+                                updateRow(row.id, {
+                                  releases: trimFilenameKeepingExt(row.releases, 30),
+                                })
+                              }
+                              className="underline font-semibold cursor-pointer"
                             >
-                              <FileCode2 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setExpandedRowId(isExpanded ? null : row.id)}
-                              title="Preview XMP & keyword chips"
-                              className="p-1 rounded border border-slate-700 bg-slate-900 hover:border-[#38BDF8] text-[#38BDF8] cursor-pointer"
-                            >
-                              {isExpanded ? <X className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => removeRow(row.id)}
-                              title="Remove row"
-                              className="p-1 rounded border border-slate-800 hover:border-rose-500/60 text-slate-500 hover:text-rose-400 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              Trim
                             </button>
                           </div>
-                          {issues.length > 0 && (
-                            <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-mono ${
-                                hasError ? 'text-rose-400' : 'text-amber-400'
-                              }`}
-                              title={issues.map((i) => i.message).join(' | ')}
-                            >
-                              <AlertTriangle className="w-3 h-3" />
-                              {issues.length}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
+                        )}
+                      </div>
 
-                      {/* Expanded validation / XMP preview row */}
-                      {(isExpanded || issues.length > 0) && (
-                        <tr className="bg-slate-950/90">
-                          <td colSpan={9} className="px-3 py-2 space-y-2">
-                            {issues.length > 0 && (
-                              <div className="flex flex-wrap gap-1.5">
-                                {issues.map((issue, i) => (
-                                  <span
-                                    key={i}
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border ${
-                                      issue.level === 'error'
-                                        ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
-                                        : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                                    }`}
-                                  >
-                                    <AlertTriangle className="w-3 h-3" />
-                                    {issue.message}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
+                      <div className="md:col-span-4 space-y-1">
+                        <span className="text-[11px] font-semibold text-slate-300 block">Agency Flags</span>
+                        <div className="flex flex-wrap gap-2">
+                          {(
+                            [
+                              { key: 'illustration', label: 'Illustration', val: row.illustration },
+                              { key: 'editorial', label: 'Editorial', val: row.editorial },
+                              { key: 'matureContent', label: 'Mature Content', val: row.matureContent },
+                            ] as const
+                          ).map((flag) => {
+                            const active = flag.val === 'Yes';
+                            return (
+                              <button
+                                key={flag.key}
+                                type="button"
+                                onClick={() =>
+                                  updateRow(row.id, {
+                                    [flag.key]: active ? 'No' : 'Yes',
+                                  } as Partial<StockRow>)
+                                }
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#38BDF8]'
+                                    : 'bg-[#0F172A] border-[rgba(148,163,184,0.2)] text-slate-400 hover:text-[#E2E8F0]'
+                                }`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    active ? 'bg-[#38BDF8]' : 'bg-slate-600'
+                                  }`}
+                                />
+                                {flag.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
 
-                            {isExpanded && (
-                              <div className="space-y-2 pt-1">
-                                <div className="flex flex-wrap gap-1">
-                                  {kw.cleaned.map((tag, i) => (
-                                    <span
-                                      key={`${tag}-${i}`}
-                                      className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
-                                        i >= 50
-                                          ? 'border-rose-500/40 bg-rose-500/10 text-rose-300'
-                                          : 'border-slate-700 bg-slate-900 text-slate-300'
-                                      }`}
-                                    >
-                                      {i + 1}. {tag}
-                                    </span>
-                                  ))}
-                                </div>
-                                <pre className="text-[10px] font-mono text-slate-400 bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 overflow-x-auto max-h-40 whitespace-pre">
-                                  {buildXmpSidecar(row)}
-                                </pre>
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+                    {/* Optional Inline XMP Preview */}
+                    {isXmpOpen && (
+                      <div className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-3.5 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-mono text-[#10B981]">
+                            {stripExtension(row.fileName)}.xmp
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadSingleXmp(row)}
+                            className="inline-flex items-center gap-1 text-[#38BDF8] hover:underline font-semibold cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            Download .xmp
+                          </button>
+                        </div>
+                        <pre className="text-[11px] font-mono text-slate-300 overflow-x-auto max-h-48 whitespace-pre leading-relaxed">
+                          {buildXmpSidecar(row)}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
             <datalist id="shutterstock-cats">
               {SHUTTERSTOCK_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat} />
@@ -1642,21 +1957,27 @@ Current description: ${targetRow.description}`;
           </div>
         )}
 
-        {/* Optional BYO API Key Slot (Collapsed, Off by Default, Session-Only) */}
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+        {/* 4. Refined BYO API Key Drawer */}
+        <div className="rounded-xl border border-[rgba(148,163,184,0.16)] border-l-4 border-l-[#10B981] bg-[#111C33] overflow-hidden">
           <button
             type="button"
             onClick={() => setByoOpen((v) => !v)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-900/50 transition-colors cursor-pointer"
+            className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#162238]/60 transition-colors cursor-pointer"
           >
-            <div className="flex items-start sm:items-center gap-2.5">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
               <KeyRound className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5 sm:mt-0" />
-              <div>
-                <p className="text-xs font-semibold text-[#E2E8F0]">
-                  Optional: BYO API Key Slot <span className="text-slate-500 font-normal">(off by default, session-only)</span>
-                </p>
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-[#E2E8F0]">
+                    Optional: BYO API Key Slot
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] text-[10px] font-mono font-bold uppercase tracking-wider">
+                    FREE CORE
+                  </span>
+                  <span className="text-[11px] text-slate-400">Off by default · Session-only</span>
+                </div>
                 <p className="text-[11px] text-slate-400">
-                  All core editing, cleaning, CSV, and XMP exports are 100% free with no account or paywall.
+                  All core editing, cleaning, validation, CSV, and XMP exports are 100% free with no account, login, or paywall.
                 </p>
               </div>
             </div>
@@ -1664,22 +1985,22 @@ Current description: ${targetRow.description}`;
           </button>
 
           {byoOpen && (
-            <div className="px-4 pb-4 pt-2 border-t border-slate-800 space-y-2.5">
-              <div className="flex flex-col sm:flex-row gap-2">
+            <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-[rgba(148,163,184,0.16)] bg-[#0F172A]/60 space-y-2.5">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   type="password"
                   value={byoApiKey}
                   onChange={(e) => setByoApiKey(e.target.value)}
                   autoComplete="off"
                   spellCheck={false}
-                  placeholder="Optional Gemini API key (held in memory only — never saved)"
-                  className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-mono text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
+                  placeholder="Optional Gemini API key (held strictly in tab memory — never saved)"
+                  className="flex-1 rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] px-3 py-2 text-xs font-mono text-[#E2E8F0] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => void handleByoSuggest()}
                   disabled={!rows.length || !byoApiKey.trim() || isSuggesting}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-40 border border-[#38BDF8]/50 text-[#38BDF8] text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-40 border border-[#38BDF8]/50 text-[#38BDF8] text-xs font-semibold cursor-pointer"
                 >
                   {isSuggesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   Draft Selected Row
@@ -1690,7 +2011,7 @@ Current description: ${targetRow.description}`;
                     setByoApiKey('');
                     setByoError(null);
                   }}
-                  className="px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-[rgba(148,163,184,0.2)] bg-[#111C33] hover:bg-[#162238] text-slate-300 text-xs font-medium cursor-pointer"
                 >
                   Clear
                 </button>
@@ -1701,8 +2022,8 @@ Current description: ${targetRow.description}`;
                   {byoError}
                 </p>
               )}
-              <p className="text-[11px] text-slate-500">
-                Clearing or closing this tab wipes the key immediately. Only text metadata—never your media files—is sent when you trigger a draft.
+              <p className="text-[11px] text-slate-400">
+                Your key is never written to localStorage, cookies, or our servers. Closing or clearing this tab wipes it immediately, and only text metadata is sent when you trigger a draft.
               </p>
             </div>
           )}
@@ -1712,7 +2033,7 @@ Current description: ${targetRow.description}`;
       <AdSlot variant="in-content" />
 
       {/* Section 1: CSV Manifests vs Sidecar XMP vs Embedded Headers */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0F172A] p-6 sm:p-8 space-y-5">
+      <section className="rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#111C33] p-6 sm:p-8 space-y-5">
         <div className="space-y-1.5">
           <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#38BDF8]">
             Workflow Comparison
@@ -1726,19 +2047,19 @@ Current description: ${targetRow.description}`;
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-[#38BDF8]/30 bg-slate-950/60 p-4 space-y-2">
+          <div className="rounded-xl border border-[#38BDF8]/30 bg-[#0F172A] p-4 space-y-2">
             <h3 className="text-sm font-bold text-[#38BDF8]">CSV Manifests</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               A single UTF-8 spreadsheet maps each exact filename to agency-specific columns. Ideal for batch web uploads to Adobe Stock, Shutterstock, and Vecteezy without touching source JPG, EPS, AI, or MP4 files.
             </p>
           </div>
-          <div className="rounded-xl border border-[#10B981]/30 bg-slate-950/60 p-4 space-y-2">
+          <div className="rounded-xl border border-[#10B981]/30 bg-[#0F172A] p-4 space-y-2">
             <h3 className="text-sm font-bold text-[#10B981]">Sidecar XMP (.xmp)</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               Lightweight Dublin Core XML files paired beside your media (e.g., <code className="font-mono text-[#E2E8F0]">clip.xmp</code> + <code className="font-mono text-[#E2E8F0]">clip.mp4</code>). Recognized natively by Adobe Lightroom, Bridge, and Photo Mechanic with zero risk of corrupting vectors or video containers.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
+          <div className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 space-y-2">
             <h3 className="text-sm font-bold text-[#E2E8F0]">Embedded Headers</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               EXIF, IPTC, and XMP data written inside a JPEG or TIFF file itself. Convenient for single photos, but inconsistent across EPS, AI, SVG, and MOV assets—and rewriting binaries in a browser risks stripping color profiles.
@@ -1748,7 +2069,7 @@ Current description: ${targetRow.description}`;
       </section>
 
       {/* Section 2: Marketplace Submission Checklist */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0F172A] p-6 sm:p-8 space-y-4">
+      <section className="rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#111C33] p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2.5">
           <ListChecks className="w-5 h-5 text-[#10B981]" />
           <h2 className="text-xl sm:text-2xl font-bold text-[#E2E8F0]">
@@ -1757,19 +2078,19 @@ Current description: ${targetRow.description}`;
         </div>
 
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
-          <li className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 flex items-start gap-2.5">
+          <li className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
             <span><strong className="text-[#E2E8F0]">Upload media files before the CSV:</strong> Make sure every photo, vector, or video is already present in your contributor portal queue so filenames match automatically.</span>
           </li>
-          <li className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 flex items-start gap-2.5">
+          <li className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
             <span><strong className="text-[#E2E8F0]">Limit rows to the current batch:</strong> Keep only the assets you are submitting right now (and stay under Adobe Stock&apos;s 5,000-row / 1 MB CSV cap).</span>
           </li>
-          <li className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 flex items-start gap-2.5">
+          <li className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
             <span><strong className="text-[#E2E8F0]">Avoid commas in Adobe Stock titles:</strong> Keep titles plain text under 70 characters, with no commas or special symbols, and put the strongest keywords first.</span>
           </li>
-          <li className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 flex items-start gap-2.5">
+          <li className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
             <span><strong className="text-[#E2E8F0]">Verify Shutterstock&apos;s 7-keyword minimum:</strong> Include 7–50 relevant lowercase tags, a 5–200 character description, and double-check releases and trademark compliance.</span>
           </li>
@@ -1777,7 +2098,7 @@ Current description: ${targetRow.description}`;
       </section>
 
       {/* Section 3: FAQs (4 concise items) */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0F172A] p-6 sm:p-8 space-y-5">
+      <section className="rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#111C33] p-6 sm:p-8 space-y-5">
         <div className="flex items-center gap-2.5">
           <HelpCircle className="w-5 h-5 text-[#38BDF8]" />
           <h2 className="text-xl sm:text-2xl font-bold text-[#E2E8F0]">
@@ -1787,7 +2108,7 @@ Current description: ${targetRow.description}`;
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {FAQ_ITEMS.map((faq) => (
-            <article key={faq.question} className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
+            <article key={faq.question} className="rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#0F172A] p-4 space-y-2">
               <h3 className="text-sm font-bold text-[#E2E8F0]">{faq.question}</h3>
               <p className="text-xs text-slate-400 leading-relaxed">{faq.answer}</p>
             </article>
@@ -1795,7 +2116,7 @@ Current description: ${targetRow.description}`;
         </div>
 
         {onNavigateTab && (
-          <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+          <div className="pt-4 border-t border-[rgba(148,163,184,0.16)] flex flex-wrap items-center gap-3 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-[#10B981]" />
             <span>Related local utilities:</span>
             <button type="button" onClick={() => onNavigateTab('exif-stripper')} className="text-[#38BDF8] hover:underline cursor-pointer">
