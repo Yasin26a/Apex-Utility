@@ -139,9 +139,9 @@ const SHUTTERSTOCK_CATEGORIES = [
 
 const FAQ_ITEMS = [
   {
-    question: 'Are my images, vectors, or full videos uploaded to a server?',
+    question: 'Are my images, vectors, or large videos uploaded or bundled into exports?',
     answer:
-      'No. Full video files, photos, and vectors never leave your device. Parsing, frame extraction, metadata editing, keyword cleaning, validation, CSV generation, and XMP ZIP packaging run locally in your browser. Only when you opt into frame-based AI tagging (or click Analyze Frames) are 4–6 small JPEG preview frames sent to draft metadata.',
+      'No. Full video files—including 500 MB and 2 GB+ clips—never leave your device and are never bundled into browser ZIP downloads. Parsing, frame sampling, editing, validation, RFC-4180 CSV export, and .xmp sidecar generation run strictly on text/metadata locally in your browser. Only sampled preview frames (when you opt in) are sent for AI metadata suggestions.',
   },
   {
     question: 'Can I use the same CSV file for Adobe Stock and Shutterstock?',
@@ -163,8 +163,17 @@ const FAQ_ITEMS = [
 type AssetKind = 'image' | 'vector' | 'video' | 'other';
 type YesNo = 'No' | 'Yes';
 type ReplaceTargetField = 'all' | 'title' | 'description' | 'keywords';
-type AiStatus = 'idle' | 'queued' | 'frames-ready' | 'filled' | 'needs-review';
+type AiStatus =
+  | 'idle'
+  | 'queued'
+  | 'frames-ready'
+  | 'filled'
+  | 'needs-review'
+  | 'large-opt-in'
+  | 'filename-ready'
+  | 'oversized-skip';
 type AiSource = 'server-ai' | 'server-cache' | 'local-cache' | 'byo' | 'filename-fallback';
+type VideoSizeTier = 'standard' | 'medium' | 'large' | 'oversized';
 
 interface LocalFrameCacheEntry {
   title: string;
@@ -193,6 +202,8 @@ interface StockRow {
   illustration: YesNo;
   matureContent: YesNo;
   editorial: YesNo;
+  videoTier?: VideoSizeTier;
+  extractProgress?: { current: number; total: number };
   aiStatus?: AiStatus;
   aiSource?: AiSource;
   aiMessage?: string;
@@ -226,9 +237,43 @@ const SPECIAL_TITLE_REGEX = /[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/g;
 const LOCAL_FRAME_CACHE_KEY = 'apex_sms_frame_cache_v1';
 const MAX_LOCAL_CACHE_ENTRIES = 60;
 const LOCAL_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const FRAME_MAX_WIDTH = 480;
+const FRAME_MAX_WIDTH = 512;
 const FRAME_JPEG_QUALITY = 0.65;
+const FRAME_SEEK_TIMEOUT_MS = 7000;
+const VIDEO_METADATA_TIMEOUT_MS = 7000;
+const VIDEO_TIER_STANDARD_MAX = 250 * 1024 * 1024; // 250 MB
+const VIDEO_TIER_MEDIUM_MAX = 1024 * 1024 * 1024; // 1 GB
+const VIDEO_TIER_LARGE_MAX = 2 * 1024 * 1024 * 1024; // 2 GB
 const inMemoryFrameCache = new Map<string, LocalFrameCacheEntry>();
+
+// Single reusable offscreen canvases to avoid per-frame allocations on large videos
+let sharedVideoCanvas: HTMLCanvasElement | null = null;
+let sharedHashCanvas: HTMLCanvasElement | null = null;
+
+function getSharedVideoCanvas(width: number, height: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D | null } {
+  if (!sharedVideoCanvas) {
+    sharedVideoCanvas = document.createElement('canvas');
+  }
+  if (sharedVideoCanvas.width !== width) sharedVideoCanvas.width = width;
+  if (sharedVideoCanvas.height !== height) sharedVideoCanvas.height = height;
+  return { canvas: sharedVideoCanvas, ctx: sharedVideoCanvas.getContext('2d') };
+}
+
+function getSharedHashCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D | null } {
+  if (!sharedHashCanvas) {
+    sharedHashCanvas = document.createElement('canvas');
+    sharedHashCanvas.width = 8;
+    sharedHashCanvas.height = 8;
+  }
+  return { canvas: sharedHashCanvas, ctx: sharedHashCanvas.getContext('2d') };
+}
+
+function classifyVideoSizeTier(sizeBytes: number): VideoSizeTier {
+  if (sizeBytes > VIDEO_TIER_LARGE_MAX) return 'oversized';
+  if (sizeBytes > VIDEO_TIER_MEDIUM_MAX) return 'large';
+  if (sizeBytes > VIDEO_TIER_STANDARD_MAX) return 'medium';
+  return 'standard';
+}
 
 function readLocalCacheStore(): Record<string, LocalFrameCacheEntry> {
   try {
@@ -314,11 +359,9 @@ function mapSuggestedCategory(suggested: string | undefined, preset: Marketplace
 }
 
 function computeFramePerceptualHash(sourceCanvas: HTMLCanvasElement): string {
-  const tiny = document.createElement('canvas');
-  tiny.width = 8;
-  tiny.height = 8;
-  const ctx = tiny.getContext('2d');
+  const { ctx } = getSharedHashCanvas();
   if (!ctx) return '0000000000000000';
+  ctx.clearRect(0, 0, 8, 8);
   ctx.drawImage(sourceCanvas, 0, 0, 8, 8);
   const { data } = ctx.getImageData(0, 0, 8, 8);
   const gray: number[] = [];
@@ -430,7 +473,8 @@ function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return '0 B';
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
 function stripExtension(fileName: string): string {
@@ -729,9 +773,21 @@ interface ExtractedVideoResult {
   duration: number;
   frames: string[];
   frameHash: string;
+  aborted?: boolean;
+  errorReason?: string;
 }
 
-function seekVideoElement(video: HTMLVideoElement, targetTime: number, timeoutMs = 4000): Promise<void> {
+interface ExtractVideoOptions {
+  targetFrameCount: number;
+  onProgress?: (current: number, total: number) => void;
+  shouldAbort?: () => boolean;
+}
+
+function seekVideoElement(
+  video: HTMLVideoElement,
+  targetTime: number,
+  timeoutMs = FRAME_SEEK_TIMEOUT_MS
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const onSeeked = () => {
       cleanup();
@@ -743,7 +799,7 @@ function seekVideoElement(video: HTMLVideoElement, targetTime: number, timeoutMs
     };
     const timer = window.setTimeout(() => {
       cleanup();
-      reject(new Error('Frame seek timed out'));
+      reject(new Error(`Frame seek timed out after ${Math.round(timeoutMs / 1000)}s`));
     }, timeoutMs);
     const cleanup = () => {
       window.clearTimeout(timer);
@@ -756,69 +812,116 @@ function seekVideoElement(video: HTMLVideoElement, targetTime: number, timeoutMs
   });
 }
 
-async function extractVideoFrames(file: File): Promise<ExtractedVideoResult | null> {
+async function extractVideoFrames(
+  file: File,
+  options: ExtractVideoOptions
+): Promise<ExtractedVideoResult> {
+  const { targetFrameCount, onProgress, shouldAbort } = options;
+  const clampedCount = Math.max(1, Math.min(6, Math.round(targetFrameCount)));
+
+  if (shouldAbort?.()) {
+    return { width: 0, height: 0, duration: 0, frames: [], frameHash: '', aborted: true };
+  }
+
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
-  video.preload = 'auto';
+  video.preload = 'metadata';
   video.muted = true;
   video.playsInline = true;
 
+  let drawCtx: CanvasRenderingContext2D | null = null;
+  let drawW = 0;
+  let drawH = 0;
+
   try {
     await new Promise<void>((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new Error('Metadata timeout')), 5000);
+      const timer = window.setTimeout(
+        () => reject(new Error('Timed out reading video metadata (7s).')),
+        VIDEO_METADATA_TIMEOUT_MS
+      );
       video.onloadedmetadata = () => {
         window.clearTimeout(timer);
         resolve();
       };
       video.onerror = () => {
         window.clearTimeout(timer);
-        reject(new Error('Unsupported video codec in browser'));
+        reject(new Error('Unsupported video codec or unreadable container in this browser.'));
       };
       video.src = url;
     });
+
+    if (shouldAbort?.()) {
+      return { width: video.videoWidth || 0, height: video.videoHeight || 0, duration: 0, frames: [], frameHash: '', aborted: true };
+    }
 
     const width = video.videoWidth || 0;
     const height = video.videoHeight || 0;
     const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
 
     if (!width || !height || duration <= 0) {
-      return { width, height, duration, frames: [], frameHash: '' };
+      return {
+        width,
+        height,
+        duration,
+        frames: [],
+        frameHash: '',
+        errorReason: 'Missing video dimensions or duration metadata.',
+      };
     }
 
     const scale = Math.min(1, FRAME_MAX_WIDTH / width);
-    const drawW = Math.max(64, Math.round(width * scale));
-    const drawH = Math.max(36, Math.round(height * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = drawW;
-    canvas.height = drawH;
-    const ctx = canvas.getContext('2d');
+    drawW = Math.max(64, Math.round(width * scale));
+    drawH = Math.max(36, Math.round(height * scale));
+    const { canvas, ctx } = getSharedVideoCanvas(drawW, drawH);
+    drawCtx = ctx;
     if (!ctx) {
-      return { width, height, duration, frames: [], frameHash: '' };
+      return {
+        width,
+        height,
+        duration,
+        frames: [],
+        frameHash: '',
+        errorReason: 'Canvas 2D context unavailable.',
+      };
     }
 
-    // Choose 4–6 evenly spaced preview timestamps across 8%–92% of the clip
-    const targetCount = duration < 3 ? 4 : duration <= 30 ? 5 : 6;
+    // Build evenly spaced preview timestamps across 10%–90% of clip duration
     const candidateTimestamps: number[] = [];
-    for (let i = 0; i < targetCount; i++) {
-      const frac = 0.08 + (0.84 * i) / (targetCount - 1);
+    for (let i = 0; i < clampedCount; i++) {
+      const frac = clampedCount === 1 ? 0.5 : 0.1 + (0.8 * i) / (clampedCount - 1);
       candidateTimestamps.push(Math.min(Math.max(0.05, duration * frac), Math.max(0.05, duration - 0.05)));
     }
 
     const frames: string[] = [];
     const hashes: string[] = [];
+    let seekTimeoutCount = 0;
 
-    for (const ts of candidateTimestamps) {
+    for (let idx = 0; idx < candidateTimestamps.length; idx++) {
+      if (shouldAbort?.()) {
+        return { width, height, duration, frames, frameHash: '', aborted: true };
+      }
+      onProgress?.(idx + 1, candidateTimestamps.length);
       try {
-        await seekVideoElement(video, ts);
+        await seekVideoElement(video, candidateTimestamps[idx], FRAME_SEEK_TIMEOUT_MS);
+        if (shouldAbort?.()) {
+          return { width, height, duration, frames, frameHash: '', aborted: true };
+        }
+        ctx.clearRect(0, 0, drawW, drawH);
         ctx.drawImage(video, 0, 0, drawW, drawH);
         const aHash = computeFramePerceptualHash(canvas);
-        const isNearDuplicate = hashes.length > 0 && hammingDistanceHex(hashes[hashes.length - 1], aHash) <= 2;
-        if (!isNearDuplicate || frames.length < 4) {
+        const isNearDuplicate =
+          clampedCount > 3 &&
+          hashes.length > 0 &&
+          hammingDistanceHex(hashes[hashes.length - 1], aHash) <= 2;
+        if (!isNearDuplicate || frames.length < Math.min(2, clampedCount)) {
           frames.push(canvas.toDataURL('image/jpeg', FRAME_JPEG_QUALITY));
           hashes.push(aHash);
         }
-      } catch {
-        // Continue collecting remaining timestamps if one frame fails
+      } catch (seekErr) {
+        if (seekErr instanceof Error && /timed out/i.test(seekErr.message)) {
+          seekTimeoutCount += 1;
+        }
+        // Continue trying remaining timestamps unless all seeks fail
       }
     }
 
@@ -827,17 +930,46 @@ async function extractVideoFrames(file: File): Promise<ExtractedVideoResult | nu
       ? await computeSha256Hex(`${durationBucket}|${width}x${height}|${hashes.join('-')}`)
       : '';
 
-    return { width, height, duration, frames, frameHash };
-  } catch {
-    return null;
+    return {
+      width,
+      height,
+      duration,
+      frames,
+      frameHash,
+      errorReason:
+        frames.length === 0
+          ? seekTimeoutCount > 0
+            ? 'Video seeking timed out (7s per frame). Use Filename/Manual editing instead.'
+            : 'No decodable frames found in this video codec.'
+          : undefined,
+    };
+  } catch (err) {
+    return {
+      width: 0,
+      height: 0,
+      duration: 0,
+      frames: [],
+      frameHash: '',
+      errorReason:
+        err instanceof Error ? err.message : 'Unsupported video codec or decode failure.',
+    };
   } finally {
+    if (drawCtx && drawW > 0 && drawH > 0) {
+      drawCtx.clearRect(0, 0, drawW, drawH);
+    }
+    video.pause();
+    video.onloadedmetadata = null;
+    video.onerror = null;
     video.removeAttribute('src');
     video.load();
     URL.revokeObjectURL(url);
   }
 }
 
-async function parseFileToRow(file: File): Promise<StockRow> {
+async function parseFileToRow(
+  file: File,
+  options: { autoTagActive: boolean; filenameOnlyMode: boolean }
+): Promise<StockRow> {
   const kind = classifyAssetKind(file.name, file.type);
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   let previewUrl: string | undefined;
@@ -847,7 +979,9 @@ async function parseFileToRow(file: File): Promise<StockRow> {
   let title = '';
   let description = '';
   let keywords = '';
+  let videoTier: VideoSizeTier | undefined;
   let aiStatus: AiStatus = 'idle';
+  let aiMessage: string | undefined;
   let isExtractingFrames = false;
 
   if (kind === 'image') {
@@ -882,9 +1016,41 @@ async function parseFileToRow(file: File): Promise<StockRow> {
       metaNote = 'SVG loaded';
     }
   } else if (kind === 'video') {
-    aiStatus = 'queued';
-    isExtractingFrames = true;
-    metaNote = 'Extracting preview frames…';
+    videoTier = classifyVideoSizeTier(file.size);
+    if (videoTier === 'oversized') {
+      aiStatus = 'oversized-skip';
+      metaNote = 'CSV/XMP ready';
+      aiMessage =
+        'File exceeds 2 GB — automatic frame extraction skipped to protect browser memory and avoid codec stalls. Metadata editing and CSV/XMP export work normally.';
+    } else if (options.filenameOnlyMode) {
+      aiStatus = 'filename-ready';
+      metaNote = 'Filename-Only mode';
+      aiMessage =
+        'Frame sampling skipped (Filename-Only mode). Row is ready for manual editing, Filename-to-Title, CSV, and XMP export.';
+    } else if (videoTier === 'large') {
+      aiStatus = 'large-opt-in';
+      metaNote = 'CSV/XMP ready';
+      aiMessage =
+        'Large file (1–2 GB). Click "Extract 2 Frames" only if you want optional preview sampling for AI tagging.';
+    } else if (videoTier === 'medium') {
+      aiStatus = 'queued';
+      isExtractingFrames = true;
+      metaNote = 'Queued (3 frames)';
+      aiMessage = 'Waiting for sequential 3-frame sampler (250 MB–1 GB guardrail).';
+    } else {
+      // standard <= 250 MB
+      if (options.autoTagActive) {
+        aiStatus = 'queued';
+        isExtractingFrames = true;
+        metaNote = 'Queued (up to 6 frames)';
+        aiMessage = 'Queued for local frame extraction (<=250 MB, max 512px wide).';
+      } else {
+        aiStatus = 'filename-ready';
+        metaNote = 'CSV/XMP ready';
+        aiMessage =
+          'AI auto-fill is off. Row is ready for manual/CSV editing, or click "Extract 6 Frames" to sample frames locally.';
+      }
+    }
   } else {
     metaNote = 'CSV/XMP ready';
   }
@@ -907,7 +1073,9 @@ async function parseFileToRow(file: File): Promise<StockRow> {
     illustration: kind === 'vector' ? 'Yes' : 'No',
     matureContent: 'No',
     editorial: 'No',
+    videoTier,
     aiStatus,
+    aiMessage,
     isExtractingFrames,
   };
 }
@@ -951,9 +1119,11 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
   const [bulkMature, setBulkMature] = useState<YesNo | ''>('');
   const [bulkEditorial, setBulkEditorial] = useState<YesNo | ''>('');
 
-  // Opt-in Video Frame AI Tagging (OFF by default — full videos never leave device)
+  // Opt-in Video Frame AI Tagging & Safe Large-File Guardrails (OFF by default)
   const [autoTagVideos, setAutoTagVideos] = useState(false);
+  const [filenameOnlyMode, setFilenameOnlyMode] = useState(false);
   const [isBatchTagging, setIsBatchTagging] = useState(false);
+  const [activeExtractRowId, setActiveExtractRowId] = useState<string | null>(null);
 
   // Optional BYO API Key (collapsed & session-only, off by default)
   const [byoOpen, setByoOpen] = useState(false);
@@ -963,9 +1133,16 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<Set<string>>(new Set());
+  // Local File references for deferred opt-in extraction (never serialized or bundled)
+  const videoFilesRef = useRef<Map<string, File>>(new Map());
+  // Serial extraction queue enforcing concurrency = 1 across the entire tab
+  const extractionQueueRef = useRef<Array<{ rowId: string; frameCount: number; autoAnalyze: boolean; initialRow: StockRow }>>([]);
+  const isExtractionWorkerRunningRef = useRef(false);
+  const cancelledRowIdsRef = useRef<Set<string>>(new Set());
   const byoApiKeyRef = useRef(byoApiKey);
   const presetRef = useRef(preset);
   const autoTagVideosRef = useRef(autoTagVideos);
+  const filenameOnlyModeRef = useRef(filenameOnlyMode);
 
   useEffect(() => {
     byoApiKeyRef.current = byoApiKey;
@@ -980,8 +1157,18 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
   }, [autoTagVideos]);
 
   useEffect(() => {
+    filenameOnlyModeRef.current = filenameOnlyMode;
+  }, [filenameOnlyMode]);
+
+  useEffect(() => {
     const urls = objectUrlsRef.current;
+    const filesMap = videoFilesRef.current;
+    const queue = extractionQueueRef.current;
+    const cancelled = cancelledRowIdsRef.current;
     return () => {
+      queue.forEach((job) => cancelled.add(job.rowId));
+      queue.length = 0;
+      filesMap.clear();
       urls.forEach((u) => URL.revokeObjectURL(u));
       urls.clear();
     };
@@ -1230,47 +1417,93 @@ Current description: ${target.description}`;
     [callByoGemini, flash, updateRow]
   );
 
-  const handleFiles = useCallback(
-    async (fileList: FileList | File[]) => {
-      const files = Array.from(fileList);
-      if (!files.length) return;
-      setIsParsing(true);
-      const videoJobs: Array<{ rowId: string; file: File; initialRow: StockRow }> = [];
+  const drainExtractionQueue = useCallback(async () => {
+    if (isExtractionWorkerRunningRef.current) return;
+    isExtractionWorkerRunningRef.current = true;
 
-      try {
-        const parsed = await Promise.all(files.map((f) => parseFileToRow(f)));
-        parsed.forEach((r, idx) => {
-          if (r.previewUrl) objectUrlsRef.current.add(r.previewUrl);
-          if (r.kind === 'video') {
-            videoJobs.push({ rowId: r.id, file: files[idx], initialRow: r });
-          }
-        });
-        setRows((prev) => [...prev, ...parsed]);
-        flash(
-          videoJobs.length
-            ? `Added ${parsed.length} file(s) — extracting preview frames for ${videoJobs.length} video(s) locally.`
-            : `Added ${parsed.length} file${parsed.length === 1 ? '' : 's'} locally.`
-        );
-      } finally {
-        setIsParsing(false);
-      }
-
-      // Extract 4–6 lightweight preview frames in browser memory (no full video upload)
-      for (const job of videoJobs) {
-        const extracted = await extractVideoFrames(job.file);
-        if (!extracted) {
+    try {
+      while (extractionQueueRef.current.length > 0) {
+        const job = extractionQueueRef.current.shift()!;
+        if (cancelledRowIdsRef.current.has(job.rowId) || filenameOnlyModeRef.current) {
+          cancelledRowIdsRef.current.delete(job.rowId);
           updateRow(job.rowId, {
             isExtractingFrames: false,
-            metaNote: 'Codec unreadable in browser',
-            aiStatus: 'needs-review',
-            aiSource: 'filename-fallback',
-            aiMessage: 'Could not decode video frames in this browser; edit metadata locally.',
+            extractProgress: undefined,
+            metaNote: 'Filename-Only mode',
+            aiStatus: 'filename-ready',
+            aiMessage: 'Frame extraction skipped — row is ready for Filename-to-Title, CSV, and XMP export.',
           });
           continue;
         }
 
-        const nextDims = extracted.width && extracted.height ? `${extracted.width}×${extracted.height}` : undefined;
+        const file = videoFilesRef.current.get(job.rowId);
+        if (!file) {
+          updateRow(job.rowId, {
+            isExtractingFrames: false,
+            extractProgress: undefined,
+            metaNote: 'Filename/Manual Ready',
+            aiStatus: 'filename-ready',
+            aiMessage: 'Original file reference no longer available in memory. Re-drop the clip or edit metadata manually.',
+          });
+          continue;
+        }
+
+        setActiveExtractRowId(job.rowId);
+        updateRow(job.rowId, {
+          isExtractingFrames: true,
+          extractProgress: { current: 0, total: job.frameCount },
+          metaNote: `Sampling 0/${job.frameCount} frames…`,
+          aiMessage: `Extracting ${job.frameCount} preview frame${job.frameCount === 1 ? '' : 's'} sequentially (1 clip at a time, 7s seek timeout)…`,
+        });
+
+        const extracted = await extractVideoFrames(file, {
+          targetFrameCount: job.frameCount,
+          onProgress: (current, total) => {
+            updateRow(job.rowId, {
+              extractProgress: { current, total },
+              metaNote: `Sampling ${current}/${total} frames…`,
+              aiMessage: `Extracting frame ${current} of ${total} locally (max ${FRAME_MAX_WIDTH}px wide, JPEG)…`,
+            });
+          },
+          shouldAbort: () =>
+            cancelledRowIdsRef.current.has(job.rowId) || filenameOnlyModeRef.current,
+        });
+
+        if (extracted.aborted || cancelledRowIdsRef.current.has(job.rowId)) {
+          cancelledRowIdsRef.current.delete(job.rowId);
+          updateRow(job.rowId, {
+            isExtractingFrames: false,
+            extractProgress: undefined,
+            metaNote: 'Filename-Only mode',
+            aiStatus: 'filename-ready',
+            aiMessage: 'Switched to Filename-Only mode. Decoder released cleanly; CSV/XMP export remains ready.',
+          });
+          continue;
+        }
+
+        const nextDims =
+          extracted.width && extracted.height ? `${extracted.width}×${extracted.height}` : undefined;
         const hasFrames = extracted.frames.length > 0;
+
+        if (!hasFrames) {
+          // Release large File reference after failed decode unless user manually retries? Keep for manual retry? Releasing keeps memory safe.
+          videoFilesRef.current.delete(job.rowId);
+          updateRow(job.rowId, {
+            dimensions: nextDims,
+            durationSec: extracted.duration || undefined,
+            isExtractingFrames: false,
+            extractProgress: undefined,
+            metaNote: 'Filename/Manual Ready',
+            aiStatus: 'filename-ready',
+            aiSource: 'filename-fallback',
+            aiMessage: `${extracted.errorReason || 'Could not decode video frames in this browser.'} Switched to Filename/Manual Ready.`,
+          });
+          continue;
+        }
+
+        // Extraction succeeded: release original large File reference to free memory immediately
+        videoFilesRef.current.delete(job.rowId);
+
         const readyRow: StockRow = {
           ...job.initialRow,
           dimensions: nextDims,
@@ -1278,15 +1511,12 @@ Current description: ${target.description}`;
           extractedFrames: extracted.frames,
           frameHash: extracted.frameHash || undefined,
           isExtractingFrames: false,
-          metaNote: hasFrames
-            ? `${extracted.frames.length} frames extracted locally`
-            : 'Video meta read',
-          aiStatus: hasFrames ? 'frames-ready' : 'needs-review',
-          aiMessage: hasFrames
-            ? autoTagVideosRef.current
-              ? 'Queued for frame tagging…'
-              : 'Preview frames ready — click Analyze Frames to draft tags.'
-            : 'Video too short or blank to extract preview frames.',
+          extractProgress: undefined,
+          metaNote: `${extracted.frames.length} frames sampled locally`,
+          aiStatus: 'frames-ready',
+          aiMessage: job.autoAnalyze
+            ? 'Preview frames ready — drafting metadata…'
+            : `Sampled ${extracted.frames.length} preview frames locally — click Analyze Frames to draft tags.`,
         };
 
         updateRow(job.rowId, {
@@ -1295,17 +1525,167 @@ Current description: ${target.description}`;
           extractedFrames: readyRow.extractedFrames,
           frameHash: readyRow.frameHash,
           isExtractingFrames: false,
+          extractProgress: undefined,
           metaNote: readyRow.metaNote,
           aiStatus: readyRow.aiStatus,
           aiMessage: readyRow.aiMessage,
         });
 
-        if (hasFrames && autoTagVideosRef.current) {
+        if (job.autoAnalyze && !filenameOnlyModeRef.current) {
           await analyzeVideoRow(readyRow);
         }
       }
+    } finally {
+      setActiveExtractRowId(null);
+      isExtractionWorkerRunningRef.current = false;
+    }
+  }, [analyzeVideoRow, updateRow]);
+
+  const enqueueVideoExtraction = useCallback(
+    (row: StockRow, frameCount: number, autoAnalyze: boolean) => {
+      if (row.videoTier === 'oversized') return;
+      if (!videoFilesRef.current.has(row.id)) {
+        updateRow(row.id, {
+          aiStatus: 'filename-ready',
+          metaNote: 'Filename/Manual Ready',
+          aiMessage: 'File reference is no longer loaded. Re-drop the clip to sample frames, or edit manually.',
+        });
+        return;
+      }
+      cancelledRowIdsRef.current.delete(row.id);
+      const alreadyQueued = extractionQueueRef.current.some((j) => j.rowId === row.id);
+      if (alreadyQueued || activeExtractRowId === row.id) return;
+
+      updateRow(row.id, {
+        isExtractingFrames: true,
+        aiStatus: 'queued',
+        metaNote: `Queued (${frameCount} frames)`,
+        aiMessage: `Queued for sequential extraction (${frameCount} frame${frameCount === 1 ? '' : 's'}, max 1 video at a time).`,
+      });
+      extractionQueueRef.current.push({
+        rowId: row.id,
+        frameCount,
+        autoAnalyze,
+        initialRow: row,
+      });
+      void drainExtractionQueue();
     },
-    [analyzeVideoRow, flash, updateRow]
+    [activeExtractRowId, drainExtractionQueue, updateRow]
+  );
+
+  const switchRowToFilenameOnly = useCallback(
+    (rowId: string) => {
+      cancelledRowIdsRef.current.add(rowId);
+      extractionQueueRef.current = extractionQueueRef.current.filter((j) => j.rowId !== rowId);
+      videoFilesRef.current.delete(rowId);
+      updateRow(rowId, {
+        isExtractingFrames: false,
+        extractProgress: undefined,
+        metaNote: 'Filename-Only mode',
+        aiStatus: 'filename-ready',
+        aiMessage: 'Switched to Filename-Only mode. Row remains fully editable for CSV and XMP export.',
+      });
+    },
+    [updateRow]
+  );
+
+  const toggleFilenameOnlyMode = useCallback(
+    (enabled: boolean) => {
+      setFilenameOnlyMode(enabled);
+      filenameOnlyModeRef.current = enabled;
+      if (enabled) {
+        if (activeExtractRowId) {
+          cancelledRowIdsRef.current.add(activeExtractRowId);
+        }
+        const queuedIds = extractionQueueRef.current.map((j) => j.rowId);
+        queuedIds.forEach((id) => cancelledRowIdsRef.current.add(id));
+        extractionQueueRef.current = [];
+        setRows((prev) =>
+          prev.map((r) =>
+            r.isExtractingFrames || r.aiStatus === 'queued'
+              ? {
+                  ...r,
+                  isExtractingFrames: false,
+                  extractProgress: undefined,
+                  metaNote: 'Filename-Only mode',
+                  aiStatus: 'filename-ready',
+                  aiMessage:
+                    'Switched to Filename-Only mode. Frame decoding cancelled; CSV/XMP export ready.',
+                }
+              : r
+          )
+        );
+        flash('Filename-Only mode active — skipped pending video frame extractions.');
+      } else {
+        flash('Frame sampling re-enabled for new or opt-in videos.');
+      }
+    },
+    [activeExtractRowId, flash]
+  );
+
+  const handleFiles = useCallback(
+    async (fileList: FileList | File[]) => {
+      const files = Array.from(fileList);
+      if (!files.length) return;
+      setIsParsing(true);
+      const videoJobs: Array<{ row: StockRow; file: File }> = [];
+      const autoTagActive = autoTagVideosRef.current;
+      const fnOnly = filenameOnlyModeRef.current;
+
+      try {
+        const parsed = await Promise.all(
+          files.map((f) => parseFileToRow(f, { autoTagActive, filenameOnlyMode: fnOnly }))
+        );
+        parsed.forEach((r, idx) => {
+          if (r.previewUrl) objectUrlsRef.current.add(r.previewUrl);
+          if (r.kind === 'video') {
+            const file = files[idx];
+            // Never hold >2 GB file references or store references when Filename-Only mode is active
+            if (r.videoTier !== 'oversized' && !fnOnly) {
+              videoFilesRef.current.set(r.id, file);
+            }
+            if (
+              !fnOnly &&
+              (r.videoTier === 'medium' || (r.videoTier === 'standard' && autoTagActive))
+            ) {
+              videoJobs.push({ row: r, file });
+            }
+          }
+        });
+        setRows((prev) => [...prev, ...parsed]);
+
+        const oversizedCount = parsed.filter((r) => r.videoTier === 'oversized').length;
+        const largeCount = parsed.filter((r) => r.videoTier === 'large').length;
+        if (oversizedCount || largeCount) {
+          flash(
+            `Added ${parsed.length} file(s) locally (${largeCount ? `${largeCount} large opt-in` : ''}${largeCount && oversizedCount ? ', ' : ''}${oversizedCount ? `${oversizedCount} over 2 GB skipped` : ''}).`
+          );
+        } else if (videoJobs.length) {
+          flash(
+            `Added ${parsed.length} file(s) — queued ${videoJobs.length} video(s) for sequential frame sampling (1 at a time).`
+          );
+        } else {
+          flash(`Added ${parsed.length} file${parsed.length === 1 ? '' : 's'} locally.`);
+        }
+      } finally {
+        setIsParsing(false);
+      }
+
+      // Enqueue tiered extractions strictly 1-at-a-time via shared queue worker
+      for (const job of videoJobs) {
+        const count = job.row.videoTier === 'medium' ? 3 : 6;
+        extractionQueueRef.current.push({
+          rowId: job.row.id,
+          frameCount: count,
+          autoAnalyze: autoTagActive,
+          initialRow: job.row,
+        });
+      }
+      if (videoJobs.length) {
+        void drainExtractionQueue();
+      }
+    },
+    [drainExtractionQueue, flash]
   );
 
   const onDrop = useCallback(
@@ -1361,6 +1741,9 @@ Current description: ${target.description}`;
   };
 
   const removeRow = useCallback((id: string) => {
+    cancelledRowIdsRef.current.add(id);
+    extractionQueueRef.current = extractionQueueRef.current.filter((j) => j.rowId !== id);
+    videoFilesRef.current.delete(id);
     setRows((prev) => {
       const target = prev.find((r) => r.id === id);
       if (target?.previewUrl) {
@@ -1373,6 +1756,10 @@ Current description: ${target.description}`;
   }, []);
 
   const clearAllRows = () => {
+    extractionQueueRef.current.forEach((j) => cancelledRowIdsRef.current.add(j.rowId));
+    extractionQueueRef.current = [];
+    if (activeExtractRowId) cancelledRowIdsRef.current.add(activeExtractRowId);
+    videoFilesRef.current.clear();
     rows.forEach((r) => {
       if (r.previewUrl) {
         URL.revokeObjectURL(r.previewUrl);
@@ -1381,7 +1768,7 @@ Current description: ${target.description}`;
     });
     setRows([]);
     setExpandedXmpRowId(null);
-    flash('Cleared batch workspace.');
+    flash('Cleared batch workspace and released local file references.');
   };
 
   const addEmptyRow = () => {
@@ -1642,10 +2029,10 @@ Current description: ${target.description}`;
           <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 mt-1.5" />
           <div className="leading-relaxed space-y-0.5">
             <p>
-              <strong className="text-[#10B981]">Local video processing:</strong> Full video files, photos, and vectors never leave your device. Frame extraction, editing, validation, CSV, and XMP ZIP exports run 100% in browser memory.
+              <strong className="text-[#10B981]">Large videos stay local:</strong> 500 MB and 2 GB+ video files never leave your device and are never bundled into browser ZIP downloads. Editing, validation, RFC-4180 CSV, and XMP sidecars are strictly text/metadata-based.
             </p>
             <p className="text-[11px] text-slate-400">
-              <strong className="text-slate-200">Opt-in frame tagging:</strong> Only when you enable auto-tag or click <span className="font-mono text-[#38BDF8]">Analyze Frames</span> are 4–6 small JPEG preview frames sent to our rate-limited AI endpoint (with hash caching and optional session-only BYO API key fallback). Review all drafts for releases and trademarks.
+              <strong className="text-slate-200">Tiered, opt-in frame AI:</strong> Only sampled preview frames (max 512px wide JPEG, when opted in) are sent to our rate-limited AI endpoint for metadata suggestions. Clips &le;250 MB sample up to 6 frames (when AI auto-fill is active), 250 MB–1 GB sample 3 frames sequentially, 1–2 GB require an explicit click for 2 frames, and &gt;2 GB skip auto-extraction.
             </p>
           </div>
         </div>
@@ -1768,7 +2155,7 @@ Current description: ${target.description}`;
                   Drop stock media to build your local batch
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Reads EXIF/IPTC/XMP on photos, SVG tags, and extracts 4–6 lightweight preview frames from MP4/MOV/WebM clips in browser memory.
+                  Reads EXIF/IPTC/XMP on photos, SVG tags, and safely samples MP4/MOV/WebM clips one at a time (&le;250 MB: up to 6 frames · 250 MB–1 GB: 3 frames · 1–2 GB: opt-in 2 frames · &gt;2 GB: metadata-only).
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1781,18 +2168,33 @@ Current description: ${target.description}`;
                   </span>
                 ))}
               </div>
-              <label className="inline-flex items-center gap-2 pt-0.5 text-[11px] text-slate-300 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={autoTagVideos}
-                  onChange={(e) => setAutoTagVideos(e.target.checked)}
-                  className="accent-[#38BDF8] cursor-pointer"
-                />
-                <span>
-                  Auto-tag dropped videos from 4–6 preview frames{' '}
-                  <span className="text-slate-500">(opt-in · full video stays local)</span>
-                </span>
-              </label>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5">
+                <label className="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={autoTagVideos}
+                    disabled={filenameOnlyMode}
+                    onChange={(e) => setAutoTagVideos(e.target.checked)}
+                    className="accent-[#38BDF8] cursor-pointer disabled:opacity-40"
+                  />
+                  <span className={filenameOnlyMode ? 'opacity-50' : ''}>
+                    Auto-tag videos from sampled frames{' '}
+                    <span className="text-slate-500">(opt-in · max 512px JPEG)</span>
+                  </span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-[11px] text-amber-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={filenameOnlyMode}
+                    onChange={(e) => toggleFilenameOnlyMode(e.target.checked)}
+                    className="accent-amber-400 cursor-pointer"
+                  />
+                  <span>
+                    Filename-Only mode{' '}
+                    <span className="text-slate-500">(skip frame decoding)</span>
+                  </span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -2187,6 +2589,11 @@ Current description: ${target.description}`;
                             <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono font-bold text-[#38BDF8]">
                               {extBadge}
                             </span>
+                            {row.sizeBytes > 0 && (
+                              <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
+                                {formatBytes(row.sizeBytes)}
+                              </span>
+                            )}
                             {row.dimensions && (
                               <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
                                 {row.dimensions}
@@ -2213,7 +2620,27 @@ Current description: ${target.description}`;
                             {row.aiStatus === 'queued' && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700/40 border border-slate-500/40 text-[10px] font-mono font-semibold text-slate-200">
                                 <Loader2 className="w-2.5 h-2.5 animate-spin text-[#38BDF8]" />
-                                Queued
+                                {row.extractProgress
+                                  ? `Sampling ${row.extractProgress.current}/${row.extractProgress.total}`
+                                  : 'Queued'}
+                              </span>
+                            )}
+                            {row.aiStatus === 'large-opt-in' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
+                                <Film className="w-2.5 h-2.5" />
+                                Large File (Opt-in AI)
+                              </span>
+                            )}
+                            {row.aiStatus === 'oversized-skip' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/40 text-[10px] font-mono font-semibold text-rose-300">
+                                <AlertTriangle className="w-2.5 h-2.5" />
+                                &gt;2 GB • Metadata Only
+                              </span>
+                            )}
+                            {row.aiStatus === 'filename-ready' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700/40 border border-slate-500/40 text-[10px] font-mono font-semibold text-slate-200">
+                                <CheckCircle2 className="w-2.5 h-2.5 text-[#10B981]" />
+                                Filename/Manual Ready
                               </span>
                             )}
                             {row.aiStatus === 'frames-ready' && (
@@ -2244,7 +2671,7 @@ Current description: ${target.description}`;
                               </span>
                             )}
 
-                            {row.metaNote && !row.aiStatus?.startsWith('queued') && (
+                            {row.metaNote && row.aiStatus !== 'queued' && (
                               <span className="text-[11px] text-slate-400 hidden sm:inline">
                                 {row.metaNote}
                               </span>
@@ -2280,6 +2707,43 @@ Current description: ${target.description}`;
 
                     {/* Row Actions */}
                     <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 sm:pl-0">
+                      {row.kind === 'video' &&
+                        row.isExtractingFrames && (
+                          <button
+                            type="button"
+                            onClick={() => switchRowToFilenameOnly(row.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            Filename-Only
+                          </button>
+                        )}
+                      {row.kind === 'video' &&
+                        !filenameOnlyMode &&
+                        !row.isExtractingFrames &&
+                        !(row.extractedFrames?.length) &&
+                        row.videoTier !== 'oversized' &&
+                        videoFilesRef.current.has(row.id) &&
+                        (row.aiStatus === 'large-opt-in' || row.aiStatus === 'filename-ready') && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              enqueueVideoExtraction(
+                                row,
+                                row.videoTier === 'large' ? 2 : row.videoTier === 'medium' ? 3 : 6,
+                                autoTagVideos
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-semibold transition-colors cursor-pointer"
+                          >
+                            <Film className="w-3.5 h-3.5" />
+                            {row.videoTier === 'large'
+                              ? 'Extract 2 Frames'
+                              : row.videoTier === 'medium'
+                              ? 'Extract 3 Frames'
+                              : 'Extract 6 Frames'}
+                          </button>
+                        )}
                       {row.kind === 'video' && (row.extractedFrames?.length || 0) > 0 && (
                         <button
                           type="button"
@@ -2329,9 +2793,43 @@ Current description: ${target.description}`;
                     </div>
                   </div>
 
-                  {/* Extracted Video Frame Filmstrip Preview */}
-                  {row.kind === 'video' && (row.extractedFrames?.length || row.aiMessage || row.aiReviewNote) && (
+                  {/* Extracted Video Frame Filmstrip Preview + Tier Progress / Notices */}
+                  {row.kind === 'video' &&
+                    (row.isExtractingFrames ||
+                      row.extractedFrames?.length ||
+                      row.aiMessage ||
+                      row.aiReviewNote) && (
                     <div className="bg-[#0F172A]/85 px-4 sm:px-5 py-3 border-b border-[rgba(148,163,184,0.14)] space-y-2.5">
+                      {row.isExtractingFrames && row.extractProgress && (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
+                            <span>
+                              Sampling preview frames ({row.extractProgress.current}/{row.extractProgress.total})
+                            </span>
+                            <span>
+                              {Math.round(
+                                (row.extractProgress.current / Math.max(1, row.extractProgress.total)) * 100
+                              )}
+                              %
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-[#162238] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#38BDF8] transition-all duration-300"
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  Math.round(
+                                    (row.extractProgress.current /
+                                      Math.max(1, row.extractProgress.total)) *
+                                      100
+                                  )
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
                       {row.extractedFrames && row.extractedFrames.length > 0 && (
                         <div className="flex items-center gap-2 overflow-x-auto pb-1">
                           {row.extractedFrames.map((frameSrc, fIdx) => (
@@ -2352,18 +2850,24 @@ Current description: ${target.description}`;
                         </div>
                       )}
                       {(row.aiMessage || row.aiReviewNote) && (
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
                           {row.aiMessage && (
                             <span
                               className={`inline-flex items-center gap-1.5 ${
-                                row.aiStatus === 'needs-review'
+                                row.aiStatus === 'oversized-skip'
+                                  ? 'text-rose-300'
+                                  : row.aiStatus === 'needs-review' || row.aiStatus === 'large-opt-in'
                                   ? 'text-amber-300'
                                   : row.aiStatus === 'filled'
                                   ? 'text-[#10B981]'
                                   : 'text-slate-300'
                               }`}
                             >
-                              <Info className="w-3.5 h-3.5 shrink-0" />
+                              {row.aiStatus === 'oversized-skip' ? (
+                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                              ) : (
+                                <Info className="w-3.5 h-3.5 shrink-0" />
+                              )}
                               {row.aiMessage}
                             </span>
                           )}
@@ -2372,6 +2876,16 @@ Current description: ${target.description}`;
                               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                               Review check: {row.aiReviewNote}
                             </span>
+                          )}
+                          {(row.aiStatus === 'filename-ready' || row.aiStatus === 'oversized-skip') && (
+                            <button
+                              type="button"
+                              onClick={() => updateRow(row.id, { title: filenameToTitle(row.fileName) })}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#162238] hover:bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] font-semibold cursor-pointer"
+                            >
+                              <Wand2 className="w-3 h-3" />
+                              Filename-to-Title
+                            </button>
                           )}
                           {row.frameHash && (
                             <span className="ml-auto font-mono text-[10px] text-slate-500">
