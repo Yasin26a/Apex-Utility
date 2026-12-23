@@ -2790,6 +2790,11 @@ Current description: ${target.description}`;
               const relIssues = issues.filter((i) => i.field === 'releases');
               const isXmpOpen = expandedXmpRowId === row.id;
               const extBadge = getFileExtensionBadge(row.fileName);
+              const extraSpecs = [
+                row.sizeBytes > 0 ? formatBytes(row.sizeBytes) : '',
+                row.dimensions || '',
+                formatDurationBadge(row.durationSec) || '',
+              ].filter(Boolean);
               const filenameOverAdobe = preset === 'adobe-stock' && row.fileName.length > 30;
               const titleOverAdobe = preset === 'adobe-stock' && row.title.length > 70;
               const titleHasSpecial =
@@ -2812,17 +2817,18 @@ Current description: ${target.description}`;
                   }`}
                 >
                   {/* Top Asset Strip */}
-                  <div className="bg-[#162238] px-4 sm:px-5 py-3.5 border-b border-[rgba(148,163,184,0.16)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                  <div className="bg-[#162238] px-4 sm:px-5 py-4 border-b border-[rgba(148,163,184,0.16)] space-y-3.5">
+                    {/* Row 1: Selection, Thumbnail & Filename */}
+                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                       <input
                         type="checkbox"
                         checked={row.selected}
                         onChange={(e) => updateRow(row.id, { selected: e.target.checked })}
                         aria-label={`Select ${row.fileName}`}
-                        className="accent-[#38BDF8] w-4 h-4 shrink-0 mt-2 sm:mt-0 cursor-pointer"
+                        className="accent-[#38BDF8] w-4 h-4 shrink-0 mt-2.5 sm:mt-0 cursor-pointer"
                       />
 
-                      <div className="w-12 h-12 rounded-xl bg-[#0F172A] border border-[rgba(148,163,184,0.2)] overflow-hidden flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#0F172A] border border-[rgba(148,163,184,0.2)] overflow-hidden flex items-center justify-center shrink-0">
                         {row.previewUrl ? (
                           <img src={row.previewUrl} alt="" className="w-full h-full object-cover" />
                         ) : row.extractedFrames && row.extractedFrames.length > 0 ? (
@@ -2844,123 +2850,23 @@ Current description: ${target.description}`;
                         )}
                       </div>
 
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <input
-                            type="text"
-                            value={row.fileName}
-                            onChange={(e) => updateRow(row.id, { fileName: e.target.value })}
-                            aria-label={`Filename for row ${rowIndex + 1}`}
-                            className={`w-full sm:max-w-lg rounded-lg border bg-[#0F172A] px-3 py-1.5 text-xs font-mono text-[#E2E8F0] focus:outline-none ${
-                              filenameOverAdobe
-                                ? 'border-amber-500/70 focus:border-amber-400'
-                                : 'border-[rgba(148,163,184,0.22)] focus:border-[#38BDF8]'
-                            }`}
-                          />
-                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                            <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono font-bold text-[#38BDF8]">
-                              {extBadge}
-                            </span>
-                            {row.sizeBytes > 0 && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
-                                {formatBytes(row.sizeBytes)}
-                              </span>
-                            )}
-                            {row.dimensions && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
-                                {row.dimensions}
-                              </span>
-                            )}
-                            {formatDurationBadge(row.durationSec) && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#0F172A] border border-[rgba(148,163,184,0.16)] text-[10px] font-mono text-slate-300">
-                                {formatDurationBadge(row.durationSec)}
-                              </span>
-                            )}
-                            {preset === 'adobe-stock' && (
-                              <span
-                                className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold ${
-                                  filenameOverAdobe
-                                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                                    : 'bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]'
-                                }`}
-                              >
-                                {row.fileName.length}/30
-                              </span>
-                            )}
-
-                            {/* Per-Row AI Status Badge */}
-                            {row.aiStatus === 'queued' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700/40 border border-slate-500/40 text-[10px] font-mono font-semibold text-slate-200">
-                                <Loader2 className="w-2.5 h-2.5 animate-spin text-[#38BDF8]" />
-                                {row.extractProgress
-                                  ? `Sampling ${row.extractProgress.current}/${row.extractProgress.total}`
-                                  : 'Queued'}
-                              </span>
-                            )}
-                            {row.aiStatus === 'large-opt-in' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
-                                <Film className="w-2.5 h-2.5" />
-                                Large File (Opt-in AI)
-                              </span>
-                            )}
-                            {row.aiStatus === 'oversized-skip' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/40 text-[10px] font-mono font-semibold text-rose-300">
-                                <AlertTriangle className="w-2.5 h-2.5" />
-                                &gt;2 GB • Metadata Only
-                              </span>
-                            )}
-                            {row.aiStatus === 'filename-ready' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700/40 border border-slate-500/40 text-[10px] font-mono font-semibold text-slate-200">
-                                <CheckCircle2 className="w-2.5 h-2.5 text-[#10B981]" />
-                                Filename/Manual Ready
-                              </span>
-                            )}
-                            {row.aiStatus === 'frames-ready' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-mono font-semibold text-[#38BDF8]">
-                                <Film className="w-2.5 h-2.5" />
-                                Frames Ready{row.extractedFrames?.length ? ` (${row.extractedFrames.length})` : ''}
-                              </span>
-                            )}
-                            {row.aiStatus === 'filled' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 text-[10px] font-mono font-semibold text-[#10B981]">
-                                {row.aiSource === 'local-cache' || row.aiSource === 'server-cache' ? (
-                                  <Database className="w-2.5 h-2.5" />
-                                ) : (
-                                  <CheckCircle2 className="w-2.5 h-2.5" />
-                                )}
-                                Filled
-                                {row.aiSource === 'local-cache' || row.aiSource === 'server-cache'
-                                  ? ' • Cached'
-                                  : row.aiSource === 'byo'
-                                  ? ' • BYO'
-                                  : ''}
-                              </span>
-                            )}
-                            {row.aiStatus === 'offline-draft' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
-                                <Wand2 className="w-2.5 h-2.5" />
-                                Draft — AI offline
-                              </span>
-                            )}
-                            {row.aiStatus === 'needs-review' && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
-                                <AlertTriangle className="w-2.5 h-2.5" />
-                                Needs Review
-                              </span>
-                            )}
-
-                            {row.metaNote && row.aiStatus !== 'queued' && (
-                              <span className="text-[11px] text-slate-400 hidden sm:inline">
-                                {row.metaNote}
-                              </span>
-                            )}
-                          </div>
-                        </div>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <input
+                          type="text"
+                          value={row.fileName}
+                          onChange={(e) => updateRow(row.id, { fileName: e.target.value })}
+                          aria-label={`Filename for row ${rowIndex + 1}`}
+                          className={`w-full rounded-lg border bg-[#0F172A] px-3.5 py-2 text-sm font-mono font-medium text-[#E2E8F0] focus:outline-none ${
+                            filenameOverAdobe
+                              ? 'border-amber-500/70 focus:border-amber-400'
+                              : 'border-[rgba(148,163,184,0.22)] focus:border-[#38BDF8]'
+                          }`}
+                        />
 
                         {/* Inline filename warning + one-click Trim */}
                         {fileIssues.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300">
-                            <span className="inline-flex items-center gap-1">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-amber-300">
+                            <span className="inline-flex items-center gap-1.5">
                               <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                               {fileIssues.map((i) => i.message).join(' • ')}
                             </span>
@@ -2972,9 +2878,9 @@ Current description: ${target.description}`;
                                     fileName: trimFilenameKeepingExt(row.fileName, 30),
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-semibold cursor-pointer"
+                                className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold cursor-pointer"
                               >
-                                <Scissors className="w-3 h-3" />
+                                <Scissors className="w-3.5 h-3.5" />
                                 Trim to 30
                               </button>
                             )}
@@ -2983,91 +2889,183 @@ Current description: ${target.description}`;
                       </div>
                     </div>
 
-                    {/* Row Actions */}
-                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 sm:pl-0">
-                      {row.kind === 'video' &&
-                        row.isExtractingFrames && (
+                    {/* Row 2: Consolidated Specs & Status (Left) + Action Cluster (Right) */}
+                    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-3 border-t border-[rgba(148,163,184,0.12)]">
+                      {/* Left Specs & Status Badges */}
+                      <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
+                        <span className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#0F172A] border border-[rgba(148,163,184,0.22)] text-sm font-semibold tabular-nums text-[#E2E8F0] whitespace-nowrap">
+                          <span className="text-[#38BDF8]">{extBadge}</span>
+                          {extraSpecs.length > 0 && (
+                            <span className="text-[#E2E8F0]">{` • ${extraSpecs.join(' • ')}`}</span>
+                          )}
+                        </span>
+
+                        {preset === 'adobe-stock' && (
+                          <span
+                            className={`inline-flex items-center text-sm font-bold px-3.5 py-1.5 rounded-lg border tabular-nums whitespace-nowrap ${
+                              filenameOverAdobe
+                                ? 'bg-amber-500/15 border-amber-500/55 text-amber-200'
+                                : 'bg-[#10B981]/15 border-[#10B981]/45 text-[#10B981]'
+                            }`}
+                          >
+                            {row.fileName.length}/30
+                          </span>
+                        )}
+
+                        {/* Per-Row AI Status Badge */}
+                        {row.aiStatus === 'queued' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-slate-700/50 border border-slate-500/50 text-[#E2E8F0] whitespace-nowrap">
+                            <Loader2 className="w-4 h-4 animate-spin text-[#38BDF8] shrink-0" />
+                            {row.extractProgress
+                              ? `Sampling ${row.extractProgress.current}/${row.extractProgress.total}`
+                              : 'Queued'}
+                          </span>
+                        )}
+                        {row.aiStatus === 'large-opt-in' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/55 text-amber-200 whitespace-nowrap">
+                            <Film className="w-4 h-4 shrink-0" />
+                            Large File (Opt-in AI)
+                          </span>
+                        )}
+                        {row.aiStatus === 'oversized-skip' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400/55 text-rose-200 whitespace-nowrap">
+                            <AlertTriangle className="w-4 h-4 shrink-0" />
+                            &gt;2 GB • Metadata Only
+                          </span>
+                        )}
+                        {row.aiStatus === 'filename-ready' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-slate-700/50 border border-slate-500/50 text-[#E2E8F0] whitespace-nowrap">
+                            <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
+                            Filename/Manual Ready
+                          </span>
+                        )}
+                        {row.aiStatus === 'frames-ready' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/50 text-[#38BDF8] whitespace-nowrap">
+                            <Film className="w-4 h-4 shrink-0" />
+                            Frames Ready{row.extractedFrames?.length ? ` (${row.extractedFrames.length})` : ''}
+                          </span>
+                        )}
+                        {row.aiStatus === 'filled' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-[#10B981]/15 border border-[#10B981]/50 text-[#10B981] whitespace-nowrap">
+                            {row.aiSource === 'local-cache' || row.aiSource === 'server-cache' ? (
+                              <Database className="w-4 h-4 shrink-0" />
+                            ) : (
+                              <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            )}
+                            Filled
+                            {row.aiSource === 'local-cache' || row.aiSource === 'server-cache'
+                              ? ' • Cached'
+                              : row.aiSource === 'byo'
+                              ? ' • BYO'
+                              : ''}
+                          </span>
+                        )}
+                        {row.aiStatus === 'offline-draft' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 whitespace-nowrap">
+                            <Wand2 className="w-4 h-4 shrink-0" />
+                            Draft — AI offline
+                          </span>
+                        )}
+                        {row.aiStatus === 'needs-review' && (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 whitespace-nowrap">
+                            <AlertTriangle className="w-4 h-4 shrink-0" />
+                            Needs Review
+                          </span>
+                        )}
+
+                        {row.metaNote && row.aiStatus !== 'queued' && row.aiStatus !== 'offline-draft' && (
+                          <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                            {row.metaNote}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Right Action Cluster */}
+                      <div className="flex items-center gap-2.5 shrink-0 max-w-full overflow-x-auto pb-0.5 xl:pb-0 xl:overflow-visible">
+                        {row.kind === 'video' &&
+                          row.isExtractingFrames && (
+                            <button
+                              type="button"
+                              onClick={() => switchRowToFilenameOnly(row.id)}
+                              className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-200 text-sm font-semibold transition-colors cursor-pointer"
+                            >
+                              <X className="w-4 h-4 shrink-0" />
+                              Filename-Only
+                            </button>
+                          )}
+                        {row.kind === 'video' &&
+                          !filenameOnlyMode &&
+                          !row.isExtractingFrames &&
+                          !(row.extractedFrames?.length) &&
+                          row.videoTier !== 'oversized' &&
+                          videoFilesRef.current.has(row.id) &&
+                          (row.aiStatus === 'large-opt-in' || row.aiStatus === 'filename-ready') && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                enqueueVideoExtraction(
+                                  row,
+                                  row.videoTier === 'large' ? 2 : row.videoTier === 'medium' ? 3 : 6,
+                                  autoTagVideos
+                                )
+                              }
+                              className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/50 text-[#38BDF8] text-sm font-semibold transition-colors cursor-pointer"
+                            >
+                              <Film className="w-4 h-4 shrink-0" />
+                              {row.videoTier === 'large'
+                                ? 'Extract 2 Frames'
+                                : row.videoTier === 'medium'
+                                ? 'Extract 3 Frames'
+                                : 'Extract 6 Frames'}
+                            </button>
+                          )}
+                        {row.kind === 'video' && (row.extractedFrames?.length || 0) > 0 && (
                           <button
                             type="button"
-                            onClick={() => switchRowToFilenameOnly(row.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                            onClick={() => void analyzeVideoRow(row)}
+                            disabled={row.isAnalyzingFrames || row.isExtractingFrames}
+                            className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-50 border border-[#38BDF8]/50 text-[#38BDF8] text-sm font-semibold transition-colors cursor-pointer"
                           >
-                            <X className="w-3.5 h-3.5" />
-                            Filename-Only
+                            {row.isAnalyzingFrames ? (
+                              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                            ) : row.aiStatus === 'needs-review' || row.aiStatus === 'offline-draft' || row.aiStatus === 'filled' ? (
+                              <RefreshCw className="w-4 h-4 shrink-0" />
+                            ) : (
+                              <Sparkles className="w-4 h-4 shrink-0" />
+                            )}
+                            {row.isAnalyzingFrames
+                              ? 'Analyzing…'
+                              : row.aiStatus === 'needs-review' || row.aiStatus === 'offline-draft'
+                              ? 'Retry AI'
+                              : row.aiStatus === 'filled'
+                              ? 'Re-analyze'
+                              : 'Analyze Frames'}
                           </button>
                         )}
-                      {row.kind === 'video' &&
-                        !filenameOnlyMode &&
-                        !row.isExtractingFrames &&
-                        !(row.extractedFrames?.length) &&
-                        row.videoTier !== 'oversized' &&
-                        videoFilesRef.current.has(row.id) &&
-                        (row.aiStatus === 'large-opt-in' || row.aiStatus === 'filename-ready') && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              enqueueVideoExtraction(
-                                row,
-                                row.videoTier === 'large' ? 2 : row.videoTier === 'medium' ? 3 : 6,
-                                autoTagVideos
-                              )
-                            }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-semibold transition-colors cursor-pointer"
-                          >
-                            <Film className="w-3.5 h-3.5" />
-                            {row.videoTier === 'large'
-                              ? 'Extract 2 Frames'
-                              : row.videoTier === 'medium'
-                              ? 'Extract 3 Frames'
-                              : 'Extract 6 Frames'}
-                          </button>
-                        )}
-                      {row.kind === 'video' && (row.extractedFrames?.length || 0) > 0 && (
                         <button
                           type="button"
-                          onClick={() => void analyzeVideoRow(row)}
-                          disabled={row.isAnalyzingFrames || row.isExtractingFrames}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-50 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-semibold transition-colors cursor-pointer"
+                          onClick={() => handleDownloadSingleXmp(row)}
+                          className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:bg-[#10B981]/15 border border-[rgba(148,163,184,0.24)] hover:border-[#10B981]/55 text-[#10B981] text-sm font-semibold transition-colors cursor-pointer"
                         >
-                          {row.isAnalyzingFrames ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : row.aiStatus === 'needs-review' || row.aiStatus === 'offline-draft' || row.aiStatus === 'filled' ? (
-                            <RefreshCw className="w-3.5 h-3.5" />
-                          ) : (
-                            <Sparkles className="w-3.5 h-3.5" />
-                          )}
-                          {row.isAnalyzingFrames
-                            ? 'Analyzing…'
-                            : row.aiStatus === 'needs-review' || row.aiStatus === 'offline-draft'
-                            ? 'Retry AI'
-                            : row.aiStatus === 'filled'
-                            ? 'Re-analyze'
-                            : 'Analyze Frames'}
+                          <FileCode2 className="w-4 h-4 shrink-0" />
+                          .XMP
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadSingleXmp(row)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#10B981]/15 border border-[rgba(148,163,184,0.2)] hover:border-[#10B981]/50 text-[#10B981] text-[11px] font-semibold transition-colors cursor-pointer"
-                      >
-                        <FileCode2 className="w-3.5 h-3.5" />
-                        .XMP
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedXmpRowId(isXmpOpen ? null : row.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0F172A] hover:border-[#38BDF8]/50 border border-[rgba(148,163,184,0.2)] text-slate-300 hover:text-[#38BDF8] text-[11px] font-medium transition-colors cursor-pointer"
-                      >
-                        {isXmpOpen ? 'Hide XMP' : 'Preview XMP'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeRow(row.id)}
-                        aria-label={`Remove ${row.fileName}`}
-                        className="p-1.5 rounded-lg bg-[#0F172A] border border-[rgba(148,163,184,0.2)] text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedXmpRowId(isXmpOpen ? null : row.id)}
+                          className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0F172A] hover:border-[#38BDF8]/55 border border-[rgba(148,163,184,0.24)] text-[#E2E8F0] hover:text-[#38BDF8] text-sm font-semibold transition-colors cursor-pointer"
+                        >
+                          {isXmpOpen ? 'Hide XMP' : 'Preview XMP'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeRow(row.id)}
+                          aria-label={`Remove ${row.fileName}`}
+                          className="whitespace-nowrap shrink-0 inline-flex items-center justify-center p-2.5 rounded-lg bg-[#0F172A] border border-[rgba(148,163,184,0.24)] text-slate-300 hover:text-rose-400 hover:border-rose-500/45 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
