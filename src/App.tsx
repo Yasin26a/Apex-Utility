@@ -297,6 +297,7 @@ const JWTDecoder = lazy(() => import('./components/JWTDecoder'));
 const FaviconGenerator = lazy(() => import('./components/FaviconGenerator'));
 const WhatsAppLinkGenerator = lazy(() => import('./components/WhatsAppLinkGenerator'));
 const CryptoPaymentQrGenerator = lazy(() => import('./components/CryptoPaymentQrGenerator'));
+const StockMetadataStudio = lazy(() => import('./components/StockMetadataStudio'));
 const BentoGridComposer = lazy(() => import('./components/BentoGridComposer'));
 const TailwindGridVisualizer = lazy(() => import('./components/TailwindGridVisualizer'));
 const ClipPathArchitect = lazy(() => import('./components/ClipPathArchitect'));
@@ -3539,6 +3540,24 @@ export default function App() {
                 <Suspense fallback={<div className="text-[#E2E8F0] font-mono text-xs">Loading Crypto Payment URI &amp; QR Generator...</div>}>
                   <CryptoPaymentQrGenerator
                     onOpenQrGenerator={() => handleTabChange('qr-generator')}
+                  />
+                </Suspense>
+              </motion.div>
+            )}
+
+            {activeTab === 'tools/stock-metadata-studio' && (
+              <motion.div key="tools/stock-metadata-studio" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className="space-y-6">
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono font-bold tracking-widest text-[#38BDF8] uppercase inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                    Media Lab
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-[#E2E8F0] tracking-tight font-sans">Stock Metadata Studio &amp; CSV Exporter</h1>
+                  <p className="text-slate-400 text-xs sm:text-sm max-w-2xl">Batch-edit stock photo, vector, and video metadata locally and export Adobe Stock, Shutterstock, or Vecteezy CSV and XMP sidecars.</p>
+                </div>
+                <Suspense fallback={<div className="text-[#E2E8F0] font-mono text-xs">Loading Stock Metadata Studio &amp; CSV Exporter...</div>}>
+                  <StockMetadataStudio
+                    onNavigateTab={(tab) => handleTabChange(tab as ActiveTab)}
                   />
                 </Suspense>
               </motion.div>
@@ -7289,7 +7308,7 @@ export default function App() {
 
           </AnimatePresence>
 
-          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && activeTab !== 'whatsapp-link-generator' && activeTab !== 'tools/crypto-payment-qr' && activeTab !== 'whop-video-clipping-tool' && (
+          {activeTab !== 'dashboard' && activeTab !== 'guides' && activeTab !== 'about-us' && activeTab !== 'contact' && activeTab !== 'privacy-policy' && activeTab !== 'terms-of-service' && activeTab !== 'cookie-policy' && activeTab !== 'affiliate-disclosure' && activeTab !== 'not-found' && activeTab !== 'whatsapp-link-generator' && activeTab !== 'tools/crypto-payment-qr' && activeTab !== 'tools/stock-metadata-studio' && activeTab !== 'whop-video-clipping-tool' && (
             <>
               <ToolLandingIsland
                 toolId={activeTab}

@@ -82,6 +82,7 @@ export type ActiveTab =
   | 'ip-location'
   | 'whatsapp-link-generator'
   | 'tools/crypto-payment-qr'
+  | 'tools/stock-metadata-studio'
   | 'not-found';
 
 export interface JSONBeautifierState {

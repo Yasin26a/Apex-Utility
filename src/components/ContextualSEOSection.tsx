@@ -169,6 +169,7 @@ const TAB_TO_CATEGORY_MAP: Record<ActiveTab, string> = {
   'subnet-cidr': 'dev',
   'whatsapp-link-generator': 'dev',
   'tools/crypto-payment-qr': 'dev',
+  'tools/stock-metadata-studio': 'image',
   'social-hooks': 'ai',
   'code-explainer': 'ai',
   'alt-text-generator': 'ai',

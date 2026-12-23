@@ -1023,6 +1023,46 @@ const CUSTOM_LANDING_LOGIC: Record<string, Partial<LandingPageConfig>> = {
       { label: 'WhatsApp Direct Link Generator', tab: 'whatsapp-link-generator' as const },
       { label: 'SHA-256 Hash Generator', tab: 'secure-hash' as const }
     ]
+  },
+  'tools/stock-metadata-studio': {
+    title: 'Stock Metadata Studio & CSV Exporter | Apex Utility Labs',
+    headline: 'CSV Manifests vs. Sidecar XMP vs. Embedded Headers',
+    subheadline: 'Free browser-based stock metadata editor and batch CSV/XMP exporter for Adobe Stock, Shutterstock, and Vecteezy. 100% local, no login or uploads required.',
+    introParagraph: 'Runs 100% locally in your browser. Files never leave your device, no account is required, and auto-formatted metadata should be reviewed for model/property releases, trademarks, and editorial accuracy before submission.',
+    benefits: [
+      'CSV Manifests: Exact RFC-4180 UTF-8 headers for Adobe Stock, Shutterstock, and Vecteezy / Generic CSV without modifying source files.',
+      'Sidecar XMP (.xmp): Download single .xmp files or a ZIP archive of Dublin Core sidecars compatible with Lightroom, Bridge, and Photo Mechanic.',
+      'Embedded Headers: Explains why CSV and sidecar XMP workflows avoid binary corruption risks across EPS, AI, SVG, and MOV assets.',
+      'Marketplace Submission Checklist: Upload media before CSVs, limit rows to the current batch, avoid commas in Adobe Stock titles, and meet Shutterstock’s 7-keyword minimum.'
+    ],
+    howToSteps: [
+      'Drop local JPG, PNG, WebP, SVG, EPS, AI, MP4, or MOV files into the batch table in memory.',
+      'Edit Filename, Title, Description, Keywords, Category, Releases, and agency flags inline using Filename-to-Title, Keyword Cleaner, Find & Replace, and Apply to Selected controls.',
+      'Validate row warnings for Adobe Stock, Shutterstock, or Vecteezy, then export UTF-8 CSV or download single/.zip XMP sidecars locally.'
+    ],
+    faqs: [
+      {
+        question: 'Are my images, vectors, or videos uploaded to a server?',
+        answer: 'No. File parsing, metadata previews, keyword cleaning, validation, CSV generation, and XMP ZIP packaging all execute 100% locally in your browser memory. Files never leave your device.'
+      },
+      {
+        question: 'Can I use the same CSV file for Adobe Stock and Shutterstock?',
+        answer: 'No. Each marketplace expects exact header names and rules—Adobe Stock requires Filename, Title, Keywords, Category (1–21), and Releases, while Shutterstock requires Filename, Description, Keywords (7–50), Categories (named), Illustration, Mature Content, and Editorial. Export a separate CSV for each preset from the same batch.'
+      },
+      {
+        question: 'Why should I upload my media files before uploading the CSV?',
+        answer: 'Stock portals match CSV rows to media files already waiting in your upload queue using the exact Filename column. If you import the CSV first, rows for un-uploaded files are ignored or fail validation.'
+      },
+      {
+        question: 'Do I need an account or paid API key to export CSV or XMP files?',
+        answer: 'No. All core editing, filename-to-title generation, keyword cleaning, Find & Replace, validation warnings, CSV exports, and single or ZIP XMP sidecar downloads are 100% free with no login, credits, or API key required.'
+      }
+    ],
+    relatedTools: [
+      { label: 'EXIF Metadata Stripper', tab: 'exif-stripper' as const },
+      { label: 'CSV to JSON Converter', tab: 'csv-json-converter' as const },
+      { label: 'Image Alt-Text Generator', tab: 'alt-text-generator' as const }
+    ]
   }
 };
 

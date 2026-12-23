@@ -634,6 +634,13 @@ const CUSTOM_HEAD_OVERRIDES: Record<string, CustomHeadOverride> = {
     keywords: 'crypto payment uri generator, bip-21 bitcoin qr code, eip-681 ethereum payment uri, offline crypto qr code',
     applicationCategory: 'UtilitiesApplication',
   },
+  'tools/stock-metadata-studio': {
+    title: 'Stock Metadata Studio & CSV Exporter | Apex Utility Labs',
+    description:
+      'Free browser-based stock metadata editor and batch CSV/XMP exporter for Adobe Stock, Shutterstock, and Vecteezy. 100% local, no login or uploads required.',
+    keywords: 'stock metadata editor, adobe stock csv exporter, shutterstock csv generator, vecteezy csv export, xmp sidecar zip',
+    applicationCategory: 'MultimediaApplication',
+  },
   'about-us': {
     title: 'About Apex Utility Labs – Tools & Publisher Info',
     description:
@@ -1466,7 +1473,7 @@ export function renderStaticRouteHtml(
     .join('\n');
 
   const relatedGuide =
-    cleanSlug === 'tools/crypto-payment-qr'
+    cleanSlug === 'tools/crypto-payment-qr' || cleanSlug === 'tools/stock-metadata-studio'
       ? null
       : getRelatedGuideForTool(cleanSlug as ActiveTab);
 

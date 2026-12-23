@@ -47,6 +47,7 @@ function generateSitemap() {
   // 2. Active tool, hub, and legal routes
   const CUSTOM_ROUTE_META: Record<string, { priority: string; changefreq: string }> = {
     'tools/crypto-payment-qr': { priority: '0.70', changefreq: 'monthly' },
+    'tools/stock-metadata-studio': { priority: '0.70', changefreq: 'monthly' },
   };
 
   routes.forEach((route) => {

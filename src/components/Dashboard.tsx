@@ -1068,6 +1068,19 @@ export const DEFAULT_CARDS: DashboardCard[] = [
     buttonLabel: 'Open Payment QR Tool',
     colSpan: 1,
     heightLevel: 2
+  },
+  {
+    id: 'tools/stock-metadata-studio',
+    title: 'Stock Metadata Studio & CSV Exporter',
+    desc: 'Edit batch metadata for images, vectors, and videos locally and export Adobe Stock, Shutterstock, or Vecteezy CSV files and XMP sidecars.',
+    tagline: 'Prepare marketplace CSV and XMP metadata locally with zero uploads.',
+    category: 'Media Lab',
+    categoryIcon: 'Image',
+    cardIcon: 'FileText',
+    textClass: 'text-sky-400 font-bold',
+    buttonLabel: 'Open Metadata Studio',
+    colSpan: 1,
+    heightLevel: 2
   }
 ];
 

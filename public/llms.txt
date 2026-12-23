@@ -1,6 +1,6 @@
 # Apex Utility Labs
 
-> Apex Utility Labs (https://apexutility.live) is a free, zero-login suite of 75 browser-based productivity, PDF, image, developer, SEO, and network diagnostic tools maintained by Yasin Alam (Apex Utility Labs LLC). Core file conversion, PDF compression, EXIF stripping, and code formatting tools execute locally in browser memory without remote file uploads; network tests query public edge/DoH endpoints on demand, and optional AI utilities invoke generation only when explicitly triggered by the user.
+> Apex Utility Labs (https://apexutility.live) is a free, zero-login suite of 76 browser-based productivity, PDF, image, developer, SEO, and network diagnostic tools maintained by Yasin Alam (Apex Utility Labs LLC). Core file conversion, PDF compression, EXIF stripping, and code formatting tools execute locally in browser memory without remote file uploads; network tests query public edge/DoH endpoints on demand, and optional AI utilities invoke generation only when explicitly triggered by the user.
 
 - **Website:** https://apexutility.live
 - **Maintainer:** Yasin Alam (Founder & Lead Maintainer)
@@ -77,6 +77,7 @@
 - [Free Secure Hash Generator Online - MD5, SHA-256, SHA-512](https://apexutility.live/secure-hash): Use our free, professional Secure Hash Generator Online - MD5, SHA-256, SHA-512 tool. 100% private, browser-native development tool with zero data tracking.
 - [Free SQL Query Formatter & Minifier Online](https://apexutility.live/sql-formatter): Format raw SQL statements (PostgreSQL, MySQL, SQLite, T-SQL, PL/SQL) with custom indentations and syntax highlighting locally.
 - [Crypto Payment URI & QR Code Generator](https://apexutility.live/tools/crypto-payment-qr): Generate free BIP-21 Bitcoin and EIP-681 Ethereum payment URIs and downloadable QR codes locally in your browser. No wallet connection or key storage required.
+- [Stock Metadata Studio & CSV Exporter](https://apexutility.live/tools/stock-metadata-studio): Free browser-based stock metadata editor and batch CSV/XMP exporter for Adobe Stock, Shutterstock, and Vecteezy. 100% local, no login or uploads required.
 - [WhatsApp Direct Link & Message Generator](https://apexutility.live/whatsapp-link-generator): Generate free official wa.me WhatsApp direct chat links and custom pre-filled message QR codes directly in your browser. No login or number storage required.
 
 ## SEO, Content & Schema Utilities

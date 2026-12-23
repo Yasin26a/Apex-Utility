@@ -84,6 +84,7 @@ export const SEO_H1_MAPPING: Record<ActiveTab, string> = {
   'ip-location': 'Free IP Location Lookup - Trace Any IP Address',
   'whatsapp-link-generator': 'WhatsApp Direct Link & Message Generator',
   'tools/crypto-payment-qr': 'Crypto Payment URI & QR Code Generator',
+  'tools/stock-metadata-studio': 'Stock Metadata Studio & CSV Exporter',
   'not-found': 'Page Not Found | Apex Utility Labs',
 };
 
@@ -169,5 +170,6 @@ export const SEO_DESC_MAPPING: Partial<Record<ActiveTab, string>> = {
   'ip-location': 'Look up any public IP address or website to find its approximate country, city, ISP, ASN and coordinates with an interactive map.',
   'whatsapp-link-generator': 'Generate free official wa.me WhatsApp direct chat links and custom pre-filled message QR codes directly in your browser. No login or number storage required.',
   'tools/crypto-payment-qr': 'Generate free BIP-21 Bitcoin and EIP-681 Ethereum payment URIs and downloadable QR codes locally in your browser. No wallet connection or key storage required.',
+  'tools/stock-metadata-studio': 'Free browser-based stock metadata editor and batch CSV/XMP exporter for Adobe Stock, Shutterstock, and Vecteezy. 100% local, no login or uploads required.',
   'not-found': 'The requested page could not be found on Apex Utility Labs. Browse our browser-based PDF, developer, media, and network tools or technical guides.',
 };

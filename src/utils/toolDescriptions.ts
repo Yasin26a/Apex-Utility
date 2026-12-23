@@ -347,6 +347,13 @@ export const TOOL_DEEP_DIVES: Record<string, DeepDiveConfig> = {
       'Bitcoin (BIP-21) example: bitcoin:bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh?amount=0.005&label=Invoice%20104 — uses decimal BTC for amount and URL-encodes optional label text.',
       'Ethereum / EVM (EIP-681) example: ethereum:0x71C7656EC7ab88b098defB751B7401B5f6d8976F?value=10000000000000000 — converts ETH into exact integer wei (1 ETH = 10^18 wei) for value.'
     ]
+  },
+  'tools/stock-metadata-studio': {
+    subtitle: 'Marketplace CSV Column Reference',
+    paragraphs: [
+      'Adobe Stock uses Filename,Title,Keywords,Category,Releases (max 50 keywords, Category 1–21); Shutterstock uses Filename,Description,Keywords,Categories,Illustration,Mature Content,Editorial (7–50 keywords).',
+      'Vecteezy / Generic CSV uses Filename,Title,Description,Keywords with an optional extension toggle for FTP vs. web uploads. XMP sidecars store Dublin Core title, description, and subject keywords cleanly.'
+    ]
   }
 };
 
