@@ -171,8 +171,9 @@ type AiStatus =
   | 'needs-review'
   | 'large-opt-in'
   | 'filename-ready'
-  | 'oversized-skip';
-type AiSource = 'server-ai' | 'server-cache' | 'local-cache' | 'byo' | 'filename-fallback';
+  | 'oversized-skip'
+  | 'offline-draft';
+type AiSource = 'server-ai' | 'server-cache' | 'local-cache' | 'byo' | 'filename-fallback' | 'heuristic-offline';
 type VideoSizeTier = 'standard' | 'medium' | 'large' | 'oversized';
 
 interface LocalFrameCacheEntry {
@@ -234,6 +235,7 @@ const MAX_ADOBE_BYTES = 1024 * 1024; // 1 MB
 const SPECIAL_TITLE_REGEX = /[,;:"'!?@#$%^&*()=+[\]{}|\\/<>~`]/g;
 
 // Client-side perceptual/hash metadata cache (never stores image/video bytes or API keys)
+const METADATA_ENDPOINT = '/api/metadata';
 const LOCAL_FRAME_CACHE_KEY = 'apex_sms_frame_cache_v1';
 const MAX_LOCAL_CACHE_ENTRIES = 60;
 const LOCAL_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -424,6 +426,182 @@ function parseDataUrlToInlineData(dataUrl: string): { mime_type: string; data: s
   const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/s);
   if (!match) return null;
   return { mime_type: match[1].toLowerCase().trim(), data: match[2] };
+}
+
+function parseDimensionsPair(dimensions?: string): { width?: number; height?: number } {
+  if (!dimensions) return {};
+  const match = dimensions.match(/(\d+)\s*[x×]\s*(\d+)/i);
+  if (!match) return {};
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  return width > 0 && height > 0 ? { width, height } : {};
+}
+
+const HEURISTIC_STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'into', 'over', 'under', 'near', 'this', 'that',
+  'your', 'our', 'are', 'was', 'were', 'has', 'have', 'had', 'not', 'but', 'all', 'any',
+  'img', 'vid', 'mov', 'mp4', 'webm', 'mvi', 'dsc', 'clip', 'file', 'raw', 'copy', 'final',
+  'edit', 'edited', 'export', 'render', 'v1', 'v2', 'v3', 'hd', 'fhd', 'uhd', '4k', '8k',
+  '1080p', '2160p', '720p', 'fps', '60fps', '30fps', '24fps', 'stock', 'footage', 'best',
+  'free', 'royalty', 'video',
+]);
+
+async function analyzeFrameVisualCues(frames: string[]): Promise<string[]> {
+  if (!frames.length) return [];
+  const sample = frames[Math.floor(frames.length / 2)] || frames[0];
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = window.setTimeout(() => resolve([]), 1500);
+    img.onload = () => {
+      window.clearTimeout(timer);
+      try {
+        const { ctx } = getSharedHashCanvas();
+        if (!ctx) {
+          resolve([]);
+          return;
+        }
+        ctx.clearRect(0, 0, 8, 8);
+        ctx.drawImage(img, 0, 0, 8, 8);
+        const { data } = ctx.getImageData(0, 0, 8, 8);
+        let sumLum = 0;
+        let sumWarm = 0;
+        let sumSat = 0;
+        const pixels = data.length / 4;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          sumLum += 0.299 * r + 0.587 * g + 0.114 * b;
+          sumWarm += r - b;
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          sumSat += maxC > 0 ? (maxC - minC) / maxC : 0;
+        }
+        const avgLum = sumLum / pixels;
+        const avgWarm = sumWarm / pixels;
+        const avgSat = sumSat / pixels;
+        const cues: string[] = [];
+        if (avgLum >= 170) cues.push('bright lighting', 'daylight');
+        else if (avgLum <= 80) cues.push('low light', 'moody lighting');
+        else cues.push('natural light');
+        if (avgWarm >= 18) cues.push('warm tones');
+        else if (avgWarm <= -18) cues.push('cool tones');
+        if (avgSat >= 0.42) cues.push('vibrant color');
+        else if (avgSat <= 0.16) cues.push('minimal palette');
+        resolve(cues);
+      } catch {
+        resolve([]);
+      }
+    };
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      resolve([]);
+    };
+    img.src = sample;
+  });
+}
+
+function inferCategoryFromTokens(tokens: string[]): string {
+  const joined = tokens.join(' ');
+  if (/(forest|mountain|ocean|beach|lake|river|nature|tree|sunset|sky|landscape|cloud|waterfall)/.test(joined)) return 'Nature';
+  if (/(office|business|meeting|finance|chart|desk|team|corporate|workplace)/.test(joined)) return 'Business';
+  if (/(tech|code|laptop|server|network|data|cyber|robot|circuit|screen|software)/.test(joined)) return 'Technology';
+  if (/(coffee|food|meal|kitchen|cooking|restaurant|drink|fruit|bread|tea)/.test(joined)) return 'Food and drink';
+  if (/(city|street|road|traffic|car|bridge|building|architecture|drone|urban|travel)/.test(joined)) return 'Travel';
+  if (/(fitness|workout|run|sport|gym|yoga|athlete|bicycle)/.test(joined)) return 'Sports';
+  if (/(abstract|gradient|wave|particle|texture|background|loop|neon|glow)/.test(joined)) return 'Abstract';
+  if (/(people|person|woman|man|child|family|portrait|hand|walk)/.test(joined)) return 'People';
+  return 'Miscellaneous';
+}
+
+async function generateLocalHeuristicDraft(
+  row: { fileName: string; title: string; description: string; keywords: string; dimensions?: string; durationSec?: number; extractedFrames?: string[] },
+  preset: MarketplacePresetId
+): Promise<{ title: string; description: string; keywords: string[]; suggestedCategory: string }> {
+  const baseName = stripExtension(row.fileName);
+  const rawTokens = baseName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(/\s+/)
+    .filter((tok) => tok.length >= 3 && !/^\d+$/.test(tok) && !HEURISTIC_STOP_WORDS.has(tok));
+
+  const { width, height } = parseDimensionsPair(row.dimensions);
+  const orientation =
+    width && height
+      ? width > height
+        ? 'horizontal'
+        : height > width
+          ? 'vertical'
+          : 'square'
+      : '';
+
+  const visualCues = await analyzeFrameVisualCues(row.extractedFrames || []);
+  const durationLabel =
+    row.durationSec && Number.isFinite(row.durationSec) && row.durationSec > 0
+      ? row.durationSec <= 12
+        ? 'short clip'
+        : 'b roll'
+      : 'scene';
+
+  const fallbackSubject = rawTokens.length
+    ? rawTokens.slice(0, 6).join(' ')
+    : 'visual scene';
+
+  const descriptorPool = [
+    ...rawTokens,
+    ...visualCues,
+    orientation === 'vertical' ? 'vertical framing' : orientation === 'horizontal' ? 'wide shot' : '',
+    orientation,
+    durationLabel,
+    'motion',
+    'background',
+    'editorial ready',
+    'commercial use',
+    'cinematic look',
+    'contemporary',
+    preset === 'shutterstock' ? 'creative media' : 'copy space',
+  ];
+
+  // Clean, deduplicate, and target 8–15 concise lowercase tags
+  const seen = new Set<string>();
+  const keywords: string[] = [];
+  for (const item of descriptorPool) {
+    const clean = item.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, ' ');
+    if (!clean || clean.length < 2 || seen.has(clean)) continue;
+    seen.add(clean);
+    keywords.push(clean);
+    if (keywords.length >= 14) break;
+  }
+
+  const extras = ['visual story', 'ambient', 'atmosphere', 'scene', 'backdrop', 'modern', 'sequence', 'frame'];
+  for (const ex of extras) {
+    if (keywords.length >= 10) break;
+    if (!seen.has(ex)) {
+      seen.add(ex);
+      keywords.push(ex);
+    }
+  }
+
+  const titleCandidate = row.title.trim() ? row.title.trim() : filenameToTitle(row.fileName);
+  const safeTitle = preset === 'adobe-stock' ? sanitizeAdobeTitle(titleCandidate, 70) : titleCandidate.slice(0, 120);
+
+  const orientPhrase = orientation ? `${orientation} ` : '';
+  const durPhrase =
+    row.durationSec && Number.isFinite(row.durationSec) && row.durationSec > 0
+      ? ` (${Math.round(row.durationSec)}s)`
+      : '';
+  const tonePhrase = visualCues.length ? ` with ${visualCues.slice(0, 2).join(' and ')}` : '';
+  const starterDesc = `${orientPhrase}clip showing ${fallbackSubject}${tonePhrase}${durPhrase}. Review and refine this local draft before submission.`
+    .replace(/\s+/g, ' ')
+    .trim();
+  const formattedDesc = starterDesc.charAt(0).toUpperCase() + starterDesc.slice(1, 195);
+
+  return {
+    title: safeTitle,
+    description: formattedDesc,
+    keywords: keywords.slice(0, 15),
+    suggestedCategory: inferCategoryFromTokens(rawTokens),
+  };
 }
 
 function formatDurationBadge(seconds?: number): string | null {
@@ -1124,6 +1302,7 @@ export default function StockMetadataStudio({ onNavigateTab }: StockMetadataStud
   const [filenameOnlyMode, setFilenameOnlyMode] = useState(false);
   const [isBatchTagging, setIsBatchTagging] = useState(false);
   const [activeExtractRowId, setActiveExtractRowId] = useState<string | null>(null);
+  const [endpointWarning, setEndpointWarning] = useState<string | null>(null);
 
   // Optional BYO API Key (collapsed & session-only, off by default)
   const [byoOpen, setByoOpen] = useState(false);
@@ -1268,9 +1447,10 @@ Current description: ${target.description}`;
       }
 
       const activePresetId = presetRef.current;
+      const presetCacheKey = row.frameHash ? `${row.frameHash}:${activePresetId}` : undefined;
 
-      // 1. Check local perceptual/SHA-256 hash cache first (zero API quota)
-      const localHit = readLocalFrameCache(row.frameHash);
+      // 1. Check local perceptual/SHA-256 hash + preset cache first (zero API quota)
+      const localHit = readLocalFrameCache(presetCacheKey) || readLocalFrameCache(row.frameHash);
       if (localHit) {
         const mappedCat = mapSuggestedCategory(localHit.suggestedCategory, activePresetId);
         updateRow(row.id, {
@@ -1280,7 +1460,7 @@ Current description: ${target.description}`;
           category: row.category || mappedCat || row.category,
           aiStatus: 'filled',
           aiSource: 'local-cache',
-          aiMessage: 'Loaded from local hash cache (no upload).',
+          aiMessage: 'Loaded from local hash + preset cache (no upload).',
           aiReviewNote: localHit.reviewNote || '',
           isAnalyzingFrames: false,
         });
@@ -1290,25 +1470,31 @@ Current description: ${target.description}`;
 
       updateRow(row.id, {
         isAnalyzingFrames: true,
-        aiMessage: 'Analyzing preview frames…',
+        aiMessage: `Sending ${frames.length} sampled frame${frames.length === 1 ? '' : 's'} to ${METADATA_ENDPOINT}…`,
       });
 
+      const { width, height } = parseDimensionsPair(row.dimensions);
       let serverErrorMsg = '';
+      let endpointStatusDetail = '';
+
       try {
-        const res = await fetch('/api/stock-metadata/analyze-frames', {
+        const res = await fetch(METADATA_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             frames,
-            fileName: row.fileName,
-            durationSec: row.durationSec,
-            dimensions: row.dimensions,
+            filename: row.fileName,
+            duration: row.durationSec,
+            width,
+            height,
             preset: activePresetId,
-            frameHash: row.frameHash,
+            hash: row.frameHash,
           }),
         });
 
-        const data = await res.json().catch(() => ({}));
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : {};
+
         if (res.ok && (data.title || data.description || (Array.isArray(data.keywords) && data.keywords.length))) {
           const keywordsArr = Array.isArray(data.keywords)
             ? analyzeKeywords(data.keywords.join(', ')).cleaned.slice(0, 50)
@@ -1318,26 +1504,40 @@ Current description: ${target.description}`;
             typeof data.description === 'string' && data.description.trim()
               ? data.description.trim()
               : row.description;
-          const cacheKey = typeof data.frameHash === 'string' && data.frameHash ? data.frameHash : row.frameHash;
-          const mappedCat = mapSuggestedCategory(data.suggestedCategory, activePresetId);
+          const rawCategory =
+            typeof data.category === 'string' && data.category.trim()
+              ? data.category.trim()
+              : typeof data.suggestedCategory === 'string'
+                ? data.suggestedCategory.trim()
+                : '';
+          const responseHash =
+            typeof data.hash === 'string' && data.hash
+              ? data.hash
+              : typeof data.frameHash === 'string' && data.frameHash
+                ? data.frameHash
+                : row.frameHash;
+          const mappedCat = mapSuggestedCategory(rawCategory, activePresetId);
 
-          writeLocalFrameCache(cacheKey, {
-            title: cleanTitle,
-            description: cleanDesc,
-            keywords: keywordsArr,
-            suggestedCategory: data.suggestedCategory,
-            reviewNote: data.reviewNote,
-          });
-          if (row.frameHash && row.frameHash !== cacheKey) {
-            writeLocalFrameCache(row.frameHash, {
+          if (presetCacheKey) {
+            writeLocalFrameCache(presetCacheKey, {
               title: cleanTitle,
               description: cleanDesc,
               keywords: keywordsArr,
-              suggestedCategory: data.suggestedCategory,
+              suggestedCategory: rawCategory,
+              reviewNote: data.reviewNote,
+            });
+          }
+          if (responseHash) {
+            writeLocalFrameCache(`${responseHash}:${activePresetId}`, {
+              title: cleanTitle,
+              description: cleanDesc,
+              keywords: keywordsArr,
+              suggestedCategory: rawCategory,
               reviewNote: data.reviewNote,
             });
           }
 
+          setEndpointWarning(null);
           updateRow(row.id, {
             title: cleanTitle,
             description: cleanDesc,
@@ -1346,8 +1546,8 @@ Current description: ${target.description}`;
             aiStatus: 'filled',
             aiSource: data.cached ? 'server-cache' : 'server-ai',
             aiMessage: data.cached
-              ? 'Matched server hash cache.'
-              : `Drafted from ${frames.length} preview frames.`,
+              ? `Matched ${METADATA_ENDPOINT} cache (${activePresetId}).`
+              : `Drafted from ${frames.length} preview frames via ${METADATA_ENDPOINT}.`,
             aiReviewNote: typeof data.reviewNote === 'string' ? data.reviewNote : '',
             isAnalyzingFrames: false,
           });
@@ -1360,16 +1560,32 @@ Current description: ${target.description}`;
         }
 
         const retrySec = Number(data?.retryAfterSeconds || res.headers.get('Retry-After') || 0);
-        serverErrorMsg =
-          data?.error ||
-          (res.status === 429
-            ? `Rate limit reached${retrySec ? ` — retry in ~${retrySec}s` : ''}.`
-            : `AI endpoint unavailable (HTTP ${res.status}).`);
+        if (res.status === 405 || res.status === 404 || res.status >= 500) {
+          endpointStatusDetail = `POST ${METADATA_ENDPOINT} returned HTTP ${res.status}${
+            res.status === 405
+              ? ' (Method Not Allowed — static/SPA fallback hit instead of Function route)'
+              : res.status === 404
+                ? ' (Function route not found)'
+                : ''
+          }`;
+          serverErrorMsg = data?.error ? `${endpointStatusDetail}: ${data.error}` : endpointStatusDetail;
+          setEndpointWarning(serverErrorMsg);
+        } else if (res.status === 429) {
+          serverErrorMsg =
+            data?.error ||
+            `POST ${METADATA_ENDPOINT} returned HTTP 429 (rate limit reached${retrySec ? ` — retry in ~${retrySec}s` : ''}).`;
+          setEndpointWarning(serverErrorMsg);
+        } else {
+          serverErrorMsg = data?.error || `POST ${METADATA_ENDPOINT} returned HTTP ${res.status}.`;
+          setEndpointWarning(serverErrorMsg);
+        }
       } catch {
-        serverErrorMsg = 'Network error reaching frame analysis endpoint.';
+        endpointStatusDetail = `POST ${METADATA_ENDPOINT} failed (network or CORS error)`;
+        serverErrorMsg = endpointStatusDetail;
+        setEndpointWarning(serverErrorMsg);
       }
 
-      // 2. Fallback to session-only BYO API key if user provided one
+      // 2. Fallback to session-only BYO API key if user provided one (direct client-side vision)
       const activeByoKey = byoApiKeyRef.current.trim();
       if (activeByoKey) {
         try {
@@ -1384,7 +1600,9 @@ Current description: ${target.description}`;
             targetPreset: activePresetId,
           });
           const mappedCat = mapSuggestedCategory(byoResult.suggestedCategory, activePresetId);
-          writeLocalFrameCache(row.frameHash, byoResult);
+          if (presetCacheKey) {
+            writeLocalFrameCache(presetCacheKey, byoResult);
+          }
           updateRow(row.id, {
             title: byoResult.title || row.title,
             description: byoResult.description || row.description,
@@ -1392,7 +1610,7 @@ Current description: ${target.description}`;
             category: row.category || mappedCat || row.category,
             aiStatus: 'filled',
             aiSource: 'byo',
-            aiMessage: 'Server limited — filled via your session BYO key.',
+            aiMessage: `${endpointStatusDetail || 'Server endpoint busy'} — filled via your session BYO API key.`,
             aiReviewNote: byoResult.reviewNote || '',
             isAnalyzingFrames: false,
           });
@@ -1400,19 +1618,39 @@ Current description: ${target.description}`;
           return;
         } catch (byoErr) {
           serverErrorMsg =
-            byoErr instanceof Error ? `${serverErrorMsg} (${byoErr.message})` : serverErrorMsg;
+            byoErr instanceof Error ? `${serverErrorMsg} (BYO error: ${byoErr.message})` : serverErrorMsg;
         }
       }
 
-      // 3. Honest fallback to filename-to-title rules (never fakes AI results)
-      const fallbackTitle = row.title.trim() ? row.title : filenameToTitle(row.fileName);
+      // 3. Local heuristic draft generator (never leave Description empty or Keywords at 0/50)
+      const draft = await generateLocalHeuristicDraft(
+        {
+          fileName: row.fileName,
+          title: row.title,
+          description: row.description,
+          keywords: row.keywords,
+          dimensions: row.dimensions,
+          durationSec: row.durationSec,
+          extractedFrames: frames,
+        },
+        activePresetId
+      );
+      const mappedCat = mapSuggestedCategory(draft.suggestedCategory, activePresetId);
+      const keepExistingDesc = row.description.trim().length > 0;
+      const keepExistingKeywords = analyzeKeywords(row.keywords).cleaned.length > 0;
+
       updateRow(row.id, {
-        title: fallbackTitle,
-        aiStatus: 'needs-review',
-        aiSource: 'filename-fallback',
-        aiMessage: `${serverErrorMsg} Kept filename-to-title draft.`,
+        title: row.title.trim() ? row.title : draft.title,
+        description: keepExistingDesc ? row.description : draft.description,
+        keywords: keepExistingKeywords ? row.keywords : draft.keywords.join(', '),
+        category: row.category || mappedCat || row.category,
+        metaNote: 'Draft — AI offline',
+        aiStatus: 'offline-draft',
+        aiSource: 'heuristic-offline',
+        aiMessage: `${serverErrorMsg} Populated local starter draft (${draft.keywords.length} keywords) — review before submitting.`,
         isAnalyzingFrames: false,
       });
+      flash(`AI offline (${endpointStatusDetail || 'endpoint error'}) — created local starter draft for ${row.fileName}.`);
     },
     [callByoGemini, flash, updateRow]
   );
@@ -1962,7 +2200,7 @@ Current description: ${target.description}`;
           !r.isExtractingFrames &&
           !r.isAnalyzingFrames &&
           (r.extractedFrames?.length || 0) > 0 &&
-          (r.aiStatus === 'frames-ready' || r.aiStatus === 'needs-review')
+          (r.aiStatus === 'frames-ready' || r.aiStatus === 'needs-review' || r.aiStatus === 'offline-draft')
       ),
     [rows]
   );
@@ -2223,6 +2461,40 @@ Current description: ${target.description}`;
             </button>
           </div>
         </div>
+
+        {/* Exact Endpoint / AI Status Warning Banner */}
+        {endpointWarning && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+              <div className="space-y-1">
+                <p className="font-semibold text-amber-200">
+                  AI Endpoint Fallback Active: <span className="font-mono text-amber-300">{endpointWarning}</span>
+                </p>
+                <p className="text-[11px] text-amber-100/80">
+                  Populated local starter metadata (<span className="font-mono">Draft — AI offline</span>) so Description and Keywords are never blank. You can also expand the optional session-only BYO API key slot below to run direct browser vision tagging.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setByoOpen(true)}
+                className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 text-[11px] font-semibold cursor-pointer"
+              >
+                Use BYO Key
+              </button>
+              <button
+                type="button"
+                onClick={() => setEndpointWarning(null)}
+                aria-label="Dismiss endpoint warning"
+                className="p-1 text-amber-300/80 hover:text-amber-100 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Batch Limits / Adobe Warnings */}
         {adobeBatchWarnings.length > 0 && (
@@ -2664,6 +2936,12 @@ Current description: ${target.description}`;
                                   : ''}
                               </span>
                             )}
+                            {row.aiStatus === 'offline-draft' && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
+                                <Wand2 className="w-2.5 h-2.5" />
+                                Draft — AI offline
+                              </span>
+                            )}
                             {row.aiStatus === 'needs-review' && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-semibold text-amber-300">
                                 <AlertTriangle className="w-2.5 h-2.5" />
@@ -2753,14 +3031,14 @@ Current description: ${target.description}`;
                         >
                           {row.isAnalyzingFrames ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : row.aiStatus === 'needs-review' || row.aiStatus === 'filled' ? (
+                          ) : row.aiStatus === 'needs-review' || row.aiStatus === 'offline-draft' || row.aiStatus === 'filled' ? (
                             <RefreshCw className="w-3.5 h-3.5" />
                           ) : (
                             <Sparkles className="w-3.5 h-3.5" />
                           )}
                           {row.isAnalyzingFrames
                             ? 'Analyzing…'
-                            : row.aiStatus === 'needs-review'
+                            : row.aiStatus === 'needs-review' || row.aiStatus === 'offline-draft'
                             ? 'Retry AI'
                             : row.aiStatus === 'filled'
                             ? 'Re-analyze'
@@ -2856,7 +3134,9 @@ Current description: ${target.description}`;
                               className={`inline-flex items-center gap-1.5 ${
                                 row.aiStatus === 'oversized-skip'
                                   ? 'text-rose-300'
-                                  : row.aiStatus === 'needs-review' || row.aiStatus === 'large-opt-in'
+                                  : row.aiStatus === 'needs-review' ||
+                                    row.aiStatus === 'large-opt-in' ||
+                                    row.aiStatus === 'offline-draft'
                                   ? 'text-amber-300'
                                   : row.aiStatus === 'filled'
                                   ? 'text-[#10B981]'

@@ -1576,7 +1576,26 @@ Provide a structured, detailed visual analysis including:
     return out;
   };
 
-  app.post('/api/stock-metadata/analyze-frames', async (req, res) => {
+  const handleStockFrameMetadata = async (req: express.Request, res: express.Response) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST, OPTIONS');
+      res.status(405).json({
+        error: `Method ${req.method} not allowed on ${req.path}. Use POST with JSON body.`,
+        code: 'METHOD_NOT_ALLOWED',
+        endpoint: req.path,
+      });
+      return;
+    }
+
     // Dedicated per-IP rate limit for multimodal frame analysis
     const rawIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
     const clientIp = rawIp.split(',')[0].trim();
@@ -1599,7 +1618,15 @@ Provide a structured, detailed visual analysis including:
       return;
     }
 
-    const { frames, fileName, durationSec, dimensions, preset, frameHash } = req.body ?? {};
+    const body = req.body ?? {};
+    const { frames, preset } = body;
+    const fileName = body.filename ?? body.fileName;
+    const durationSec = body.duration ?? body.durationSec;
+    const dimensions =
+      typeof body.width === 'number' && typeof body.height === 'number' && body.width > 0 && body.height > 0
+        ? `${Math.round(body.width)}x${Math.round(body.height)}`
+        : body.dimensions;
+    const frameHash = body.hash ?? body.frameHash;
     if (!Array.isArray(frames) || frames.length === 0 || frames.length > MAX_FRAME_COUNT) {
       res.status(400).json({
         error: `Provide between 1 and ${MAX_FRAME_COUNT} lightweight preview frames.`,
@@ -1658,8 +1685,13 @@ Provide a structured, detailed visual analysis including:
       });
     }
 
-    // Compute deterministic cache key (prefer server SHA-256 of frame bytes + optional valid client perceptual hash)
+    // Compute deterministic cache key incorporating hash + preset
+    const safePresetForCache =
+      typeof preset === 'string' && ['adobe-stock', 'shutterstock', 'vecteezy'].includes(preset)
+        ? preset
+        : 'adobe-stock';
     const serverDigest = crypto.createHash('sha256');
+    serverDigest.update(`${safePresetForCache}|`);
     if (typeof frameHash === 'string' && /^[a-f0-9_-]{8,128}$/i.test(frameHash)) {
       serverDigest.update(frameHash.toLowerCase());
     } else {
@@ -1677,11 +1709,13 @@ Provide a structured, detailed visual analysis including:
         title: cached.title,
         description: cached.description,
         keywords: cached.keywords,
+        category: cached.suggestedCategory || '',
         suggestedCategory: cached.suggestedCategory || '',
         reviewNote: cached.reviewNote || '',
         cached: true,
         source: 'server-cache',
         frameHash: cacheKey,
+        hash: cacheKey,
       });
       return;
     }
@@ -1821,11 +1855,13 @@ Rules:
         title: cleanTitle,
         description: cleanDesc,
         keywords: cleanKeywords,
+        category: suggestedCategory,
         suggestedCategory,
         reviewNote,
         cached: false,
         source: 'server-ai',
         frameHash: cacheKey,
+        hash: cacheKey,
       });
     } catch (err: any) {
       const status = Number(err?.status || err?.statusCode || 0);
@@ -1835,7 +1871,7 @@ Rules:
       if (status === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(msg)) {
         res.setHeader('Retry-After', '30');
         res.status(429).json({
-          error: 'AI quota or rate limit reached. Retry shortly, use your session-only BYO API key, or keep the filename-to-title draft.',
+          error: 'AI quota or rate limit reached. Retry shortly, use your session-only BYO API key, or keep the local draft.',
           code: 'RATE_LIMITED',
           retryAfterSeconds: 30,
           fallbackSuggested: true,
@@ -1859,7 +1895,10 @@ Rules:
         fallbackSuggested: true,
       });
     }
-  });
+  };
+
+  app.all('/api/metadata', handleStockFrameMetadata);
+  app.all('/api/stock-metadata/analyze-frames', handleStockFrameMetadata);
 
   // API SEO Keyword Difficulty Checker using Gemini 3.5 Flash
   app.post('/api/keyword-difficulty', async (req, res) => {
